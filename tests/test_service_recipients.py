@@ -57,6 +57,12 @@ class ServiceRecipients(unittest.TestCase):
                 self.assertCountEqual([k["recipient"] for k in meta.get("age", [])], expected_age)
                 self.assertEqual([k["fp"] for k in meta["pgp"]], expected_pgp)
 
+    def test_kanidm_does_not_escrow_builtin_account_passwords(self):
+        fields = yaml.safe_load((SERVICES / "kanidm.yaml").read_bytes())
+        self.assertNotIn("admin-password", fields)
+        self.assertNotIn("idm-admin-password", fields)
+        self.assertIn("oauth2-forgejo", fields)
+
     def test_new_services_default_to_operator_recovery(self):
         rule = next(r for r in self.rules if re.search(r["path_regex"], "secrets/services/new.yaml"))
         self.assertEqual(rule["key_groups"], [{"pgp": [self.keys["johnson"]]}])

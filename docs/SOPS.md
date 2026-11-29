@@ -49,6 +49,32 @@ When removing a recipient, update both the creation rule and the encrypted file,
 SOPS data key. Git history and old system generations retain older ciphertext. To revoke an issued
 application credential, rotate it at the service as well.
 
+## Kanidm administrator recovery on Athena
+
+`secrets/services/kanidm.yaml` holds OAuth client secrets. Kanidm's NixOS startup hook provisions
+the directory and its clients once, after the enabled generators have written their client secrets.
+The hook generates a fresh `idm_admin` password on each Kanidm service start. That credential has no
+automatic expiry between starts. The `admin` account is reserved for local recovery.
+
+Before the first switch, sign in as `johnson` with a passkey in a fresh session and verify the
+delegated Kanidm administration privileges you actually need. Garden declares application groups for
+Johnson. Kanidm administration rights require their own verification. Confirm access to Athena's
+privileged console independently of Kanidm and keep that session open.
+
+After switching, confirm that `kanidm.service` completed startup and test an existing OAuth login.
+The new configuration leaves the old `admin` password valid in the directory until you rotate it.
+From the trusted console, use the running server's `kanidmd` binary as root or as the `kanidm` user.
+To retire the old password without retaining the generated replacement:
+
+```sh
+kanidmd scripting recover-account -c /etc/kanidm/server.toml admin >/dev/null
+```
+
+Check its exit status. The same local recovery mechanism remains available during an emergency. An
+older system generation can reinstall both historical passwords when Kanidm starts. After a rollback
+and a subsequent switch forward, repeat the rotation. See the
+[Kanidm recovery documentation](https://kanidm.github.io/kanidm/stable/server_configuration.html#default-admin-accounts).
+
 ## Bootstrap a host
 
 `just bootstrap <host>` restores the named host key from its encrypted escrow after checking it

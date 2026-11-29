@@ -12,65 +12,31 @@ let
   certDir = "/var/lib/kanidm/tls";
   cert = "${certDir}/fullchain.pem";
   key = "${certDir}/key.pem";
-  provision = config.services.kanidm.provision;
-  provisionStateJson = pkgs.writeText "selfhosted-kanidm-provision-state.json" (
-    builtins.toJSON { inherit (provision) groups persons systems; }
-  );
-  finalProvisionState =
-    if provision.extraJsonFile != null then
-      ''
-        <(${lib.getExe pkgs.yq-go} '. *+ load("${provision.extraJsonFile}") | (.. | select(type == "!!seq")) |= unique' ${provisionStateJson})
-      ''
-    else
-      provisionStateJson;
-  generatedOauthSecretServices =
-    lib.optionals (services.paperless.enable && services.kanidm.enable) [
-      "paperless-oauth2-secrets.service"
-    ]
-    ++ lib.optionals (services.dawarich.enable && services.kanidm.enable) [
-      "dawarich-oauth2-secrets.service"
-    ]
-    ++ lib.optionals (services.fava.enable && services.kanidm.enable) [
-      "fava-oauth2-secrets.service"
-    ]
-    ++ lib.optionals (services.copyparty.enable && services.kanidm.enable) [
-      "copyparty-oauth2-secrets.service"
-    ]
-    ++ lib.optionals (services.immich.enable && services.kanidm.enable) [
-      "immich-oauth2-secrets.service"
-    ]
-    ++ lib.optionals (services.pingvinShare.enable && services.kanidm.enable) [
-      "pingvin-share-oidc-secret.service"
-    ]
-    ++ lib.optionals (services.seafile.enable && services.kanidm.enable) [
-      "seafile-oidc-secret.service"
-    ];
   oauthConsumerServices =
-    lib.optionals (services.paperless.enable && services.kanidm.enable) [
+    lib.optionals services.paperless.enable [
       "paperless-web.service"
       "paperless-kanidm-admin.service"
     ]
-    ++ lib.optionals (services.dawarich.enable && services.kanidm.enable) [
+    ++ lib.optionals services.dawarich.enable [
       "dawarich.target"
       "dawarich-init-db.service"
       "dawarich-web.service"
     ]
-    ++ lib.optionals (services.fava.enable && services.kanidm.enable) [
+    ++ lib.optionals services.fava.enable [
       "oauth2-proxy-fava.service"
     ]
-    ++ lib.optionals (services.copyparty.enable && services.kanidm.enable) [
+    ++ lib.optionals services.copyparty.enable [
       "oauth2-proxy-copyparty.service"
     ]
-    ++ lib.optionals (services.immich.enable && services.kanidm.enable) [
+    ++ lib.optionals services.immich.enable [
       "immich-server.service"
     ]
-    ++ lib.optionals (services.pingvinShare.enable && services.kanidm.enable) [
+    ++ lib.optionals services.pingvinShare.enable [
       "podman-pingvin-share.service"
     ]
-    ++ lib.optionals (services.seafile.enable && services.kanidm.enable) [
+    ++ lib.optionals services.seafile.enable [
       "podman-seafile.service"
     ];
-  inherit (lib) getExe optionalString;
   inherit (lib.modules) mkIf;
 in
 {
@@ -98,18 +64,6 @@ in
     };
 
     sops.secrets = {
-      kanidm-admin-password = {
-        sopsFile = secretsFile;
-        key = "admin-password";
-        owner = "kanidm";
-        group = "kanidm";
-      };
-      kanidm-idm-admin-password = {
-        sopsFile = secretsFile;
-        key = "idm-admin-password";
-        owner = "kanidm";
-        group = "kanidm";
-      };
       kanidm-oauth2-forgejo = {
         sopsFile = secretsFile;
         key = "oauth2-forgejo";
@@ -167,8 +121,7 @@ in
       };
       provision = {
         enable = true;
-        adminPasswordFile = config.sops.secrets.kanidm-admin-password.path;
-        idmAdminPasswordFile = config.sops.secrets.kanidm-idm-admin-password.path;
+        # With the default null password files, nixpkgs recovers idm_admin for each provisioning run.
         instanceUrl = "https://${cfg.host}:${toString cfg.port}";
         acceptInvalidCerts = true;
         groups = {
@@ -296,43 +249,9 @@ in
       kanidm = {
         after = [ "kanidm-selfsigned-cert.service" ];
         requires = [ "kanidm-selfsigned-cert.service" ];
-      };
-
-      kanidm-oauth2-provision = mkIf (generatedOauthSecretServices != [ ]) {
-        description = "Synchronize generated Kanidm OAuth2 client secrets";
-        wantedBy = [ "multi-user.target" ];
-        after = [ "kanidm.service" ] ++ generatedOauthSecretServices;
-        requires = [ "kanidm.service" ] ++ generatedOauthSecretServices;
+        # ExecStartPost reconciles OAuth clients before dependent applications start.
         before = oauthConsumerServices;
         requiredBy = oauthConsumerServices;
-        serviceConfig = {
-          Type = "oneshot";
-          RemainAfterExit = true;
-        };
-        script = ''
-          set -euo pipefail
-
-          count=0
-          while ! ${getExe pkgs.curl} -L --silent --max-time 1 --connect-timeout 1 --fail \
-            ${optionalString provision.acceptInvalidCerts "--insecure"} \
-            ${provision.instanceUrl} >/dev/null
-          do
-            sleep 1
-            if [ "$count" -eq 30 ]; then
-              echo "Kanidm did not become ready for OAuth2 provisioning" >&2
-              exit 1
-            fi
-            count=$((count + 1))
-          done
-
-          KANIDM_IDM_ADMIN_PASSWORD="$(${lib.getExe' pkgs.coreutils "cat"} ${config.sops.secrets.kanidm-idm-admin-password.path})"
-          KANIDM_PROVISION_IDM_ADMIN_TOKEN="$KANIDM_IDM_ADMIN_PASSWORD" \
-            ${getExe pkgs.kanidm-provision} \
-              ${optionalString (!provision.autoRemove) "--no-auto-remove"} \
-              ${optionalString provision.acceptInvalidCerts "--accept-invalid-certs"} \
-              --url "${provision.instanceUrl}" \
-              --state ${finalProvisionState}
-        '';
       };
     };
 
