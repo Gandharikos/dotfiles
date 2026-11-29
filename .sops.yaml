@@ -23,48 +23,26 @@ keys:
   - &hm_freyr age18dcgrq5gltzynrjvaaqt5cj8c4duzn9d34023xn8v4zmtxnjkp3q6nwt4d
 
 creation_rules:
-  - path_regex: ^(\./)?secrets/services/adguardhome\.yaml$
+  - path_regex: ^(\./)?secrets/services/(adguardhome\.yaml|proxy\.yml)$
     key_groups:
-      - age:
-          - *johnson_age
-          - *heimdall
-        pgp:
-          - *johnson
-  - path_regex: ^(\./)?secrets/services/proxy\.yml$
+      - age: [*heimdall]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/(calibre|forgejo|kanidm|linkwarden|mailserver|restic|rsshub)\.yaml$
     key_groups:
-      - age:
-          - *johnson_age
-          - *ymir
-          - *heimdall
-        pgp:
-          - *johnson
-  # Heimdall also uses the shared Tailscale enrollment key.
+      - age: [*athena]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/mullvad\.yaml$
+    key_groups:
+      - age: [*nidhogg, *sigurd]
+        pgp: [*johnson]
   - path_regex: ^(\./)?secrets/services/tailscale\.yaml$
     key_groups:
-      - age:
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-          - *heimdall
-        pgp:
-          - *johnson
-  # Other service-level secrets retain their existing recipients
-  - path_regex: ^(\./)?secrets/services/[^/]+\.(ya?ml|json|env|ini)$
+      - age: [*eir, *tyr, *ymir, *sigurd, *nidhogg, *athena, *heimdall]
+        pgp: [*johnson]
+  # Other service files, including operator credentials, use the recovery key only.
+  - path_regex: ^(\./)?secrets/services/.+$
     key_groups:
-      - age:
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-        pgp:
-          - *johnson
+      - pgp: [*johnson]
   # Core bootstrap secrets: only PGP keys needed
   - path_regex: ^(\./)?secrets/johnson/core/.*
     key_groups:
@@ -118,17 +96,6 @@ creation_rules:
   - path_regex: ^(\./)?secrets/johnson/.*
     key_groups:
       - pgp: [*johnson]
-  # Default secrets: all keys for backward compatibility
-  - path_regex: ^(\./)?secrets/(?:[^/]+/)*[^/]+(?:\.(?:ya?ml|json|ini|env))?$
+  - path_regex: ^(\./)?secrets/.+$
     key_groups:
-      - age:
-          - *johnson_age
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-        pgp:
-          - *johnson
+      - pgp: [*johnson]

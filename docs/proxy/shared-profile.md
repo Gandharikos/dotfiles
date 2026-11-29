@@ -85,8 +85,8 @@ explicit node membership, while selectors keep the existing all-node expansion b
 Missing/renamed node references fail core validation rather than silently introducing a fallback.
 Invalid/missing private policy fails generation without publishing a replacement; a stopped daemon
 is not guaranteed to restart from last-good output after such a configuration error. The dedicated
-rule for `secrets/services/proxy.yml` retains the existing user and ymir recipients; its shared path
-does not grant other hosts access. Authorize additional SOPS recipients separately. Never put
+rule for `secrets/services/proxy.yml` grants access to Heimdall and the operator recovery YubiKey.
+Before enabling the proxy on another host, add its host recipient and rewrap the file. Never put
 decrypted values into Nix options, templates, command arguments or Git.
 
 - The embedded hostname defaults to `<networking.hostName>-singbox` (or `-mihomo` for that backend).

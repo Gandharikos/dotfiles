@@ -26,11 +26,28 @@ The creation rules in `.sops.yaml` and the recipients on each encrypted file mus
 | `default.yaml`, `github-copilot`, `wakatime` | eir, tyr, ymir, sigurd, nidhogg            |
 | `spotify-player`                             | eir, tyr, ymir, sigurd                     |
 
-The inactive `codeium` and `supermaven` archives retain their legacy recipients. Service files have
-independent rules. Some still include the operator recipient derived from the retired software SSH
-key. Keep a secure recovery path for those files. Git history and old generations retain the
-previous ciphertext. Rotate the underlying service token or password if its former holders must lose
-access.
+The inactive `codeium` and `supermaven` user archives retain their legacy recipients.
+
+### System services
+
+Each service file also has the operator's YubiKey OpenPGP recovery recipient. New service files
+start with recovery access only. Add a host to the matching rule when enabling a consumer on it.
+
+| Files under `secrets/services/`                                                                                   | Host recipients                                   |
+| ----------------------------------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| `adguardhome.yaml`, `proxy.yml`                                                                                   | heimdall                                          |
+| `calibre.yaml`, `forgejo.yaml`, `kanidm.yaml`, `linkwarden.yaml`, `mailserver.yaml`, `restic.yaml`, `rsshub.yaml` | athena                                            |
+| `mullvad.yaml`                                                                                                    | nidhogg, sigurd                                   |
+| `tailscale.yaml` (automatic enrollment)                                                                           | eir, tyr, ymir, sigurd, nidhogg, athena, heimdall |
+| `cloudflare.yaml`, `tailscale-admin.yaml` (operator API tokens)                                                   | recovery only                                     |
+
+Before enabling the staged self-hosted applications on Freyr, add Freyr to the rules for Calibre,
+Kanidm, Linkwarden, Restic and RSSHub and rewrap those five files. Forgejo on Freyr consumes its
+OAuth credential from `kanidm.yaml`. The Actions runner token in `forgejo.yaml` belongs to Athena.
+
+When removing a recipient, update both the creation rule and the encrypted file, then rotate its
+SOPS data key. Git history and old system generations retain older ciphertext. To revoke an issued
+application credential, rotate it at the service as well.
 
 ## Bootstrap a host
 
