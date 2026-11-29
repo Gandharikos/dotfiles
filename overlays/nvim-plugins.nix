@@ -68,12 +68,12 @@ _: _final: prev: {
 
       smart-splits-backend-rex = prev.vimUtils.buildVimPlugin {
         pname = "smart-splits-backend-rex";
-        version = "unstable-2026-11-07";
+        version = "unstable-2026-11-29";
         src = prev.fetchFromGitHub {
           owner = "Gandharikos";
           repo = "smart-splits-backend-rex";
-          rev = "9a405d25391ac55cf1ea4a27591580c0e13135dd";
-          hash = "sha256-LXPiWRj6qb6MUFQ3qZA6DqlXaCBfdUzbnjlmgHkcuDg=";
+          rev = "66034a950ef9c0405ec86f19f8b18ce2cbeea146";
+          hash = "sha256-1aIel62cw2fV25OF2Db8bmW2g+Up5rSKF82OzxbMVbw=";
         };
       };
 

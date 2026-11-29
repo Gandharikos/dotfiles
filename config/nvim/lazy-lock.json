@@ -118,7 +118,7 @@
   },
   "smart-splits-backend-rex": {
     "branch": "master",
-    "commit": "45785cf5d15dd5e0e6cf25ab9682a146acb93379"
+    "commit": "66034a950ef9c0405ec86f19f8b18ce2cbeea146"
   },
   "smart-splits.nvim": { "branch": "master", "commit": "5fd4fe53c2df2009e689f61511e3c474a9eccbaf" },
   "smear-cursor.nvim": { "branch": "main", "commit": "051fe67e0081da273e07cd33ab8357d6b720f08f" },
