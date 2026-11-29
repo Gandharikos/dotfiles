@@ -13,7 +13,7 @@ in
   options.dot.selfhosted.services.postgresql.enable =
     mkEnableOption "PostgreSQL for self-hosted services"
     // {
-      default = config.dot.selfhosted.enable;
+      default = config.dot.profiles.selfhosted.enable;
     };
 
   config = mkIf cfg.enable {

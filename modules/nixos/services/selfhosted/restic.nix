@@ -24,7 +24,7 @@ let
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf (cfg.enable && cfg.backup == "restic") {
+  config = mkIf (config.dot.profiles.selfhosted.enable && cfg.backup == "restic") {
     environment.systemPackages = [ pkgs.restic ];
 
     sops.secrets.restic-password = {

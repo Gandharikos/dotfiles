@@ -15,8 +15,8 @@
         server.enable = lib.mkDefault true;
         minimal.enable = lib.mkDefault true;
         headless.enable = lib.mkDefault true;
+        selfhosted.enable = lib.mkDefault false;
       };
-      selfhosted.enable = lib.mkDefault false;
       boot.plymouth.enable = lib.mkDefault false;
       persistence.enable = lib.mkDefault false;
       yubikey.enable = lib.mkDefault false;

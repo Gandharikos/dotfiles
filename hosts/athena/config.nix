@@ -122,6 +122,7 @@ in
         };
       };
       minimal.enable = true;
+      selfhosted.enable = true;
     };
 
     networking = {
@@ -145,7 +146,6 @@ in
       neovim.enable = lib.mkForce false;
     };
     selfhosted = {
-      enable = true;
       domain = "huwenqiang.dev";
       reverseProxy = "caddy";
       monitoring = "gatus";

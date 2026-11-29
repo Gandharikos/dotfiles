@@ -37,7 +37,8 @@ in
       name = "gatus";
       subdomain = "status";
       defaultPort = 8083;
-      defaultEnable = config.dot.selfhosted.enable && config.dot.selfhosted.monitoring == "gatus";
+      defaultEnable =
+        config.dot.profiles.selfhosted.enable && config.dot.selfhosted.monitoring == "gatus";
     }
     // {
       endpoints = mkOption {

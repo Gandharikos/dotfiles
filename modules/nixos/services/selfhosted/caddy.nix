@@ -39,7 +39,7 @@ let
 in
 {
   options.dot.selfhosted.services.caddy.enable = mkEnableOption "Caddy for self-hosted services" // {
-    default = config.dot.selfhosted.enable && config.dot.selfhosted.reverseProxy == "caddy";
+    default = config.dot.profiles.selfhosted.enable && config.dot.selfhosted.reverseProxy == "caddy";
   };
 
   config = mkIf cfg.enable {

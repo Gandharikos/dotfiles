@@ -13,7 +13,7 @@ let
   );
 in
 {
-  config = mkIf cfg.enable {
+  config = mkIf config.dot.profiles.selfhosted.enable {
     networking.hosts."127.0.0.1" = proxyHostNames;
   };
 }

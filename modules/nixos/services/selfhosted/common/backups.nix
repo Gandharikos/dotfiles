@@ -170,7 +170,7 @@ in
     };
   };
 
-  config = mkIf cfg.enable {
+  config = mkIf config.dot.profiles.selfhosted.enable {
     environment.systemPackages = [
       backupMarkSuccess
       selfhostedExport

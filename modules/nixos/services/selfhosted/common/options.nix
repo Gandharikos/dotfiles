@@ -5,7 +5,7 @@
 }:
 let
   cfg = config.dot.selfhosted;
-  inherit (lib.options) mkEnableOption mkOption;
+  inherit (lib.options) mkOption;
   inherit (lib.types)
     attrsOf
     bool
@@ -17,10 +17,6 @@ let
 in
 {
   options.dot.selfhosted = {
-    enable = mkEnableOption "self-hosted services" // {
-      default = config.dot.profiles.server.enable;
-    };
-
     domain = mkOption {
       type = str;
       default = "localhost";

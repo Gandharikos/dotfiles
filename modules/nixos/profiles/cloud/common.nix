@@ -11,6 +11,17 @@ let
 in
 {
   config = mkIf enable {
+    assertions = [
+      {
+        assertion = config.dot.profiles.server.enable;
+        message = "dot.profiles.cloud.enable requires dot.profiles.server.enable.";
+      }
+      {
+        assertion = config.dot.profiles.headless.enable;
+        message = "dot.profiles.cloud.enable requires dot.profiles.headless.enable.";
+      }
+    ];
+
     dot.profiles = {
       server.enable = lib.mkDefault true;
       headless.enable = lib.mkDefault true;

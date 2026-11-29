@@ -12,7 +12,7 @@ let
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf (cfg.enable && cfg.backup == "borg") {
+  config = mkIf (config.dot.profiles.selfhosted.enable && cfg.backup == "borg") {
     environment.systemPackages = [ pkgs.borgbackup ];
 
     services.borgbackup.jobs.selfhosted = {

@@ -14,6 +14,12 @@ in
 
   config = lib.mkIf config.dot.profiles.gaming.enable {
     dot.profiles.graphical.enable = lib.mkDefault true;
+    assertions = [
+      {
+        assertion = config.dot.profiles.graphical.enable;
+        message = "dot.profiles.gaming.enable requires dot.profiles.graphical.enable.";
+      }
+    ];
 
     programs = {
       gamemode = {

@@ -13,7 +13,8 @@ in
     name = "uptimeKuma";
     displayName = "uptime-kuma";
     defaultPort = 3001;
-    defaultEnable = config.dot.selfhosted.enable && config.dot.selfhosted.monitoring == "uptime-kuma";
+    defaultEnable =
+      config.dot.profiles.selfhosted.enable && config.dot.selfhosted.monitoring == "uptime-kuma";
   };
 
   config = mkIf cfg.enable {

@@ -30,7 +30,7 @@ let
 in
 {
   options.dot.selfhosted.services.nginx.enable = mkEnableOption "Nginx for self-hosted services" // {
-    default = config.dot.selfhosted.enable && config.dot.selfhosted.reverseProxy == "nginx";
+    default = config.dot.profiles.selfhosted.enable && config.dot.selfhosted.reverseProxy == "nginx";
   };
 
   config = mkIf cfg.enable {

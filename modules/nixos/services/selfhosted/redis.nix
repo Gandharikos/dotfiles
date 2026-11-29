@@ -14,7 +14,7 @@ in
 {
   options.dot.selfhosted.services.redis = {
     enable = mkEnableOption "Redis-compatible cache for self-hosted services" // {
-      default = cfg.enable;
+      default = config.dot.profiles.selfhosted.enable;
     };
 
     host = mkOption {

@@ -49,7 +49,7 @@ in
 {
   options.dot.selfhosted.services.reactflux = {
     enable = mkEnableOption "ReactFlux web frontend for Miniflux" // {
-      default = selfhosted.enable && selfhosted.services.miniflux.enable;
+      default = config.dot.profiles.selfhosted.enable && selfhosted.services.miniflux.enable;
     };
 
     package = mkOption {

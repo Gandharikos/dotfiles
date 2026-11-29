@@ -6,6 +6,12 @@ let
   ymir = systems.ymir.config;
   ssh = ymir.home-manager.users.johnson.programs.ssh.settings;
   metadata = import ../hosts/loki/default.nix;
+  rejectsProfileConflict =
+    host: profiles: message:
+    let
+      candidate = host.extendModules { modules = [ { dot.profiles = profiles; } ]; };
+    in
+    builtins.any (a: !a.assertion && a.message == message) candidate.config.assertions;
 in
 {
   cloudImpliesServerAndHeadless =
@@ -21,6 +27,21 @@ in
         systems.athena
         systems.freyr
       ];
+    true;
+  profileConflictsRejected =
+    assert rejectsProfileConflict systems.freyr {
+      server.enable = false;
+    } "dot.profiles.cloud.enable requires dot.profiles.server.enable.";
+    assert rejectsProfileConflict systems.freyr {
+      headless.enable = false;
+    } "dot.profiles.cloud.enable requires dot.profiles.headless.enable.";
+    assert rejectsProfileConflict systems.ymir {
+      graphical.enable = false;
+    } "dot.profiles.gaming.enable requires dot.profiles.graphical.enable.";
+    assert rejectsProfileConflict systems.sigurd {
+      selfhosted.enable = true;
+      server.enable = false;
+    } "dot.profiles.selfhosted.enable requires dot.profiles.server.enable.";
     true;
   lokiReplacesMimir =
     assert !(systems ? mimir);

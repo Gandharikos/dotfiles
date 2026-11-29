@@ -30,7 +30,7 @@ let
       defaultPort,
       displayName ? name,
       subdomain ? displayName,
-      defaultEnable ? config.dot.selfhosted.enable,
+      defaultEnable ? config.dot.profiles.selfhosted.enable,
       scheme ? "http",
     }:
     let

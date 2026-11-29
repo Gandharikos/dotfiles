@@ -39,7 +39,6 @@ in
       vpn.enable = false;
       tailscale.enable = false;
     };
-    selfhosted.enable = false;
     selfhosted.services.mailserver.enable = false;
   };
 
