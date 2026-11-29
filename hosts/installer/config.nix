@@ -59,5 +59,5 @@ in
 
   # Keep the generator available in the installation and recovery environment.
   system.tools.nixos-generate-config.enable = true;
-  system.stateVersion = "25.11";
+  system.stateVersion = "26.11";
 }
