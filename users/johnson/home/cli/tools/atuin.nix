@@ -1,5 +1,6 @@
 {
   config,
+  self,
   lib,
   pkgs,
   ...
@@ -84,12 +85,9 @@ in
           key_path = config.sops.secrets.atuin_key.path;
         };
       };
-      sops.secrets = {
-        atuin_key = { };
-        atuin_name = { };
-        atuin_password = { };
-        atuin_keys = { };
-      };
+      sops.secrets = lib.genAttrs [ "atuin_key" "atuin_name" "atuin_password" "atuin_keys" ] (_: {
+        sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
+      });
     }
     (mkIf isDarwin {
       # On macOS, use a custom LaunchAgent that unlinks a stale socket

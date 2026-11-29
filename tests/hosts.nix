@@ -14,6 +14,45 @@ let
     builtins.any (a: !a.assertion && a.message == message) candidate.config.assertions;
 in
 {
+  gardenHardwareLogin =
+    let
+      keys = map (name: builtins.readFile (../secrets/johnson/core/keys + "/id_${name}.pub")) [
+        "aegis"
+        "janus"
+        "mimir"
+      ];
+      managed = (builtins.removeAttrs systems [ "installer" ]) // flake.darwinConfigurations;
+    in
+    assert builtins.all (
+      v:
+      map systems.ymir.lib.trim v.config.users.users.johnson.openssh.authorizedKeys.keys
+      == map systems.ymir.lib.trim keys
+    ) (builtins.attrValues managed);
+    true;
+  homeDecryption =
+    let
+      check =
+        v:
+        let
+          c = v.config;
+          hm = c.home-manager.users.johnson or null;
+          identity = c.sops.secrets.johnson-home-age or null;
+        in
+        if hm == null || hm.sops.secrets == { } then
+          identity == null
+        else
+          identity != null
+          && identity.owner == "johnson"
+          && identity.mode == "0400"
+          && builtins.baseNameOf identity.sopsFile == "${c.networking.hostName}.yaml"
+          && builtins.pathExists identity.sopsFile
+          && hm.sops.age.keyFile == identity.path
+          && hm.sops.age.sshKeyPaths == [ ];
+    in
+    assert builtins.all check (
+      builtins.attrValues ((builtins.removeAttrs systems [ "installer" ]) // flake.darwinConfigurations)
+    );
+    true;
   cloudImpliesServerAndHeadless =
     assert builtins.all
       (

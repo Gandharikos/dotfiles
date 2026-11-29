@@ -1,6 +1,7 @@
 {
   self,
   inputs,
+  osConfig,
   pkgs,
   lib,
   config,
@@ -8,25 +9,27 @@
 }:
 let
   inherit (config.my) name;
-  inherit (config.my) homeDirectory;
+  hasSecrets = config.sops.secrets != { };
 in
 {
   imports = [
     inputs.sops.homeManagerModules.sops
   ];
 
-  # User-level SOPS configuration using SSH key
   sops = {
     defaultSopsFile = "${self}/secrets/${name}/default.yaml";
-    # Use persisted ssh key so secrets decrypt before SSH keys exist
-    age.sshKeyPaths = [ "${homeDirectory}/.ssh/id_ed25519" ];
-    # Keep GPG support for Yubikey when available
-    # gnupg.home = "${homeDirectory}/.gnupg";
+    age.keyFile = lib.mkIf hasSecrets osConfig.sops.secrets.johnson-home-age.path;
   };
 
   # Multiple dependent services must not repeatedly start the completed installer.
-  systemd.user.services.sops-nix = lib.mkIf pkgs.stdenv.hostPlatform.isLinux {
+  systemd.user.services.sops-nix = lib.mkIf (hasSecrets && pkgs.stdenv.hostPlatform.isLinux) {
     Service.RemainAfterExit = true;
+  };
+
+  # On first activation launchd may start the user agent before system SOPS publishes the key.
+  launchd.agents.sops-nix = lib.mkIf (hasSecrets && pkgs.stdenv.hostPlatform.isDarwin) {
+    config.KeepAlive = lib.mkForce { SuccessfulExit = false; };
+    config.ThrottleInterval = 15;
   };
 
   # some security tools

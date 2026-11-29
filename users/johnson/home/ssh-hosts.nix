@@ -11,22 +11,18 @@ let
   yubikeys = osConfig.dot.yubikey.names;
   secretsCore = lib.dot.getFile "secrets/johnson/core";
   hasSecretsCore = builtins.pathExists secretsCore;
-  regularKey = secretsCore + "/id_ed25519.pub";
   keysDir = secretsCore + "/keys";
   identifyYubikey = keysDir + "/identify-yubikey.sh";
-  identityFiles =
-    if cfg.enableFido2 then
-      map (name: "${homeDirectory}/.ssh/id_${name}") yubikeys
-    else
-      [ "${homeDirectory}/.ssh/id_ed25519" ];
+  identityFiles = map (name: "${homeDirectory}/.ssh/id_${name}") yubikeys;
 in
 {
   config = mkIf cfg.enable (mkMerge [
     {
       programs.ssh.settings = {
-        "*" = {
+        "*" = mkIf cfg.enableFido2 {
           IdentityFile = mkDefault identityFiles;
-          AddKeysToAgent = mkDefault (if cfg.enableFido2 then "no" else "yes");
+          IdentitiesOnly = mkDefault true;
+          AddKeysToAgent = mkDefault "no";
         };
 
         "192.168.*" = {
@@ -81,14 +77,9 @@ in
         "github.com" = {
           HostName = mkDefault "github.com";
           User = mkDefault "git";
-          IdentityFile = mkDefault identityFiles;
-          IdentitiesOnly = mkDefault true;
         };
       };
 
-      home.file = lib.optionalAttrs (hasSecretsCore && builtins.pathExists regularKey) {
-        ".ssh/id_ed25519.pub".source = regularKey;
-      };
     }
 
     (mkIf cfg.enableFido2 {

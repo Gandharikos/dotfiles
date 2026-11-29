@@ -1,339 +1,89 @@
-# SOPS Secret Management
+# SOPS and access bootstrap
 
-This repository uses SOPS with `sops-nix` to manage encrypted user, host, and service secrets. The
-current design uses SSH-derived age recipients for normal operation and a PGP key, usually backed by
-a YubiKey, for bootstrap and recovery.
+Garden uses three independent YubiKey credentials for Johnson's interactive SSH access. OpenSSH
+server identity, system secret decryption and Home Manager secret decryption are configured
+separately.
 
-## Key Model
+| Material                                                        | Installed for                                         | Purpose                                                                            |
+| --------------------------------------------------------------- | ----------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| Three FIDO2 public keys in `secrets/johnson/core/keys/`         | Johnson's managed authorized keys                     | Login with aegis, janus or mimir using the corresponding local handle and hardware |
+| Machine's Ed25519 SSH host key                                  | root                                                  | Identify the server and decrypt its system SOPS files                              |
+| Native age identity in `secrets/johnson/identities/<host>.yaml` | johnson, mode 0400 at `/run/secrets/johnson-home-age` | Decrypt that device's Home Manager files                                           |
+| Operator's OpenPGP recipient                                    | Offline recovery                                      | Recover machine-specific envelopes and maintain encrypted files                    |
 
-The encryption recipients are declared in `.sops.yaml`.
+The host key unlocks the device's encrypted age identity during system activation. Home Manager
+reads the runtime identity on Linux and macOS. It never needs read access to the private SSH host
+key. Hosts without Home Manager secrets need no user identity.
 
-### User Recipient
+## Which files each device can read
 
-`johnson_age` is derived from the regular user SSH public key:
+The creation rules in `.sops.yaml` and the recipients on each encrypted file must agree.
 
-```bash
-ssh-to-age < secrets/johnson/core/id_ed25519.pub
-```
+| Home Manager data                            | Authorized devices (plus OpenPGP recovery) |
+| -------------------------------------------- | ------------------------------------------ |
+| `cli.yaml` (Atuin, GitHub and Forgejo)       | eir, tyr, ymir, sigurd, nidhogg, freyr     |
+| `u2f.yaml` (local PAM enrollment)            | eir, tyr, ymir, sigurd, freyr              |
+| `default.yaml`, `github-copilot`, `wakatime` | eir, tyr, ymir, sigurd, nidhogg            |
+| `spotify-player`                             | eir, tyr, ymir, sigurd                     |
 
-The result should match the `johnson_age` entry in `.sops.yaml`:
+The inactive `codeium` and `supermaven` archives retain their legacy recipients. Service files have
+independent rules. Some still include the operator recipient derived from the retired software SSH
+key. Keep a secure recovery path for those files. Git history and old generations retain the
+previous ciphertext. Rotate the underlying service token or password if its former holders must lose
+access.
 
-```text
-age1dru9s2hakwc4zjzh64z35nkt7uemgq4xc0vz5v5m8s2juy0edugs5esp5j
-```
+## Bootstrap a host
 
-The same check can be run against the live key:
+`just bootstrap <host>` restores the named host key from its encrypted escrow after checking it
+against the tracked public key. `just bootstrap-remote <host> <target>` does the same over an
+already authenticated SSH connection to a Linux target. Confirm its existing host fingerprint out of
+band before sending an escrowed host key. Both flows leave the user's SSH directory alone. On a
+fresh installation use the installer/console or an explicitly authorized operator key for the
+initial connection.
 
-```bash
-ssh-keygen -lf secrets/johnson/core/id_ed25519.pub
-ssh-keygen -lf ~/.ssh/id_ed25519.pub
-ssh-to-age < ~/.ssh/id_ed25519.pub
-```
+Use these recipes only for a machine with a matching escrow pair. A machine enrolled with an
+existing host identity (e.g. Freyr) keeps that identity. On tmpfs-root hosts the running system uses
+`/persist/etc/ssh`; bootstrap writes `/etc/ssh` for initial installation. For an existing persistent
+installation verify the active host identity at the configured persistent path before switching. Do
+not bootstrap again solely to migrate Home Manager.
 
-### Host Recipients
+## Enroll a new Home Manager device
 
-Each host age recipient is derived from that host's SSH host public key:
-
-```bash
-ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
-```
-
-On persisted NixOS hosts, the private host key is also copied to:
-
-```text
-/persist/etc/ssh/ssh_host_ed25519_key
-```
-
-System-level `sops-nix` uses this SSH host key via `modules/common/environment/secrets.nix`.
-
-### PGP Recipient
-
-The PGP recipient is:
-
-```text
-E23E274D412D4C761A871B1E776C7FC245E58F55
-```
-
-This key is kept as a bootstrap and recovery path. It is especially important for secrets that
-contain the SSH keys needed to unlock other age-encrypted secrets.
-
-## Secret Layout
-
-### `secrets/johnson/`
-
-User-specific secrets. These are encrypted to:
-
-- `johnson_age`
-- the PGP recipient
-
-The matching rule is intentionally limited to files directly under `secrets/johnson/`.
-Subdirectories such as `secrets/johnson/core/` must use their own more specific rules.
-
-Home Manager decrypts these using:
-
-```nix
-sops.age.sshKeyPaths = [ "${home}/.ssh/id_ed25519" ];
-```
-
-Important bootstrap note: `secrets/johnson/core/id_ed25519.yaml` contains the same private SSH key
-that produces `johnson_age`. That means this file cannot be bootstrapped using only `johnson_age`,
-because the required private key is inside the encrypted file. The core rule keeps this file
-PGP-only.
-
-### `secrets/johnson/core/`
-
-Core host-level secrets, such as SSH host private keys. These are encrypted to PGP only by the
-current `.sops.yaml` rule.
-
-This is intentional: host keys are needed before the host can decrypt system-level age secrets. The
-directory lives under `secrets/johnson/` because the bootstrap key owner is the `johnson` identity,
-but it has a more specific SOPS rule than ordinary user secrets.
-
-### `secrets/services/`
-
-System and service secrets. These are encrypted to:
-
-- all host age recipients
-- the PGP recipient
-
-Heimdall is an exception: dedicated rules grant its host recipient access to
-`secrets/services/tailscale.yaml`, `secrets/services/proxy.yml` and
-`secrets/services/adguardhome.yaml`. AdGuard credentials are limited to Heimdall and the operator's
-age/PGP keys; no other host receives that file. Other service files retain their existing
-recipients.
-
-NixOS decrypts these using the host SSH private key:
-
-```text
-/etc/ssh/ssh_host_ed25519_key
-```
-
-or, on persisted systems:
-
-```text
-/persist/etc/ssh/ssh_host_ed25519_key
-```
-
-## Common Commands
-
-Edit a secret:
-
-```bash
-sops secrets/services/default.yaml
-sops secrets/johnson/default.yaml
-```
-
-Set a value non-interactively:
-
-```bash
-sops --in-place set secrets/services/default.yaml '["my_key"]' '"my-secret-value"'
-```
-
-Update recipients after changing `.sops.yaml` or moving a secret:
-
-```bash
-sops updatekeys -y secrets/johnson/core/id_ed25519.yaml
-sops updatekeys -y secrets/services/default.yaml
-```
-
-Decrypt without printing sensitive data:
-
-```bash
-sops -d secrets/services/default.yaml >/dev/null
-```
-
-For user secrets, manual decryption with an SSH-derived age key may need the SSH identity path set
-explicitly:
-
-```bash
-SOPS_AGE_SSH_PRIVATE_KEY_FILE="$HOME/.ssh/id_ed25519" \
-  sops -d secrets/johnson/default.yaml >/dev/null
-```
-
-## Local Initialization
-
-Use this when setting up an existing machine that already has access to the PGP key or an existing
-user SSH key.
-
-1. Verify the local user SSH key:
+1. Verify the actual host public key over the console or another trusted channel. Register its
+   SSH-derived age recipient under a unique host alias in `.sops.yaml`.
+2. Add an exact rule for `secrets/johnson/identities/<host>.yaml` above the personal catch-all. Set
+   recipients to that host and operator OpenPGP only. On the trusted operator machine generate one
+   fresh native age identity directly into its encrypted envelope. Substitute the new host name
+   below and use a new destination (do not replace an existing identity).
 
    ```bash
-   ssh-keygen -lf ~/.ssh/id_ed25519.pub
-   ssh-to-age < ~/.ssh/id_ed25519.pub
+   set -o pipefail
+   envelope=secrets/johnson/identities/NEW-HOST.yaml
+   test ! -e "$envelope" && age-keygen | jq -Rs '{identity: .}' |
+     sops encrypt --input-type json --output-type yaml --filename-override "$envelope" --output "$envelope"
    ```
 
-2. Decrypt the user and host SSH keys:
+3. Register the **public** age recipient printed by age-keygen as an `hm_<host>` alias. Add it only
+   to the user files this Home Manager configuration consumes. With an existing authorized identity,
+   run `sops updatekeys -y <file>` for each affected file. Include the new encrypted envelope in the
+   Git flake source.
+4. For device removal, remove its recipients and rotate SOPS data keys for the affected files.
+   Invalidate any application credential the former device must no longer use.
 
-   ```bash
-   just bootstrap <host>
-   ```
+## First switch and rollback
 
-   This writes:
-
-   ```text
-   ~/.ssh/id_ed25519
-   /etc/ssh/ssh_host_ed25519_key
-   ```
-
-   The local bootstrap decrypts both keys into private temporary files, validates them with
-   `ssh-keygen`, and checks them against the repository public keys before writing live keys.
-   Decryption, validation, privilege and staging failures leave the existing key files intact. Each
-   final replacement is an atomic rename on its destination filesystem; the three files are not a
-   single cross-filesystem transaction. No SSH service is restarted automatically.
-
-3. Rebuild:
-
-   ```bash
-   just switch <host>
-   ```
-
-## Remote Initialization
-
-`just bootstrap-remote <host> <ip>` assumes the local username and remote username are the same.
-This matters because Home Manager profiles and Nix per-user profile directories are created for that
-exact user.
-
-The command copies:
-
-- the user SSH key from `secrets/<user>/core/id_ed25519.yaml`
-- the host SSH key from `secrets/<user>/core/<host>.yaml`
-
-It installs them into the live remote paths only. If a host persists `/etc/ssh`, the user home, or
-the Nix profile directory through mounts or bind mounts, writing those live paths is enough and does
-not require `bootstrap-remote` to know about `/persist`. The remote command retains its existing
-SCP/install workflow; the local atomic-replacement safeguards described above do not apply to remote
-bootstrap.
-
-Run:
+Before a future switch, keep a console or current admin session open. Test each physical key
+separately against the current server (see `docs/SSH_CONFIG.md`) and compare the target's actual
+host recipient with its identity-envelope recipient. After switching, check that Johnson can read
+the user age identity and decrypt a file intended for this host:
 
 ```bash
-just bootstrap-remote <host> <ip>
+test -r /run/secrets/johnson-home-age
+SOPS_AGE_KEY_FILE=/run/secrets/johnson-home-age sops decrypt secrets/johnson/cli.yaml >/dev/null
 ```
 
-Then deploy or switch the host:
-
-```bash
-just deploy <host> switch
-```
-
-## Adding A New Host
-
-1. Generate or collect the host SSH public key:
-
-   ```bash
-   ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub
-   ssh-to-age < /etc/ssh/ssh_host_ed25519_key.pub
-   ```
-
-2. Add the resulting age recipient to `.sops.yaml`.
-
-3. Add it to the `secrets/services/` creation rule.
-
-4. Re-key service secrets:
-
-   ```bash
-   sops updatekeys -y secrets/services/default.yaml
-   ```
-
-5. Store the host private key under `secrets/johnson/core/<host>.yaml` if this repository should
-   bootstrap that host.
-
-## Adding A New User SSH Key
-
-1. Generate the key:
-
-   ```bash
-   ssh-keygen -t ed25519 -C "$USER" -f ~/.ssh/id_ed25519
-   ```
-
-2. Copy the public key into the repository:
-
-   ```bash
-   cp ~/.ssh/id_ed25519.pub secrets/johnson/core/id_ed25519.pub
-   ```
-
-3. Derive the age recipient:
-
-   ```bash
-   ssh-to-age < secrets/johnson/core/id_ed25519.pub
-   ```
-
-4. Update `.sops.yaml`.
-
-5. Re-key user secrets:
-
-   ```bash
-   sops updatekeys -y secrets/johnson/default.yaml
-   ```
-
-For `secrets/johnson/core/id_ed25519.yaml`, keep the core PGP-only rule. Otherwise a fresh machine
-can end up needing the same SSH private key that is still inside the encrypted file.
-
-## Verification
-
-Check that a user secret can decrypt with the local SSH key:
-
-```bash
-SOPS_AGE_SSH_PRIVATE_KEY_FILE="$HOME/.ssh/id_ed25519" \
-  sops -d secrets/johnson/default.yaml >/dev/null
-```
-
-Check that a service secret can decrypt with a host key:
-
-```bash
-SOPS_AGE_SSH_PRIVATE_KEY_FILE="/etc/ssh/ssh_host_ed25519_key" \
-  sops -d secrets/services/default.yaml >/dev/null
-```
-
-Check the PGP/YubiKey recovery path:
-
-```bash
-sops -d --extract '["data"]' secrets/johnson/core/id_ed25519.yaml >/dev/null
-```
-
-If this command times out, SOPS found the PGP recipient but GPG or the YubiKey did not complete the
-decrypt operation.
-
-## Troubleshooting
-
-### `age: identity did not match any of the recipients`
-
-The SSH private key used for decryption does not match the age recipient in the file.
-
-Verify:
-
-```bash
-ssh-to-age < ~/.ssh/id_ed25519.pub
-```
-
-Then retry with:
-
-```bash
-SOPS_AGE_SSH_PRIVATE_KEY_FILE="$HOME/.ssh/id_ed25519" sops -d <file>
-```
-
-### `gpg: public key decryption failed: Timeout`
-
-SOPS tried the PGP recipient, but GPG did not finish. Common causes:
-
-- YubiKey is not inserted.
-- GPG agent is stuck.
-- Pinentry did not appear or was dismissed.
-- Touch confirmation timed out.
-
-Useful checks:
-
-```bash
-gpg --card-status
-gpgconf --kill gpg-agent
-sops -d <file> >/dev/null
-```
-
-### `secrets/johnson/core/id_ed25519.yaml` cannot decrypt with age
-
-This is expected. The file lives under the core bootstrap rule and is kept PGP-only. Use the
-PGP/YubiKey recovery path first, then install the SSH key locally with:
-
-```bash
-just bootstrap <host>
-```
+On Linux check the user `sops-nix.service`. On macOS check the `org.nix-community.home.sops-nix`
+LaunchAgent. Keep the previous system generation and its original encrypted data available until
+login and user services have passed. Review user-maintained authorized_keys, third-party services
+and the CI `DEPLOY_SSH_KEY` separately before retiring any live copies of the legacy key. Bootstrap
+does not delete operator-owned keys.

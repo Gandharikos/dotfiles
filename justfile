@@ -290,38 +290,14 @@ add program:
 # ------------------------------------------------------------------------------
 
 [group('secret')]
+[positional-arguments]
 bootstrap host=`hostname -s`:
-    bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "{{ host }}"
+    bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "$1"
 
 [group('secret')]
+[positional-arguments]
 bootstrap-remote host ip:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    tmp_dir="$(mktemp -d /tmp/keys-{{ host }}.XXXXXX)"
-    trap 'rm -rf "$tmp_dir"' EXIT
-
-    sops -d --extract '["data"]' secrets/{{ user }}/core/id_ed25519.yaml > "$tmp_dir/id_ed25519"
-    cp secrets/{{ user }}/core/id_ed25519.pub "$tmp_dir/id_ed25519.pub"
-    sops -d --extract '["data"]' secrets/{{ user }}/core/{{ host }}.yaml > "$tmp_dir/ssh_host_ed25519_key"
-    cp secrets/{{ user }}/core/{{ host }}.pub "$tmp_dir/ssh_host_ed25519_key.pub"
-
-    chmod 600 "$tmp_dir/id_ed25519" "$tmp_dir/ssh_host_ed25519_key"
-
-    ssh {{ user }}@{{ ip }} "mkdir -p ~/.ssh && chmod 700 ~/.ssh"
-    scp "$tmp_dir/id_ed25519" "$tmp_dir/id_ed25519.pub" {{ user }}@{{ ip }}:~/.ssh/
-    scp "$tmp_dir/ssh_host_ed25519_key" "$tmp_dir/ssh_host_ed25519_key.pub" {{ user }}@{{ ip }}:~/
-
-    ssh -t {{ user }}@{{ ip }} "sudo install -d -m 755 /etc/ssh && \
-      sudo install -m 600 ~/ssh_host_ed25519_key /etc/ssh/ssh_host_ed25519_key && \
-      sudo install -m 644 ~/ssh_host_ed25519_key.pub /etc/ssh/ssh_host_ed25519_key.pub && \
-      rm ~/ssh_host_ed25519_key*"
-
-    ssh -t {{ user }}@{{ ip }} "sudo mkdir -p /nix/var/nix/profiles/per-user/{{ user }} && \
-      sudo chown {{ user }}:users /nix/var/nix/profiles/per-user/{{ user }} && \
-      sudo chmod 755 /nix/var/nix/profiles/per-user/{{ user }}"
-
-    ssh {{ user }}@{{ ip }} "chmod 600 ~/.ssh/id_ed25519 && chmod 644 ~/.ssh/id_ed25519.pub"
+    bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "$1" "{{ user }}@$2"
 
 # ------------------------------------------------------------------------------
 # utils

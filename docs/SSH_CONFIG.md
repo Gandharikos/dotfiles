@@ -4,7 +4,7 @@
 
 Home Manager SSH configuration supporting:
 
-- Traditional SSH keys (id_ed25519)
+- Three explicitly authorized Garden login keys (aegis, janus and mimir)
 - YubiKey FIDO2 hardware authentication
 - Opt-in, per-host GPG agent forwarding
 - Pre-configured host aliases
@@ -92,28 +92,13 @@ Keys from dot.yubikey.names (in order):
 ❌ No fallback
 ```
 
-### Option 2: Traditional SSH Keys
+### Clients without local hardware
 
-```nix
-my.ssh.enableFido2 = false;
-```
+When `my.ssh.enableFido2 = false`, Home Manager does not select a user identity. OpenSSH uses the
+client's own configuration or agent. The three public keys authorized by Garden are independent of
+this client option. Server-side hardware support is not required to verify a FIDO2 SSH signature.
 
-**Characteristics:**
-
-- ⭐⭐⭐ Traditional SSH authentication
-- ✅ Only use id_ed25519
-- ✅ No YubiKey required
-- ✅ Suitable for development environments
-
-**Key trial order:**
-
-```
-1. ~/.ssh/id_ed25519 ✅
-```
-
----
-
-## Generate FIDO2 Keys (For Options 1 & 2)
+## Generate a new FIDO2 key only when replacing hardware
 
 ### Generate keys for each YubiKey
 
@@ -170,8 +155,8 @@ ykman info | grep "Serial number"
 ### Switch YubiKey
 
 ```bash
-# Simply unplug and plug different YubiKey
-# SSH will automatically use the inserted one
+# Select a specific handle when more than one is configured.
+ssh -o IdentitiesOnly=yes -i ~/.ssh/id_janus sigurd
 ```
 
 ---
@@ -220,13 +205,22 @@ $ ssh sigurd
 ❌ Failed: "No FIDO authenticator found"
 ```
 
-### Traditional Mode (enableFido2 = false)
+### Check each physical key before a switch
+
+Keep the current admin session open. On the operator workstation confirm each existing handle's
+public fingerprint against its tracked public key. For resident credentials, `ssh-keygen -K` in a
+fresh private directory recovers handles from the inserted token. For non-resident credentials
+restore the original handle. The tracked .pub file alone does not sign. Test each card in turn using
+the verified address/port of the same host:
 
 ```bash
-# With or without YubiKey
-$ ssh sigurd
-✅ Connected immediately (using id_ed25519)
+ssh -F /dev/null -o IdentityAgent=none -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \
+    -i ~/.ssh/id_janus -p 22 johnson@HOST true
 ```
+
+Repeat with `id_aegis` and `id_mimir`. This opens a fresh connection and offers just the named
+handle. After cutover review any mutable authorized_keys and any CI credential authorized outside
+Garden.
 
 ---
 
@@ -362,7 +356,7 @@ Home Manager SSH configuration is split by responsibility:
 │   ├── cli/security/ssh.nix               # SSH options and shared mechanisms
 │   └── ssh-hosts.nix                      # Personal hosts and keys
 ├── secrets/johnson/core/
-│   ├── id_ed25519.pub                     # Regular SSH public key
+│   ├── id_ed25519.pub                     # Retired login key (legacy recovery)
 │   └── keys/
 │       ├── id_aegis.pub                   # Aegis FIDO2 public key
 │       ├── id_janus.pub                   # Janus FIDO2 public key
@@ -374,8 +368,6 @@ Home Manager SSH configuration is split by responsibility:
 └── docs/SSH_CONFIG.md                     # This document
 
 ~/.ssh/
-├── id_ed25519                             # Regular private key
-├── id_ed25519.pub -> (nix store)          # Linked from nix store
 ├── id_aegis.pub -> (nix store)            # Linked from nix store
 ├── id_janus.pub -> (nix store)            # Linked from nix store
 ├── id_mimir.pub -> (nix store)            # Linked from nix store
@@ -384,18 +376,6 @@ Home Manager SSH configuration is split by responsibility:
 ~/.local/bin/
 └── identify-yubikey                       # YubiKey ID helper
 ```
-
----
-
-## Configuration Comparison
-
-| Feature                 | FIDO2 Mode<br/>(enableFido2=true) | Traditional Mode<br/>(enableFido2=false) |
-| ----------------------- | --------------------------------- | ---------------------------------------- |
-| **Security**            | ⭐⭐⭐⭐⭐                        | ⭐⭐⭐                                   |
-| **Convenience**         | ⭐⭐                              | ⭐⭐⭐⭐⭐                               |
-| **YubiKey Required**    | ✅ Yes                            | ❌ No                                    |
-| **YubiKey Loss Impact** | ⚠️ Need backup                    | ➖ No impact                             |
-| **Use Case**            | Production                        | Development                              |
 
 ---
 
