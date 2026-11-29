@@ -6,6 +6,7 @@ let
     "hetzner"
     "oracle"
     "upcloud"
+    "prepaidHost"
   ];
 in
 {
