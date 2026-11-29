@@ -12,7 +12,7 @@ in
 {
   imports = scanPaths ./.;
 
-  config = mkIf (isLinux && osConfig.dot.gui.enable) {
+  config = mkIf (isLinux && osConfig.dot.profiles.graphical.enable) {
     home.pointerCursor = {
       enable = true;
       size = 24;

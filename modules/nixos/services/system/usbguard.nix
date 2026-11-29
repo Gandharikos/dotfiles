@@ -12,7 +12,7 @@ in
 {
   options.dot.services.usbguard = {
     enable = mkEnableOption "Enable USBGuard" // {
-      default = config.dot.security.enable;
+      default = config.dot.profiles.hardening.enable;
     };
   };
   config = mkIf cfg.enable {

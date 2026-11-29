@@ -5,16 +5,16 @@
   ...
 }:
 let
-  cfg = config.dot.virtual.podman;
+  cfg = config.dot.virtualisation.podman;
   inherit (lib.modules) mkIf mkForce;
   inherit (lib.options) mkEnableOption;
 in
 {
-  options.dot.virtual.podman = {
+  options.dot.virtualisation.podman = {
     enable = mkEnableOption "Podman";
   };
   config = mkIf cfg.enable {
-    dot.virtual.docker.enable = mkForce false;
+    dot.virtualisation.docker.enable = mkForce false;
     environment.systemPackages = with pkgs; [
       podman-compose
       podman-desktop

@@ -1,23 +1,20 @@
 {
+  config,
   lib,
   pkgs,
-  config,
   ...
 }:
 let
-  inherit (lib.modules) mkIf;
-  inherit (lib.options) mkEnableOption;
-
-  inherit (config.dot) gui;
-  cfg = config.dot.gui.game;
   qs = lib.getExe pkgs.quickshell;
 in
 {
   imports = [ ./native-game-fixes.nix ];
 
-  options.dot.gui.game.enable = mkEnableOption "game tooling";
+  options.dot.profiles.gaming.enable = lib.mkEnableOption "desktop gaming tools and integration";
 
-  config = mkIf (gui.enable && cfg.enable) {
+  config = lib.mkIf config.dot.profiles.gaming.enable {
+    dot.profiles.graphical.enable = lib.mkDefault true;
+
     programs = {
       gamemode = {
         enable = true;

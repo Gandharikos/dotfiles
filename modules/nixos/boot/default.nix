@@ -11,11 +11,7 @@ let
     ;
   inherit (lib.options) mkEnableOption;
   cfg = config.dot.boot;
-  isGraphicalMachine = builtins.elem config.dot.device.type [
-    "workstation"
-    "desktop"
-    "laptop"
-  ];
+  isGraphicalMachine = config.dot.profiles.graphical.enable;
 in
 {
   imports = lib.dot.scanPaths ./.;

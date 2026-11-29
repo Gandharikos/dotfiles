@@ -54,7 +54,7 @@ in
       (mkIf my.gui.apps.spotify.spotify-player.enable [
         ".cache/spotify-player"
       ])
-      (mkIf config.dot.gui.game.enable [
+      (mkIf config.dot.profiles.gaming.enable [
         ".cache/Steam"
         ".config/unity3d"
         ".local/share/Steam"

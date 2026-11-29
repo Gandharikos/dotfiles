@@ -6,12 +6,19 @@
 }:
 let
   inherit (lib.modules) mkDefault mkForce mkIf;
-  isVm = config.dot.device.type == "vm";
 in
 {
-  config = mkIf isVm {
+  options.dot.profiles.microvm.enable =
+    lib.mkEnableOption "minimal MicroVM guest policy (not for general-purpose cloud VMs)";
+
+  config = mkIf config.dot.profiles.microvm.enable {
     dot = {
-      profiles.minimal.enable = mkDefault true;
+      profiles = {
+        minimal.enable = mkDefault true;
+        graphical.enable = mkForce false;
+        hardening.enable = mkForce false;
+      };
+
       kernel.tweaks.enable = mkDefault false;
 
       boot = {
@@ -33,8 +40,6 @@ in
         hasTPM = mkDefault false;
       };
 
-      gui.enable = mkForce false;
-
       keyboard = {
         layout = mkDefault "qwerty";
         backend = mkDefault null;
@@ -47,7 +52,6 @@ in
       };
 
       security = {
-        enable = mkForce false;
         auditd.enable = mkForce false;
         apparmor.enable = mkForce false;
         clamav.enable = mkForce false;

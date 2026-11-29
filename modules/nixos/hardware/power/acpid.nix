@@ -6,10 +6,10 @@
 }:
 let
   inherit (lib.modules) mkIf;
-  inherit (config.dot) device;
+  inherit (config.dot.profiles) laptop;
 in
 {
-  config = mkIf (device.type == "laptop") {
+  config = mkIf laptop.enable {
     # handle ACPI events
     services.acpid.enable = true;
 

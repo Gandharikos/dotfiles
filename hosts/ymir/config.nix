@@ -91,14 +91,14 @@
       logind.lidSwitchExternalPower = "ignore";
       logind.powerKey = "ignore";
     };
-    gui = {
-      desktop.default = "niri";
-      game.enable = true;
+    gui.session.manager = "niri";
+    profiles = {
+      gaming.enable = true;
+      laptop.enable = true;
+      virtualisation.enable = true;
     };
-    virtual.enable = true;
     persistence.enable = true;
     device = {
-      type = "laptop";
       cpu = "amd";
       gpu = "nvidia";
       hasBluetooth = true;

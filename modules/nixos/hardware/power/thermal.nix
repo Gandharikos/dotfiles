@@ -8,7 +8,7 @@ let
   inherit (config.dot) device;
 in
 {
-  config = mkIf (device.type == "laptop") {
+  config = mkIf config.dot.profiles.laptop.enable {
     services = {
       # Intel-specific thermal management daemon
       # Note: thermald is Intel-only and doesn't work on AMD CPUs

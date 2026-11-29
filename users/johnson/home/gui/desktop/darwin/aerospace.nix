@@ -18,9 +18,9 @@ with osConfig.dot.keyboard.keys;
   config =
     mkIf
       (
-        osConfig.dot.gui.enable
-        && osConfig.dot.gui.desktop.type == "darwin"
-        && osConfig.dot.gui.desktop.default == "aerospace"
+        osConfig.dot.profiles.graphical.enable
+        && osConfig.dot.gui.session.backend == "darwin"
+        && osConfig.dot.gui.session.manager == "aerospace"
       )
       {
         # BUG(upstream): stripping homeDirectory leaves /.config, which Putter treats as a root path.

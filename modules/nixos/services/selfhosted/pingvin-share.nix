@@ -74,7 +74,7 @@ in
     };
 
     dot = {
-      virtual.podman.enable = true;
+      virtualisation.podman.enable = true;
       selfhosted = {
         services.gatus.endpoints = [
           {

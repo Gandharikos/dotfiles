@@ -14,7 +14,7 @@ let
   inherit (lib.strings) escapeShellArgs;
   inherit (config.my.gui) desktop;
 
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.launcher.default == "vicinae";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.launcher.default == "vicinae";
   vicinaePackage = inputs.vicinae.packages.${pkgs.stdenv.hostPlatform.system}.default;
   vicinae = getExe vicinaePackage;
   vicinaeCmd = [
@@ -91,12 +91,12 @@ in
           wiktionary
           wifi-commander
         ]
-        ++ optionals (osConfig.dot.gui.desktop.default == "hyprland") [
+        ++ optionals (osConfig.dot.gui.session.manager == "hyprland") [
           hypr
           hypr-keybinds
           hyprland-monitors
         ]
-        ++ optionals (osConfig.dot.gui.desktop.default == "niri") [
+        ++ optionals (osConfig.dot.gui.session.manager == "niri") [
           niri
         ]
         ++ optionals config.my.gui.apps.zed.enable [

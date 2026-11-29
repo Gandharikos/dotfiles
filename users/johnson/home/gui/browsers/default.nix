@@ -49,7 +49,7 @@ in
           ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "google-chrome" ]
         )
       );
-      default = if osConfig.dot.gui.enable && osClass == "nixos" then "chromium" else null;
+      default = if osConfig.dot.profiles.graphical.enable && osClass == "nixos" then "chromium" else null;
       description = ''
         The browser to use for launch commands and BROWSER. On macOS, google-chrome opens the
         separately installed Google Chrome app; system URL associations remain managed by macOS.
@@ -67,7 +67,7 @@ in
           [ ]
         else if browser.default == "google-chrome" then
           [ (toString chromeLauncher) ]
-        else if osConfig.dot.gui.desktop.uwsm.enable then
+        else if osConfig.dot.gui.session.uwsm.enable then
           withUWSMArgs pkgs browser.default
         else
           [

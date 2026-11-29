@@ -10,7 +10,10 @@ let
   inherit (lib.modules) mkDefault mkIf;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.nixporn.colorschemes.solarized-osaka;
-  enable = config.nixporn.colorscheme == "solarized-osaka" && isLinux && osConfig.dot.gui.enable;
+  enable =
+    config.nixporn.colorscheme == "solarized-osaka"
+    && isLinux
+    && osConfig.dot.profiles.graphical.enable;
 in
 {
   imports = lib.dot.scanPaths ./.;

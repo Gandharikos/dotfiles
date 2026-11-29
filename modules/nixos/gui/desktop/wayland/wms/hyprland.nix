@@ -7,13 +7,13 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf mkForce;
-  inherit (config.dot.gui) desktop;
-  cfg = desktop.hyprland;
+  inherit (config.dot.gui) session;
+  cfg = session.hyprland;
 in
 {
-  options.dot.gui.desktop.hyprland = {
+  options.dot.gui.session.hyprland = {
     enable = mkEnableOption "Enable Hyprland" // {
-      default = desktop.wayland.enable && desktop.default == "hyprland";
+      default = session.wayland.enable && session.manager == "hyprland";
       internal = true;
       readOnly = true;
     };

@@ -1,13 +1,12 @@
 { config, lib, ... }:
 let
   inherit (lib.modules) mkDefault mkForce mkIf;
-  inherit (lib.options) mkEnableOption mkOption;
+  inherit (lib.options) mkOption;
   inherit (lib.types) nullOr str;
-  cfg = config.dot.profiles.hetzner;
+  cfg = config.dot.profiles.cloud.hetzner;
 in
 {
-  options.dot.profiles.hetzner = {
-    enable = mkEnableOption "Hetzner Cloud profile";
+  options.dot.profiles.cloud.hetzner = {
     bootDevice = mkOption {
       type = str;
       default = "/dev/sda";
@@ -23,7 +22,6 @@ in
   config = mkIf cfg.enable {
     dot = {
       device = {
-        type = mkDefault "server";
         cpu = mkDefault "vm-amd";
         gpu = mkDefault null;
         hasBluetooth = false;

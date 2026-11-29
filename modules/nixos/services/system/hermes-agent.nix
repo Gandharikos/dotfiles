@@ -7,11 +7,6 @@
 }:
 let
   cfg = config.dot.services.hermes-agent;
-  desktopDeviceTypes = [
-    "workstation"
-    "laptop"
-    "desktop"
-  ];
   workingDirectory = "${cfg.stateDir}/workspace";
   auxiliaryModel = "gpt-5.3-codex-spark";
 in
@@ -24,11 +19,10 @@ in
 
   options.dot.services.hermes-agent = {
     enable = lib.mkEnableOption "Hermes agent" // {
-      default =
-        !config.dot.profiles.minimal.enable && builtins.elem config.dot.device.type desktopDeviceTypes;
+      default = !config.dot.profiles.minimal.enable && config.dot.profiles.graphical.enable;
       defaultText = lib.literalExpression ''
         !config.dot.profiles.minimal.enable
-        && builtins.elem config.dot.device.type [ "workstation" "laptop" "desktop" ]
+        && config.dot.profiles.graphical.enable
       '';
     };
 

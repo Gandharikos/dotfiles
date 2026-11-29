@@ -1,7 +1,7 @@
 { lib, config, ... }:
 let
   inherit (lib) mkIf;
-  isLaptop = config.dot.device.type == "laptop";
+  isLaptop = config.dot.profiles.laptop.enable;
 in
 {
   config = mkIf isLaptop {

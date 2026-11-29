@@ -28,9 +28,9 @@ in
       default =
         if desktop.shell.default != null then
           "shell"
-        else if osConfig.dot.gui.desktop.default == "hyprland" then
+        else if osConfig.dot.gui.session.manager == "hyprland" then
           "hyprshot"
-        else if osConfig.dot.gui.desktop.default == "niri" then
+        else if osConfig.dot.gui.session.manager == "niri" then
           "grimblast"
         else
           null;
@@ -43,7 +43,7 @@ in
     };
   };
 
-  config = mkIf osConfig.dot.gui.desktop.wayland.enable {
+  config = mkIf osConfig.dot.gui.session.wayland.enable {
     home = {
       file = {
         "${config.xdg.configHome}/satty/config.toml".text = ''

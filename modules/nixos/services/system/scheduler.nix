@@ -4,7 +4,7 @@
   ...
 }:
 let
-  enable = config.dot.device.type == "workstation";
+  enable = config.dot.profiles.workstation.enable;
 in
 {
   services.scx-loader = {

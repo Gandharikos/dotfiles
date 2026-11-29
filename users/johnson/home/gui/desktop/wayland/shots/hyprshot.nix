@@ -10,7 +10,7 @@ let
   inherit (lib.meta) getExe;
   inherit (lib.dot) uwsmScriptArgs;
   enable =
-    config.my.gui.desktop.shot.default == "hyprshot" && osConfig.dot.gui.desktop.wayland.enable;
+    config.my.gui.desktop.shot.default == "hyprshot" && osConfig.dot.gui.session.wayland.enable;
   hyprshot = getExe pkgs.hyprshot;
   satty = getExe pkgs.satty;
   regionShotArgs = uwsmScriptArgs pkgs "hyprshot-region-shot" ''

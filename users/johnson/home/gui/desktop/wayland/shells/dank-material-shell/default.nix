@@ -12,7 +12,7 @@ let
   inherit (config.my.gui) desktop;
   inherit (config.nixporn) avatar wallpaper;
 
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.shell.default == "dank-material-shell";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.shell.default == "dank-material-shell";
   dmsSettingsFile = lib.dot.relativeToConfig "dank-material-shell/settings.json";
   settings = builtins.fromJSON (builtins.readFile dmsSettingsFile);
 

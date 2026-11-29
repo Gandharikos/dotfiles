@@ -6,13 +6,13 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
   cfg = config.dot.services.tor;
 in
 {
   options.dot.services.tor = {
     enable = mkEnableOption "Enable Tor" // {
-      default = gui.enable;
+      default = graphical.enable;
     };
   };
 

@@ -6,10 +6,10 @@
 }:
 let
   inherit (lib.modules) mkIf mkDefault;
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     services.xserver = {
       enable = mkDefault false;
       desktopManager.xterm.enable = mkDefault false;

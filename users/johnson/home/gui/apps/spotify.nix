@@ -13,7 +13,7 @@ let
   inherit (config.home) homeDirectory;
   inherit (config.my) name;
   cfg = config.my.gui.apps.spotify;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 in
 {
   imports = [

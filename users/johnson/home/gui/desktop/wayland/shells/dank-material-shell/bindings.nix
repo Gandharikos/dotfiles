@@ -12,7 +12,7 @@ let
   inherit (lib.meta) getExe' getExe;
   inherit (config.my.gui) desktop;
   inherit (osConfig.dot.keyboard) keys;
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.shell.default == "dank-material-shell";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.shell.default == "dank-material-shell";
   dmsPkg = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
   uwsm = getExe' pkgs.uwsm "uwsm";
   dmsExe = getExe' dmsPkg "dms";

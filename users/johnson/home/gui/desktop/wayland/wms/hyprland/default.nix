@@ -144,7 +144,7 @@ in
 {
   options.my.gui.desktop.hyprland = {
     enable = mkEnableOption "Enable Hyprland" // {
-      default = osConfig.dot.gui.desktop.wayland.enable && osConfig.dot.gui.desktop.default == "hyprland";
+      default = osConfig.dot.gui.session.wayland.enable && osConfig.dot.gui.session.manager == "hyprland";
       internal = true;
       readOnly = true;
     };

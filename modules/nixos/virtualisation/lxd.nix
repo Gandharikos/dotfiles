@@ -6,14 +6,14 @@
   ...
 }:
 let
-  cfg = config.dot.virtual.lxd;
+  cfg = config.dot.virtualisation.lxd;
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
 in
 {
-  options.dot.virtual.lxd = {
+  options.dot.virtualisation.lxd = {
     enable = mkEnableOption "Enable LXD" // {
-      default = config.dot.virtual.enable;
+      default = config.dot.profiles.virtualisation.enable;
     };
   };
 

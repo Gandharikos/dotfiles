@@ -38,7 +38,7 @@ in
           enablePattern = "*";
         };
         fprintAuth = config.services.fprintd.enable;
-        enableGnomeKeyring = mkDefault config.dot.gui.enable;
+        enableGnomeKeyring = mkDefault config.dot.profiles.graphical.enable;
         gnupg = {
           enable = true;
           noAutostart = true;

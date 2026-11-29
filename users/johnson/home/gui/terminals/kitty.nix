@@ -9,7 +9,7 @@ let
   inherit (lib.modules) mkIf;
   inherit (config.my.gui) terminal;
   cfg = config.my.gui.apps.kitty;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 in
 {
   options.my.gui.apps.kitty = {

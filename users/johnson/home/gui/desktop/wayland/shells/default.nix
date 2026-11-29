@@ -17,7 +17,7 @@ in
         "dank-material-shell"
         "noctalia"
       ]);
-      default = osConfig.dot.gui.desktop.shell;
+      default = osConfig.dot.gui.session.shell;
       description = "The desktop shell to use.";
     };
   };

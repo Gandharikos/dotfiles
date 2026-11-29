@@ -15,7 +15,7 @@ let
   inherit (lib.versions) splitVersion;
   inherit (lib.dot) uwsmAppArgs;
   cfg = config.my.gui.apps.chromium;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 
   features = en: features: "--${en}-features=" + (concatMapStrings (x: x + ",") features);
 
@@ -409,7 +409,7 @@ in
     my.gui.browser = mkIf (config.my.gui.browser.default == "chromium") {
       desktopId = "chromium-browser.desktop";
       command =
-        if osConfig.dot.gui.desktop.uwsm.enable then
+        if osConfig.dot.gui.session.uwsm.enable then
           uwsmAppArgs pkgs (getExe' config.programs.chromium.package "chromium") [ ]
         else
           [ (getExe' config.programs.chromium.package "chromium") ];

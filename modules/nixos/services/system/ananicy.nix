@@ -11,7 +11,7 @@ let
 in
 {
   options.dot.services.ananicy.enable = mkEnableOption "Ananicy-cpp automatic process management" // {
-    default = config.dot.gui.enable;
+    default = config.dot.profiles.graphical.enable;
   };
 
   config = mkIf cfg.enable {

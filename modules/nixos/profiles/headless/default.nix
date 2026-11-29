@@ -6,9 +6,11 @@
 let
   inherit (lib.dot) scanPaths;
   inherit (lib.modules) mkIf mkForce;
-  inherit (config.dot.device) type;
   # NOTE: wsl can use graphical desktop by docker, but it's not recommended
-  isHeadless = type == "wsl" || type == "server" || type == "mobile" || type == "vm";
+  isHeadless =
+    config.dot.profiles.server.enable
+    || config.dot.profiles.microvm.enable
+    || config.dot.profiles.wsl.enable;
   cfg = config.dot.profiles.headless;
 in
 {
@@ -18,7 +20,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    dot.gui.enable = mkForce false;
+    dot.profiles.graphical.enable = mkForce false;
     dot.nix.excludedInputs = [
       "dms"
       "hypr-dynamic-cursors"

@@ -4,7 +4,6 @@
 
   dot = {
     primaryUser = "johnson";
-    device.type = "desktop";
     networking.tailscale = {
       role = "subnet-router";
       # Heimdall owns general DNS during the scoped IPv4 gateway trial.

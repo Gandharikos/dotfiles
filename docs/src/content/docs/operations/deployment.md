@@ -35,7 +35,7 @@ package lists, automatic upgrades and `zap` cleanup apply on its next activation
 
 For a minimal host, `dot.profiles.minimal.enable = true` omits development environments and optional
 tools. GUI configuration and keyboard remapping are separate settings; macOS itself, Remote Login
-and Screen Sharing are not disabled by `dot.gui.enable = false`.
+and Screen Sharing are not disabled by `dot.profiles.graphical.enable = false`.
 
 On minimal Darwin hosts, the shared Homebrew module contributes no formulae or casks and disables
 activation-time upgrades and cleanup. Homebrew and its pinned taps remain available. Existing
@@ -97,6 +97,10 @@ remains unmapped. Repository evaluation does not prove that the running configur
 updated.
 
 ## Loki MicroVM on ymir
+
+Loki explicitly enables `dot.profiles.microvm.enable` for its minimal guest policy. This is not
+inferred from virtual hardware: general-purpose cloud guests do not inherit its boot, networking or
+security settings. The `microvm.*` options still describe the VM itself.
 
 `loki` is the stateless eBPF-learning MicroVM formerly named `mimir`. The old loki laptop
 configuration has been removed. The VM retains its QEMU settings, machine ID, MAC, read-only store

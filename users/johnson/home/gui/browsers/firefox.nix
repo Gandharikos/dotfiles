@@ -9,7 +9,7 @@ let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
   cfg = config.my.gui.apps.firefox;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 in
 {
   options.my.gui.apps.firefox = {

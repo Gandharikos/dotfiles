@@ -8,10 +8,25 @@ let
   metadata = import ../hosts/loki/default.nix;
 in
 {
+  cloudImpliesServerAndHeadless =
+    assert builtins.all
+      (
+        host:
+        let
+          p = host.config.dot.profiles;
+        in
+        p.cloud.enable && p.server.enable && p.headless.enable && !p.graphical.enable
+      )
+      [
+        systems.athena
+      ];
+    true;
   lokiReplacesMimir =
     assert !(systems ? mimir);
     assert loki.networking.hostName == "loki";
-    assert loki.dot.device.type == "vm";
+    assert loki.dot.profiles.microvm.enable && loki.dot.profiles.headless.enable;
+    assert !loki.dot.profiles.laptop.enable && loki.time.timeZone == null;
+    assert !systems.athena.config.dot.profiles.microvm.enable;
     assert !(metadata.deployable or false);
     assert !(builtins.pathExists ../hosts/loki/hardware-configuration.nix);
     assert loki.sops.secrets == { };

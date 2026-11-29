@@ -7,7 +7,7 @@ let
   inherit (lib.options) mkOption;
   inherit (lib.modules) mkIf;
   inherit (lib.types) enum;
-  isLaptop = config.dot.device.type == "laptop";
+  isLaptop = config.dot.profiles.laptop.enable;
   cfg = config.dot.services.logind;
   lidActions = [
     "ignore"
@@ -58,7 +58,7 @@ in
     };
 
     # https://wiki.debian.org/Suspend#Disable_suspend_and_hibernation
-    systemd.sleep.settings.Sleep = mkIf (!config.dot.gui.enable) {
+    systemd.sleep.settings.Sleep = mkIf (!config.dot.profiles.graphical.enable) {
       AllowSuspend = false;
       AllowHibernation = false;
       AllowSuspendThenHibernate = false;

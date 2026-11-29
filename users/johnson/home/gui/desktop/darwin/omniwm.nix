@@ -43,9 +43,9 @@ in
   config =
     mkIf
       (
-        osConfig.dot.gui.enable
-        && osConfig.dot.gui.desktop.type == "darwin"
-        && osConfig.dot.gui.desktop.default == "omniwm"
+        osConfig.dot.profiles.graphical.enable
+        && osConfig.dot.gui.session.backend == "darwin"
+        && osConfig.dot.gui.session.manager == "omniwm"
       )
       {
         warnings = optional (number > 9) ''

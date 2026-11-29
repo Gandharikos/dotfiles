@@ -1,13 +1,12 @@
 { config, lib, ... }:
 let
   inherit (lib.modules) mkDefault mkIf;
-  inherit (lib.options) mkEnableOption mkOption;
+  inherit (lib.options) mkOption;
   inherit (lib.types) str;
-  cfg = config.dot.profiles.upcloud;
+  cfg = config.dot.profiles.cloud.upcloud;
 in
 {
-  options.dot.profiles.upcloud = {
-    enable = mkEnableOption "UpCloud profile";
+  options.dot.profiles.cloud.upcloud = {
     bootDevice = mkOption {
       type = str;
       default = "/dev/vda";
@@ -18,7 +17,6 @@ in
   config = mkIf cfg.enable {
     dot = {
       device = {
-        type = mkDefault "server";
         cpu = mkDefault "vm-intel";
         gpu = mkDefault null;
       };

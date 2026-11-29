@@ -62,7 +62,7 @@ in
           ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "rex" ]
         )
       );
-      default = if osConfig.dot.gui.enable then "ghostty" else null;
+      default = if osConfig.dot.profiles.graphical.enable then "ghostty" else null;
       description = "The terminal to use. On macOS, rex opens the separately installed Rex app.";
     };
 
@@ -79,7 +79,7 @@ in
             "-b"
             "com.mitchellh.ghostty"
           ]
-        else if osConfig.dot.gui.desktop.uwsm.enable then
+        else if osConfig.dot.gui.session.uwsm.enable then
           uwsmAppArgs pkgs terminalProgram terminalArgs
         else
           [ terminalProgram ] ++ terminalArgs;

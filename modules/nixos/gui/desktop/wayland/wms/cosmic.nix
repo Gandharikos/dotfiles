@@ -7,13 +7,13 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
-  inherit (config.dot.gui) desktop;
-  cfg = desktop.cosmic;
+  inherit (config.dot.gui) session;
+  cfg = session.cosmic;
 in
 {
-  options.dot.gui.desktop.cosmic = {
+  options.dot.gui.session.cosmic = {
     enable = mkEnableOption "Enable Hyprland" // {
-      default = desktop.wayland.enable && desktop.default == "cosmic";
+      default = session.wayland.enable && session.manager == "cosmic";
       internal = true;
       readOnly = true;
     };

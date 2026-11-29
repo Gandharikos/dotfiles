@@ -13,7 +13,7 @@ let
     getExe'
     ;
   cfg = config.my.gui.apps.sioyek;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
   sioyekExe = getExe pkgs.sioyek;
   envExe = getExe' pkgs.coreutils "env";
   sioyekExec = "${envExe} QT_QPA_PLATFORM=xcb ${sioyekExe}";

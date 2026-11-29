@@ -24,7 +24,7 @@ in
 {
   options.dot.security.auditd = {
     enable = mkEnableOption "Enable auditd" // {
-      default = config.dot.security.enable;
+      default = config.dot.profiles.hardening.enable;
     };
 
     backlogLimit = mkOption {

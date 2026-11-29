@@ -9,7 +9,8 @@
 let
   inherit (lib.modules) mkDefault mkIf;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
-  enable = config.nixporn.colorscheme == "kanagawa" && isLinux && osConfig.dot.gui.enable;
+  enable =
+    config.nixporn.colorscheme == "kanagawa" && isLinux && osConfig.dot.profiles.graphical.enable;
 in
 {
   imports = lib.dot.scanPaths ./.;

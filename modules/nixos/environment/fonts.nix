@@ -5,11 +5,11 @@
   ...
 }:
 let
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     # all fonts are linked to /nix/var/nix/profiles/system/sw/share/X11/fonts
     fonts = {
       packages = [ pkgs.source-code-pro ];

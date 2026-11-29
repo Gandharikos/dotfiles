@@ -14,7 +14,7 @@ let
   hermesEnabled = osConfig.dot.services.hermes-agent.enable or false;
 in
 {
-  config = mkIf (osConfig.dot.gui.enable && isLinux) {
+  config = mkIf (osConfig.dot.profiles.graphical.enable && isLinux) {
     home.packages =
       with pkgs;
       optionals claudeEnabled [ claude-desktop ]

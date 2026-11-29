@@ -31,7 +31,7 @@ in
 {
   options.my.ssh = {
     enable = mkEnableOption "SSH configuration" // {
-      default = osConfig.dot.security.enable;
+      default = osConfig.dot.profiles.hardening.enable;
     };
 
     enableFido2 = mkEnableOption "YubiKey FIDO2 SSH authentication" // {

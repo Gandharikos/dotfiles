@@ -5,11 +5,11 @@
   ...
 }:
 let
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     services = {
       # Thumbnail support for images
       tumbler.enable = true;

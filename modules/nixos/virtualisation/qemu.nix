@@ -5,7 +5,7 @@
   ...
 }:
 let
-  cfg = config.dot.virtual.qemu;
+  cfg = config.dot.virtualisation.qemu;
   isIntel = config.dot.device.cpu == "intel";
   isAmd = config.dot.device.cpu == "amd";
   inherit (lib.modules) mkIf;
@@ -13,9 +13,9 @@ let
   inherit (lib.lists) optionals;
 in
 {
-  options.dot.virtual.qemu = {
+  options.dot.virtualisation.qemu = {
     enable = mkEnableOption "Enable qemu" // {
-      default = config.dot.virtual.enable;
+      default = config.dot.profiles.virtualisation.enable;
     };
   };
 

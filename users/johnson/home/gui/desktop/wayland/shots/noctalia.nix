@@ -12,7 +12,7 @@ let
 
   noctaliaEnabled = config.programs.noctalia.enable or false;
   enable =
-    osConfig.dot.gui.desktop.wayland.enable
+    osConfig.dot.gui.session.wayland.enable
     && config.my.gui.desktop.shot.default == "shell"
     && config.my.gui.desktop.shell.default == "noctalia"
     && noctaliaEnabled;

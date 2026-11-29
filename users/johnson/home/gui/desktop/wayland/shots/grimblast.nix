@@ -10,7 +10,7 @@ let
   inherit (lib.meta) getExe;
   inherit (lib.dot) uwsmScriptArgs;
   enable =
-    config.my.gui.desktop.shot.default == "grimblast" && osConfig.dot.gui.desktop.wayland.enable;
+    config.my.gui.desktop.shot.default == "grimblast" && osConfig.dot.gui.session.wayland.enable;
   grimblast = getExe pkgs.grimblast;
   satty = getExe pkgs.satty;
   areaShotArgs = uwsmScriptArgs pkgs "grimblast-area-shot" ''

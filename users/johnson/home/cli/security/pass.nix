@@ -25,7 +25,7 @@ in
       description = "The signature key of my gpg.";
     };
   };
-  config = mkIf osConfig.dot.security.enable {
+  config = mkIf osConfig.dot.profiles.hardening.enable {
     programs = {
       password-store = {
         enable = true;

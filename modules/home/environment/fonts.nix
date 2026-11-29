@@ -7,7 +7,7 @@ let
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf osConfig.dot.gui.enable {
+  config = mkIf osConfig.dot.profiles.graphical.enable {
     fonts.fontconfig = {
       enable = true;
       defaultFonts = {

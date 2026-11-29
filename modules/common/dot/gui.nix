@@ -31,14 +31,9 @@ let
   ];
 in
 {
-  # Top-level GUI enable option
-  options.dot.gui.enable = mkEnableOption "GUI" // {
-    default = true;
-  };
-
-  # Desktop configuration options
-  options.dot.gui.desktop = {
-    type = mkOption {
+  # Graphical session configuration
+  options.dot.gui.session = {
+    backend = mkOption {
       type = enum (
         if isLinux then
           [
@@ -49,38 +44,38 @@ in
           [ "darwin" ]
       );
       default = if isLinux then "wayland" else "darwin";
-      description = "The desktop environment type to use";
+      description = "The graphical session backend.";
     };
 
     wayland.enable = mkEnableOption "Wayland desktop" // {
-      default = dot.gui.enable && dot.gui.desktop.type == "wayland";
+      default = dot.profiles.graphical.enable && dot.gui.session.backend == "wayland";
       internal = true;
       readOnly = true;
     };
 
     xorg.enable = mkEnableOption "Xorg desktop" // {
-      default = dot.gui.enable && dot.gui.desktop.type == "xorg";
+      default = dot.profiles.graphical.enable && dot.gui.session.backend == "xorg";
       internal = true;
       readOnly = true;
     };
 
-    default = mkOption {
+    manager = mkOption {
       type = enum (
-        if dot.gui.desktop.type == "wayland" then
+        if dot.gui.session.backend == "wayland" then
           waylandChoices
-        else if dot.gui.desktop.type == "xorg" then
+        else if dot.gui.session.backend == "xorg" then
           xorgChoices
         else
           darwinChoices
       );
       default =
-        if dot.gui.desktop.type == "wayland" then
+        if dot.gui.session.backend == "wayland" then
           "hyprland"
-        else if dot.gui.desktop.type == "xorg" then
+        else if dot.gui.session.backend == "xorg" then
           "i3"
         else
           "aerospace";
-      description = "The default window manager limited by desktop.type";
+      description = "The session manager for the selected backend.";
     };
 
     shell = mkOption {
@@ -88,23 +83,20 @@ in
         "dank-material-shell"
         "noctalia"
       ]);
-      default = if isLinux && dot.gui.desktop.wayland.enable then "noctalia" else null;
+      default = if isLinux && dot.gui.session.wayland.enable then "noctalia" else null;
       description = "The desktop shell to use.";
     };
 
     uwsm.enable = mkEnableOption "UWSM-managed desktop session" // {
-      default = dot.gui.desktop.wayland.enable && builtins.elem dot.gui.desktop.default uwsmChoices;
+      default = dot.gui.session.wayland.enable && builtins.elem dot.gui.session.manager uwsmChoices;
       internal = true;
       readOnly = true;
     };
 
-    exec = mkOption {
+    command = mkOption {
       type = str;
-      default = getExe (builtins.getAttr dot.gui.desktop.default pkgs);
-      description = ''
-        The command to use for logging in. This is used by the
-        `dot.gui.desktop.exec` module to determine which command to run.
-      '';
+      default = getExe (builtins.getAttr dot.gui.session.manager pkgs);
+      description = "Command used by the login manager to start the graphical session.";
     };
   };
 }

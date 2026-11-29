@@ -13,7 +13,7 @@ let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   inherit (config.my.gui) terminal;
   cfg = config.my.gui.apps.ghostty;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
   ghostty-shaders = pkgs.stdenv.mkDerivation {
     name = "ghostty-shaders";
     src = pkgs.fetchFromGitHub {

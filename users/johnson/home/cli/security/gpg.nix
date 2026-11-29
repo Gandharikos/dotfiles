@@ -15,7 +15,7 @@ in
 {
   options.my.security.gpg = {
     enable = mkEnableOption "my security gpg" // {
-      default = osConfig.dot.security.enable;
+      default = osConfig.dot.profiles.hardening.enable;
     };
 
     signGitCommits = mkOption {

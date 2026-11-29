@@ -7,10 +7,10 @@
 let
   inherit (lib.meta) getExe;
   inherit (lib.modules) mkIf mkDefault;
-  cfg = config.dot.gui.desktop;
-  isNiri = cfg.default == "niri";
+  cfg = config.dot.gui.session;
+  isNiri = cfg.manager == "niri";
   portal =
-    if cfg.default == "hyprland" then
+    if cfg.manager == "hyprland" then
       "hyprland"
     else if isNiri then
       "gnome"

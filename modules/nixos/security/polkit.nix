@@ -12,8 +12,8 @@
 
     # this should only be installed on graphical desktop.
     soteria.enable =
-      config.dot.gui.enable
-      && !config.dot.gui.desktop.cosmic.enable
-      && config.dot.gui.desktop.shell != "noctalia";
+      config.dot.profiles.graphical.enable
+      && !config.dot.gui.session.cosmic.enable
+      && config.dot.gui.session.shell != "noctalia";
   };
 }

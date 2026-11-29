@@ -10,7 +10,7 @@
 }:
 let
   panelAttachedPlacement =
-    if osConfig.dot.gui.desktop.default == "hyprland" then "floating" else "attached";
+    if osConfig.dot.gui.session.manager == "hyprland" then "floating" else "attached";
 in
 {
   shell = {

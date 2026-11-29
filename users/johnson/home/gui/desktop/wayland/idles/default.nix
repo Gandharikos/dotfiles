@@ -57,13 +57,13 @@ let
 
   # Screen control commands
   screenOnCmd =
-    if osConfig.dot.gui.desktop.default == "hyprland" then
+    if osConfig.dot.gui.session.manager == "hyprland" then
       escapeShellArgs [
         hyprctl'
         "dispatch"
         ''hl.dsp.dpms({ action = "enable" })''
       ]
-    else if osConfig.dot.gui.desktop.default == "niri" then
+    else if osConfig.dot.gui.session.manager == "niri" then
       escapeShellArgs [
         niri'
         "msg"
@@ -74,13 +74,13 @@ let
       null;
 
   screenOffCmd =
-    if osConfig.dot.gui.desktop.default == "hyprland" then
+    if osConfig.dot.gui.session.manager == "hyprland" then
       escapeShellArgs [
         hyprctl'
         "dispatch"
         ''hl.dsp.dpms({ action = "disable" })''
       ]
-    else if osConfig.dot.gui.desktop.default == "niri" then
+    else if osConfig.dot.gui.session.manager == "niri" then
       escapeShellArgs [
         niri'
         "msg"
@@ -139,11 +139,11 @@ in
         "shell"
       ]);
       default =
-        if osConfig.dot.gui.desktop.default == "hyprland" then
+        if osConfig.dot.gui.session.manager == "hyprland" then
           "hypridle"
         else if config.my.gui.desktop.shell.default == "noctalia" then
           "shell"
-        else if osConfig.dot.gui.desktop.default == "niri" then
+        else if osConfig.dot.gui.session.manager == "niri" then
           "swayidle"
         else
           null;

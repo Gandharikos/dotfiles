@@ -10,8 +10,8 @@ let
   inherit (lib.strings) concatStringsSep;
   inherit (lib.options) mkEnableOption;
   name = config.dot.primaryUser;
-  inherit (config.dot.gui) desktop login;
-  inherit (desktop) exec;
+  inherit (config.dot.gui) session login;
+  inherit (session) command;
   inherit (login) autologin;
   persist = config.dot.persistence.enable;
 in
@@ -41,13 +41,13 @@ in
             "--remember" # remember last logged-in username
             "--remember-user-session" # remember last logged-in session
             "--asterisks" # display asterisks when typing password
-            "--cmd ${exec}" # login command
+            "--cmd ${command}" # login command
           ];
         };
 
         initial_session = mkIf autologin {
           user = name;
-          command = exec;
+          inherit command;
         };
       };
     };

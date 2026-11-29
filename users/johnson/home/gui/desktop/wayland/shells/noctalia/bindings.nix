@@ -13,7 +13,7 @@ let
   inherit (config.my.gui) desktop;
   inherit (osConfig.dot.keyboard) keys;
 
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.shell.default == "noctalia";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.shell.default == "noctalia";
   noctaliaPkg = inputs.noctalia.packages.${pkgs.stdenv.hostPlatform.system}.default;
   noctaliaExe = getExe noctaliaPkg;
   noctaliaArgs =

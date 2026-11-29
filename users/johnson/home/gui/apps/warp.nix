@@ -9,13 +9,13 @@ let
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
   cfg = config.my.gui.apps.cloudflare-warp;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 in
 {
   options.my.gui.apps.cloudflare-warp = {
     enable = mkEnableOption "Cloudflare Warp" // {
       default = false;
-      # osConfig.dot.device.type == "laptop"
+      # osConfig.dot.profiles.laptop.enable
       # && pkgs.stdenv.hostPlatform.isLinux;
     };
   };

@@ -10,7 +10,8 @@ let
   inherit (lib.modules) mkDefault mkIf;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.nixporn.colorschemes.rose-pine;
-  enable = config.nixporn.colorscheme == "rose-pine" && isLinux && osConfig.dot.gui.enable;
+  enable =
+    config.nixporn.colorscheme == "rose-pine" && isLinux && osConfig.dot.profiles.graphical.enable;
 in
 {
   imports = lib.dot.scanPaths ./.;

@@ -8,7 +8,7 @@
 let
   inherit (lib.modules) mkIf;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
-  enable = osConfig.dot.gui.enable && isLinux;
+  enable = osConfig.dot.profiles.graphical.enable && isLinux;
 in
 {
   config = mkIf enable {

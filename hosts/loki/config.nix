@@ -5,10 +5,8 @@
 
     users.johnson.shell = lib.mkForce "bash";
 
-    device = {
-      type = "vm";
-      cpu = null;
-    };
+    profiles.microvm.enable = true;
+    device.cpu = null;
 
     kernel.packages = pkgs.linuxPackages;
 

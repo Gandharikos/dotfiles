@@ -5,7 +5,7 @@
 }:
 let
   inherit (lib) mkIf mkDefault mkForce;
-  isWSL = config.dot.device.type == "wsl";
+  isWSL = config.dot.profiles.wsl.enable;
   inherit (lib.options) mkEnableOption;
   cfg = config.dot.networking;
 in

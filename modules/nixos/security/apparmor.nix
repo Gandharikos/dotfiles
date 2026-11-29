@@ -12,7 +12,7 @@ in
 {
   options.dot.security.apparmor = {
     enable = mkEnableOption "Enable AppArmor" // {
-      default = config.dot.security.enable;
+      default = config.dot.profiles.hardening.enable;
     };
   };
 

@@ -12,7 +12,7 @@ in
 {
   options.dot.services.fprint = {
     enable = mkEnableOption "Enable fingerprint login" // {
-      default = config.dot.security.enable;
+      default = config.dot.profiles.hardening.enable;
     };
   };
 

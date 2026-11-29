@@ -4,7 +4,7 @@
   ...
 }:
 let
-  isServer = config.dot.device.type == "server";
+  isServer = config.dot.profiles.server.enable;
   inherit (lib.modules) mkIf;
 in
 {

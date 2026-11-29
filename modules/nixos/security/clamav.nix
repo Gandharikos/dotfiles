@@ -25,7 +25,7 @@ in
 {
   options.dot.security.clamav = {
     enable = mkEnableOption "Enable ClamAV daemon." // {
-      default = config.dot.security.enable;
+      default = config.dot.profiles.hardening.enable;
     };
 
     daemon = {

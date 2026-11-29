@@ -1,7 +1,7 @@
 {
   dot = {
     primaryUser = "johnson";
-    device.type = "laptop";
+    profiles.laptop.enable = true;
     # Heimdall owns general DNS during the scoped IPv4 gateway trial.
     networking.tailscale.acceptDns = false;
     keyboard = {

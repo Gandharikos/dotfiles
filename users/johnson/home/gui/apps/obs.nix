@@ -9,7 +9,7 @@ let
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
   cfg = config.my.gui.apps.obs;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
   # inherit (pkgs.stdenv.hostPlatform) isLinux;
 in
 {

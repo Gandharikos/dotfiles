@@ -6,10 +6,10 @@
 }:
 let
   inherit (lib.modules) mkIf;
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     environment.systemPackages = [ pkgs.appimage-run ];
 
     # run appimages with appimage-run

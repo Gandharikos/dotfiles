@@ -10,7 +10,7 @@ let
   inherit (lib.options) mkEnableOption;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.my.gui.apps.veracrypt;
-  enable = osConfig.dot.gui.enable && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 in
 {
   options.my.gui.apps.veracrypt = {

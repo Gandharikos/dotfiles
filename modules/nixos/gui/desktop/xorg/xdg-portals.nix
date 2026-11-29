@@ -6,7 +6,7 @@
 }:
 let
   inherit (lib.modules) mkIf;
-  inherit (config.dot.gui.desktop.xorg) enable;
+  inherit (config.dot.gui.session.xorg) enable;
 in
 {
   config = mkIf enable {

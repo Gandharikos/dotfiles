@@ -6,10 +6,10 @@
 }:
 let
   inherit (lib) mkIf mkForce;
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     services = {
       udev.packages = [ pkgs.gnome-settings-daemon ];
 

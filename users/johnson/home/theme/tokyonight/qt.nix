@@ -9,7 +9,7 @@ let
   inherit (lib.modules) mkDefault mkIf mkMerge;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   colorschemeEnable = config.nixporn.colorscheme == "tokyonight";
-  enable = colorschemeEnable && osConfig.dot.gui.enable && isLinux;
+  enable = colorschemeEnable && osConfig.dot.profiles.graphical.enable && isLinux;
 in
 {
   config = mkMerge [

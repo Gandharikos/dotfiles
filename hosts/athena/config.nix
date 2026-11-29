@@ -101,7 +101,7 @@ in
 
   dot = {
     primaryUser = "johnson";
-    virtual.podman.enable = true;
+    virtualisation.podman.enable = true;
     users.johnson.home.my.direnv.enable = lib.mkForce false;
     kernel.tweaks.enable = true;
 
@@ -113,10 +113,13 @@ in
     };
 
     profiles = {
-      hetzner = {
+      cloud = {
         enable = true;
-        ipv4 = "159.69.182.58";
-        ipv6 = "2a01:4f8:c015:cfa3::1";
+        provider = "hetzner";
+        hetzner = {
+          ipv4 = "159.69.182.58";
+          ipv6 = "2a01:4f8:c015:cfa3::1";
+        };
       };
       minimal.enable = true;
     };

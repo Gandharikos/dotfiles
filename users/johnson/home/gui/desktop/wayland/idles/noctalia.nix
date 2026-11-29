@@ -10,7 +10,7 @@ let
 
   idleCfg = desktop.idle;
   enable =
-    osConfig.dot.gui.desktop.wayland.enable
+    osConfig.dot.gui.session.wayland.enable
     && idleCfg.default == "shell"
     && desktop.shell.default == "noctalia"
     && (config.programs.noctalia.enable or false);

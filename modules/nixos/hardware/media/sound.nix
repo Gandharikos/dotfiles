@@ -9,7 +9,7 @@ let
   inherit (lib.dot) isx86Linux;
 in
 {
-  config = mkIf config.dot.gui.enable {
+  config = mkIf config.dot.profiles.graphical.enable {
     # no thanks lol
     services.pulseaudio.enable = lib.mkForce false;
 

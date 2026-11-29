@@ -11,7 +11,8 @@ let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   cfg = config.nixporn.colorschemes.tokyonight;
-  enable = config.nixporn.colorscheme == "tokyonight" && osConfig.dot.gui.enable && isLinux;
+  enable =
+    config.nixporn.colorscheme == "tokyonight" && osConfig.dot.profiles.graphical.enable && isLinux;
 
   tokyonightCursor = palette: {
     day = {

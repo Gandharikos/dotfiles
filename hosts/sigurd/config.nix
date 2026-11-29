@@ -18,18 +18,19 @@
         optimizeCompressor = true;
       };
     };
-    gui.game.enable = true;
-    security.enable = true;
+    profiles = {
+      gaming.enable = true;
+      hardening.enable = true;
+      virtualisation.enable = true;
+    };
     services = {
       btrbk.enable = true;
       zram.enable = true;
       printing.enable = true;
       fwupd.enable = true;
     };
-    virtual.enable = true;
     persistence.enable = true;
     device = {
-      type = "desktop";
       cpu = "intel";
       gpu = "nvidia";
       hasBluetooth = true;

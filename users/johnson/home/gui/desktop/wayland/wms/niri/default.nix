@@ -17,7 +17,7 @@ in
   imports = [ inputs.niri.homeModules.niri ] ++ scanPaths ./.;
   options.my.gui.desktop.niri = {
     enable = mkEnableOption "Enable Niri" // {
-      default = osConfig.dot.gui.desktop.wayland.enable && osConfig.dot.gui.desktop.default == "niri";
+      default = osConfig.dot.gui.session.wayland.enable && osConfig.dot.gui.session.manager == "niri";
       internal = true;
       readOnly = true;
     };

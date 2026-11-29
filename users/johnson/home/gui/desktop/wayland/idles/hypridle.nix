@@ -24,7 +24,7 @@ let
     keyboardBacklightOn
     ;
 
-  enable = desktop.idle.default == "hypridle" && osConfig.dot.gui.desktop.wayland.enable;
+  enable = desktop.idle.default == "hypridle" && osConfig.dot.gui.session.wayland.enable;
 in
 {
   config = mkIf enable {

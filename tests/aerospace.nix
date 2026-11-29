@@ -10,8 +10,8 @@ let
       configured = host.extendModules {
         modules = [
           {
-            dot.gui.enable = lib.mkForce true;
-            dot.gui.desktop.default = lib.mkForce "aerospace";
+            dot.profiles.graphical.enable = lib.mkForce true;
+            dot.gui.session.manager = lib.mkForce "aerospace";
             home-manager.users.johnson = extraConfig;
           }
         ];

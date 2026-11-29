@@ -26,7 +26,7 @@ in
       default =
         if isDarwin then
           "cmd-alt-ctrl"
-        else if osConfig.dot.gui.desktop.default == "niri" then
+        else if osConfig.dot.gui.session.manager == "niri" then
           "Mod"
         else
           "SUPER";

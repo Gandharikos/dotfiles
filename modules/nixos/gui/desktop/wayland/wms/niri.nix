@@ -7,13 +7,13 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
-  inherit (config.dot.gui) desktop;
-  cfg = desktop.niri;
+  inherit (config.dot.gui) session;
+  cfg = session.niri;
 in
 {
-  options.dot.gui.desktop.niri = {
+  options.dot.gui.session.niri = {
     enable = mkEnableOption "Enable Niri" // {
-      default = desktop.wayland.enable && desktop.default == "niri";
+      default = session.wayland.enable && session.manager == "niri";
       internal = true;
       readOnly = true;
     };

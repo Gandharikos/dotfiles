@@ -4,10 +4,10 @@ let
   inherit (lib.options) mkOption;
   inherit (lib.types) str;
   inherit (lib.strings) optionalString;
-  cfg = config.dot.profiles.hetzner;
+  cfg = config.dot.profiles.cloud.hetzner;
 in
 {
-  options.dot.profiles.hetzner = {
+  options.dot.profiles.cloud.hetzner = {
     interface = mkOption {
       type = str;
       default = "eth0";

@@ -4,14 +4,14 @@
   ...
 }:
 let
-  cfg = config.dot.virtual.docker;
+  cfg = config.dot.virtualisation.docker;
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
 in
 {
-  options.dot.virtual.docker = {
+  options.dot.virtualisation.docker = {
     enable = mkEnableOption "Docker" // {
-      default = config.dot.virtual.enable;
+      default = config.dot.profiles.virtualisation.enable;
     };
   };
   config = mkIf cfg.enable {

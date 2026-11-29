@@ -62,7 +62,6 @@
     primaryUser = "johnson";
     stateVersion = "26.11";
     device = {
-      type = "server";
       cpu = "intel";
       ethernetDevices = [ ];
     };

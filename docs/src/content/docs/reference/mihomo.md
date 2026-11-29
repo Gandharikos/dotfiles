@@ -5,9 +5,9 @@ description: Native proxy backends and the independent Darwin GUI.
 
 `dot.networking.proxy.backend` selects `mihomo` (the default) or `sing-box`:
 
-- NixOS uses the selected system service on both desktop and headless hosts. `dot.gui.enable` does
-  not select a different backend. Clash Verge installation, desktop autostart, groups, and
-  persistence are no longer managed by the NixOS proxy modules.
+- NixOS uses the selected system service on both desktop and headless hosts.
+  `dot.profiles.graphical.enable` does not select a different backend. Clash Verge installation,
+  desktop autostart, groups, and persistence are no longer managed by the NixOS proxy modules.
 - Darwin provides native CLIs and private configuration directories, without automatically starting
   a TUN. Mihomo uses `~/.config/mihomo/config.yaml`.
 - Darwin retains the independent `clash-verge-rev` Homebrew cask. It is not a proxy backend, and its

@@ -10,7 +10,7 @@ let
   inherit (lib.options) mkEnableOption;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.my.gui.apps.anki;
-  enable = osConfig.dot.gui.enable && cfg.enable && isLinux;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable && isLinux;
 in
 {
   options.my.gui.apps.anki = {

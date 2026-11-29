@@ -8,19 +8,6 @@ in
   imports = scanPaths ./.;
   # hardware
   options.dot.device = {
-    type = mkOption {
-      type = enum [
-        "workstation"
-        "server"
-        "laptop"
-        "desktop"
-        "mobile"
-        "vm"
-        "wsl"
-      ];
-      default = "laptop";
-      description = "The architecture of the system";
-    };
     gpu = mkOption {
       type = nullOr (enum [
         "intel"

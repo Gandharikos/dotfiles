@@ -10,7 +10,7 @@ in
 {
   imports = lib.dot.scanPaths ./.;
 
-  config = mkIf osConfig.dot.gui.desktop.wayland.enable {
+  config = mkIf osConfig.dot.gui.session.wayland.enable {
     home.packages = with pkgs; [
       # keep-sorted start
       avizo

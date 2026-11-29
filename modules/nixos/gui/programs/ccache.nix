@@ -8,11 +8,11 @@ let
   inherit (lib.lists) singleton optionals;
   inherit (lib.trivial) const;
 
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
   cfg = config.programs.ccache;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     programs.ccache = {
       enable = true;
       cacheDir = "/var/cache/sccache";

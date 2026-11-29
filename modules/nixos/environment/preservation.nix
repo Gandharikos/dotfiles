@@ -56,7 +56,7 @@ let
         ];
         files = [ ];
       }
-      (mkIf config.dot.gui.enable {
+      (mkIf config.dot.profiles.graphical.enable {
         directories = [
           # keep-sorted start
           ".cache/cliphist"
@@ -80,7 +80,7 @@ let
           ".cache/fcitx5"
         ];
       })
-      (mkIf config.dot.security.enable {
+      (mkIf config.dot.profiles.hardening.enable {
         directories = [
           {
             directory = ".ssh";

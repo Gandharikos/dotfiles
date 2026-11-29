@@ -6,9 +6,9 @@
 let
   inherit (config.dot) primaryUser;
   name = primaryUser;
-  inherit (config.dot.gui) desktop;
+  inherit (config.dot.gui) session;
   inherit (lib.modules) mkIf;
-  dmsEnabled = desktop.wayland.enable && desktop.shell == "dank-material-shell";
+  dmsEnabled = session.wayland.enable && session.shell == "dank-material-shell";
 in
 {
   # INFO: I don't want use this, but dms require it.

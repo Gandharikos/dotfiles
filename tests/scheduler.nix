@@ -3,10 +3,10 @@ let
   flake = builtins.getFlake ("git+file://" + toString ../.);
   lib = flake.inputs.nixpkgs.lib;
   check =
-    deviceType: enabled:
+    settings: enabled:
     let
       host = flake.nixosConfigurations.ymir.extendModules {
-        modules = [ { dot.device.type = lib.mkForce deviceType; } ];
+        modules = [ { dot = settings; } ];
       };
       inherit (host) config pkgs;
       loader = config.services.scx-loader;
@@ -22,8 +22,19 @@ let
     true;
 in
 {
-  workstation = check "workstation" true;
-  server = check "server" false;
-  desktop = check "desktop" false;
-  laptop = check "laptop" false;
+  workstation = check {
+    profiles = {
+      laptop.enable = lib.mkForce false;
+      workstation.enable = true;
+    };
+  } true;
+  server = check {
+    profiles = {
+      laptop.enable = lib.mkForce false;
+      server.enable = true;
+      gaming.enable = lib.mkForce false;
+    };
+  } false;
+  desktop = check { profiles.laptop.enable = lib.mkForce false; } false;
+  laptop = check { profiles.laptop.enable = lib.mkForce true; } false;
 }

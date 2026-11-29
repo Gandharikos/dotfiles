@@ -55,7 +55,7 @@ let
       c = host.config;
     in
     {
-      type = c.dot.device.type or "installer";
+      laptop = c.dot.profiles.laptop.enable or false;
       networkManager = { inherit (c.networking.networkmanager) enable dns unmanaged; };
       inherit (c.networking)
         useNetworkd
@@ -303,6 +303,12 @@ in
         !(host.config.dot.profiles.router.enable or false)
         || host.config.networking.firewall.trustedInterfaces == [ "lo" ]
       ) (builtins.attrValues systems);
+      true;
+    wslProfileDetected =
+      assert systems.nidhogg.options.dot.profiles.wsl.enable.readOnly;
+      assert systems.nidhogg.config.dot.profiles.wsl.enable && systems.nidhogg.config.wsl.enable;
+      assert !systems.nidhogg.config.dot.profiles.laptop.enable;
+      assert !(systems.ymir.options ? wsl || systems.ymir.config.dot.profiles.wsl.enable);
       true;
     wslHostFileOwnedByNixos =
       assert systems.nidhogg.config.wsl.wslConf.network.generateHosts == false;

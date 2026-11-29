@@ -5,12 +5,11 @@
 }:
 let
   inherit (config) dot;
-  inherit (config.dot.device) type;
   inherit (lib.modules) mkForce mkMerge mkIf;
-  isMobile = type == "mobile" || type == "laptop";
-  isHost = type == "desktop" || type == "workstation";
-  isVirtual = type == "vm" || type == "wsl";
-  isServer = type == "server";
+  isLaptop = dot.profiles.laptop.enable;
+  isDesktop = dot.profiles.desktop.enable;
+  isVirtual = config.dot.profiles.microvm.enable || config.dot.profiles.wsl.enable;
+  isServer = config.dot.profiles.server.enable;
 in
 {
   config = mkMerge [
@@ -18,11 +17,11 @@ in
     (mkIf isServer {
       time.timeZone = mkForce "UTC";
     })
-    (mkIf isVirtual {
+    (mkIf (isVirtual && !isServer) {
       # use the host's time
       time.timeZone = mkForce null;
     })
-    (mkIf isHost {
+    (mkIf isDesktop {
       services = {
         chrony = {
           enable = true;
@@ -47,7 +46,7 @@ in
         "3.pool.ntp.org"
       ];
     })
-    (mkIf isMobile {
+    (mkIf (isLaptop && !isServer) {
       # localtimed is deprecated, replaced by automatic-timezoned
       services = {
         automatic-timezoned.enable = true;
@@ -59,7 +58,7 @@ in
           enableNmea = false;
           enableWifi = true;
           # Use default geoclue provider
-          submitData = !dot.security.enable;
+          submitData = !dot.profiles.hardening.enable;
           appConfig.automatic-timezoned = {
             isAllowed = true;
             isSystem = true;

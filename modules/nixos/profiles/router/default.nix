@@ -12,6 +12,7 @@
   config = lib.mkIf config.dot.profiles.router.enable {
     dot = {
       profiles = {
+        server.enable = lib.mkDefault true;
         minimal.enable = lib.mkDefault true;
         headless.enable = lib.mkDefault true;
       };

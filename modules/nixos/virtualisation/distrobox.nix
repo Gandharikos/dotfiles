@@ -8,11 +8,11 @@ let
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
   inherit (lib.meta) getExe';
-  cfg = config.dot.virtual.distrobox;
+  cfg = config.dot.virtualisation.distrobox;
   distrobox' = getExe' pkgs.distrobox "distrobox";
 in
 {
-  options.dot.virtual.distrobox = {
+  options.dot.virtualisation.distrobox = {
     enable = mkEnableOption "Enable distrobox";
   };
 

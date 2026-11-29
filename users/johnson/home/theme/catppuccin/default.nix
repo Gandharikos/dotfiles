@@ -10,7 +10,7 @@ let
   inherit (lib.modules) mkIf mkMerge;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.nixporn.colorschemes.catppuccin;
-  guiLinux = osConfig.dot.gui.enable && isLinux;
+  guiLinux = osConfig.dot.profiles.graphical.enable && isLinux;
 in
 {
   imports = lib.dot.scanPaths ./.;

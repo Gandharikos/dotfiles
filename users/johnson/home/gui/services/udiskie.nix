@@ -10,7 +10,7 @@ let
   inherit (lib.modules) mkIf;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.my.services.udiskie;
-  enable = osConfig.dot.gui.enable && cfg.enable && isLinux;
+  enable = osConfig.dot.profiles.graphical.enable && cfg.enable && isLinux;
 in
 {
   options.my.services.udiskie = {

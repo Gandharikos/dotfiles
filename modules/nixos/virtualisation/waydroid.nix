@@ -11,7 +11,7 @@ let
   weston' = getExe pkgs.weston;
   waydroid' = getExe pkgs.waydroid-nftables;
 
-  cfg = config.dot.virtual.waydroid;
+  cfg = config.dot.virtualisation.waydroid;
 
   waydroid-ui = pkgs.writeShellScriptBin "waydroid-ui" ''
     export WAYLAND_DISPLAY=wayland-0
@@ -26,9 +26,9 @@ let
   '';
 in
 {
-  options.dot.virtual.waydroid = {
+  options.dot.virtualisation.waydroid = {
     enable = mkEnableOption "Enable waydroid" // {
-      default = config.dot.virtual.enable;
+      default = config.dot.profiles.virtualisation.enable;
     };
   };
 

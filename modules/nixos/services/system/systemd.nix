@@ -6,10 +6,10 @@
 let
   inherit (lib.modules) mkIf;
   inherit (lib.attrsets) genAttrs;
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     systemd = {
       settings.Manager = {
         DefaultTimeoutStartSec = "15s";

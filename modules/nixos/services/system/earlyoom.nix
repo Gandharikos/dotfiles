@@ -15,7 +15,7 @@ in
 {
   options.dot.services.earlyoom = {
     enable = mkEnableOption "earlyoom" // {
-      default = config.dot.gui.enable;
+      default = config.dot.profiles.graphical.enable;
     };
     avoid = mkOption {
       type = listOf str;

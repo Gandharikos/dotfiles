@@ -19,7 +19,7 @@ let
   inherit (lib.dot) withUWSMArgs;
   inherit (config.my.gui) fileManager;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
-  enable = osConfig.dot.gui.enable && isLinux;
+  enable = osConfig.dot.profiles.graphical.enable && isLinux;
   commandType = coercedTo str (
     value:
     if hasInfix " " value then
@@ -52,7 +52,7 @@ in
     command = mkOption {
       type = commandType;
       default =
-        if osConfig.dot.gui.desktop.uwsm.enable then
+        if osConfig.dot.gui.session.uwsm.enable then
           withUWSMArgs pkgs fileManager.default
         else
           [

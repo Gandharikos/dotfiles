@@ -21,7 +21,7 @@ in
     };
   };
 
-  config = mkIf osConfig.dot.gui.enable {
+  config = mkIf osConfig.dot.profiles.graphical.enable {
     home.packages =
       with pkgs;
       optionals (isLinux && cfg.enable) [

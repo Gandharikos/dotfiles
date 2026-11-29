@@ -157,41 +157,39 @@ let
   fixers = lib.mapAttrs makeFixer nativeGameFixes;
 in
 {
-  config =
-    mkIf (config.dot.gui.enable && config.dot.gui.game.enable && pkgs.stdenv.hostPlatform.isLinux)
-      {
-        systemd.user = {
-          services = lib.mapAttrs' (
-            name: _fix:
-            lib.nameValuePair "native-game-fix-${name}" {
-              description = "Apply native game compatibility fix for ${name}";
-              wantedBy = [ "default.target" ];
-              serviceConfig = {
-                Type = "oneshot";
-                ExecStart = lib.getExe fixers.${name};
-              };
-            }
-          ) nativeGameFixes;
+  config = mkIf config.dot.profiles.gaming.enable {
+    systemd.user = {
+      services = lib.mapAttrs' (
+        name: _fix:
+        lib.nameValuePair "native-game-fix-${name}" {
+          description = "Apply native game compatibility fix for ${name}";
+          wantedBy = [ "default.target" ];
+          serviceConfig = {
+            Type = "oneshot";
+            ExecStart = lib.getExe fixers.${name};
+          };
+        }
+      ) nativeGameFixes;
 
-          paths = lib.mapAttrs' (
-            name: fix:
-            let
-              executable = "${systemdSteamLibrary}/${fix.installDirectory}/${fix.executable}";
-              watchedPaths = [
-                executable
-              ]
-              ++ lib.optional (fix ? launcher) "${systemdSteamLibrary}/${fix.installDirectory}/${fix.launcher}";
-              unitName = "native-game-fix-${name}";
-            in
-            lib.nameValuePair unitName {
-              description = "Watch the native game executable for ${name}";
-              wantedBy = [ "default.target" ];
-              pathConfig = {
-                PathChanged = watchedPaths;
-                Unit = "${unitName}.service";
-              };
-            }
-          ) nativeGameFixes;
-        };
-      };
+      paths = lib.mapAttrs' (
+        name: fix:
+        let
+          executable = "${systemdSteamLibrary}/${fix.installDirectory}/${fix.executable}";
+          watchedPaths = [
+            executable
+          ]
+          ++ lib.optional (fix ? launcher) "${systemdSteamLibrary}/${fix.installDirectory}/${fix.launcher}";
+          unitName = "native-game-fix-${name}";
+        in
+        lib.nameValuePair unitName {
+          description = "Watch the native game executable for ${name}";
+          wantedBy = [ "default.target" ];
+          pathConfig = {
+            PathChanged = watchedPaths;
+            Unit = "${unitName}.service";
+          };
+        }
+      ) nativeGameFixes;
+    };
+  };
 }

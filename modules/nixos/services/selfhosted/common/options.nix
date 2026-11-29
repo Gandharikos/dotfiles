@@ -18,7 +18,7 @@ in
 {
   options.dot.selfhosted = {
     enable = mkEnableOption "self-hosted services" // {
-      default = config.dot.device.type == "server";
+      default = config.dot.profiles.server.enable;
     };
 
     domain = mkOption {

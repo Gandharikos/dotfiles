@@ -5,11 +5,11 @@
   ...
 }:
 let
-  inherit (config.dot) gui;
+  inherit (config.dot.profiles) graphical;
   inherit (lib.modules) mkIf;
 in
 {
-  config = mkIf gui.enable {
+  config = mkIf graphical.enable {
     fonts.packages = with pkgs; [
       # icon fonts
       twemoji-color-font

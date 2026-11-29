@@ -7,18 +7,18 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf mkDefault;
-  inherit (config.dot) gui;
-  waylandEnabled = config.dot.gui.desktop.wayland.enable;
+  inherit (config.dot.profiles) graphical;
+  waylandEnabled = config.dot.gui.session.wayland.enable;
   cfg = config.dot.gui.fcitx5;
 in
 {
   options.dot.gui.fcitx5 = {
     enable = mkEnableOption "Enable fcitx5 input method" // {
-      default = gui.enable;
+      default = graphical.enable;
     };
   };
 
-  config = mkIf (gui.enable && cfg.enable) {
+  config = mkIf (graphical.enable && cfg.enable) {
     i18n.inputMethod = {
       enable = true;
       type = "fcitx5";

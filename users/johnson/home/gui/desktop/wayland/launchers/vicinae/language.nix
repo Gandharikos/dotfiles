@@ -10,7 +10,7 @@ let
   inherit (lib.modules) mkIf;
   inherit (config.my.gui) desktop;
 
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.launcher.default == "vicinae";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.launcher.default == "vicinae";
   trans = getExe pkgs.translate-shell;
   wlCopy = getExe' pkgs.wl-clipboard-rs "wl-copy";
   wlPaste = getExe' pkgs.wl-clipboard-rs "wl-paste";

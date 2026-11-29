@@ -7,7 +7,7 @@
 let
   inherit (lib.dot) scanPaths;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
-  inherit (lib.options) mkOption mkEnableOption;
+  inherit (lib.options) mkOption;
   inherit (lib.modules) mkDefault;
   inherit (lib.attrsets) attrNames filterAttrs;
   inherit (lib.types)
@@ -60,11 +60,6 @@ in
         type = attrsOf userType;
         default = { };
         description = "Dotfile users managed by this host.";
-      };
-      security = {
-        enable = mkEnableOption "Security" // {
-          default = true;
-        };
       };
       stateVersion = mkOption {
         internal = true;

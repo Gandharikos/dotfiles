@@ -10,7 +10,7 @@ let
   inherit (lib.options) mkEnableOption;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   cfg = config.my.gui.apps.slack;
-  enable = osConfig.dot.gui.enable && isLinux && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && isLinux && cfg.enable;
 in
 {
   options.my.gui.apps.slack = {

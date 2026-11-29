@@ -13,14 +13,14 @@ let
 
   dmsEnabled = config.programs.dank-material-shell.enable or false;
   enable =
-    osConfig.dot.gui.desktop.wayland.enable
+    osConfig.dot.gui.session.wayland.enable
     && config.my.gui.desktop.shot.default == "shell"
     && config.my.gui.desktop.shell.default == "dank-material-shell"
     && dmsEnabled;
 
   dmsPkg = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
   dmsExe = getExe' dmsPkg "dms";
-  dmsCmd = if osConfig.dot.gui.desktop.uwsm.enable then uwsmAppArgs pkgs dmsExe [ ] else [ dmsExe ];
+  dmsCmd = if osConfig.dot.gui.session.uwsm.enable then uwsmAppArgs pkgs dmsExe [ ] else [ dmsExe ];
   dms =
     args:
     dmsCmd

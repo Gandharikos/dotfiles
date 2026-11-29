@@ -17,7 +17,9 @@ in
     enable = mkDefault true;
     colorscheme = mkDefault "tokyonight";
     transparent = mkDefault true;
-    avatar = mkDefault (if config.dot.gui.enable then relativeToConfig "avatars/makima.jpg" else null);
+    avatar = mkDefault (
+      if config.dot.profiles.graphical.enable then relativeToConfig "avatars/makima.jpg" else null
+    );
     wallpaper = mkDefault null;
   };
 }

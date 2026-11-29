@@ -1,5 +1,5 @@
 {
-  inputs,
+  options,
   lib,
   config,
   pkgs,
@@ -7,14 +7,17 @@
 }:
 let
   inherit (lib.modules) mkIf mkDefault mkForce;
-  isWsl = config.dot.device.type == "wsl";
 in
 {
-  imports = [
-    inputs.wsl.nixosModules.default
-  ];
+  options.dot.profiles.wsl.enable = lib.mkOption {
+    type = lib.types.bool;
+    readOnly = true;
+    internal = true;
+    default = options ? wsl;
+    description = "Whether the host imports the NixOS-WSL module.";
+  };
 
-  config = mkIf isWsl {
+  config = mkIf config.dot.profiles.wsl.enable {
     dot = {
       device = {
         gpu = null;
@@ -33,42 +36,20 @@ in
           optimizeCompressor = true;
         };
       };
-      gui = {
-        enable = mkDefault false;
-        game.enable = mkForce false;
+      profiles = {
+        graphical.enable = mkDefault false;
+        gaming.enable = mkForce false;
+        hardening.enable = false;
+        virtualisation.enable = mkForce false;
       };
-      security = {
-        enable = false;
-        auditd.enable = true;
-      };
-      virtual = {
-        enable = mkForce false;
-        docker.enable = config.dot.gui.enable;
-      };
+      security.auditd.enable = true;
+      virtualisation.docker.enable = config.dot.profiles.graphical.enable;
       services.oomd.enable = mkForce false;
       persistence.enable = mkForce false;
       # TODO: so many things rely on yubikey, so It should enable no WSL too
       yubikey.enable = mkForce false;
     };
     dot.users.${config.dot.primaryUser}.home.my.fastfetch.startOnLogin = mkDefault false;
-    wsl = {
-      enable = true;
-      wslConf = {
-        automount.root = "/mnt";
-        interop.appendWindowsPath = false;
-        network.generateHosts = false;
-      };
-      defaultUser = config.dot.primaryUser;
-      startMenuLaunchers = true;
-
-      interop = {
-        includePath = false;
-        register = true;
-      };
-
-      # enable integration with Docker Desktop (needed to be installed)
-      docker-desktop.enable = config.dot.gui.enable;
-    };
     networking = {
       networkmanager.enable = mkForce false;
       nftables.enable = mkForce false;

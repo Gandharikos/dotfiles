@@ -23,7 +23,7 @@ let
     keyboardBacklightOn
     ;
 
-  enable = desktop.idle.default == "swayidle" && osConfig.dot.gui.desktop.wayland.enable;
+  enable = desktop.idle.default == "swayidle" && osConfig.dot.gui.session.wayland.enable;
 in
 {
   config = mkIf enable {

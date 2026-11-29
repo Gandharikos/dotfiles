@@ -15,7 +15,7 @@ let
     wallpaper
     ;
 
-  enable = osConfig.dot.gui.desktop.wayland.enable && desktop.shell.default == "noctalia";
+  enable = osConfig.dot.gui.session.wayland.enable && desktop.shell.default == "noctalia";
   wallpaperDirectory =
     if wallpaper == null then "~/Pictures/Wallpapers" else builtins.dirOf (toString wallpaper);
   baseSettings = import ./settings.nix {
@@ -50,7 +50,7 @@ in
     # the manager session instead and cannot subscribe to the graphical session's
     # logind Lock/Unlock signals. Import UWSM's per-session environment file so
     # commands such as Vicinae's `Lock Session` reach Noctalia's lock screen.
-    systemd.user.services.noctalia.Service = lib.mkIf osConfig.dot.gui.desktop.uwsm.enable {
+    systemd.user.services.noctalia.Service = lib.mkIf osConfig.dot.gui.session.uwsm.enable {
       EnvironmentFile = "%t/uwsm/env_session.conf";
     };
 

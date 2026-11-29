@@ -54,7 +54,7 @@ in
     services.mullvad-vpn = {
       enable = true;
       enableExcludeWrapper = false;
-      gui.enable = config.dot.gui.enable;
+      gui.enable = config.dot.profiles.graphical.enable;
     };
 
     preservation.preserveAt."/persist".directories = mkIf config.dot.persistence.enable [

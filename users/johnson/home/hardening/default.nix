@@ -13,7 +13,7 @@ let
   inherit (pkgs.stdenv.hostPlatform) isLinux;
 
   cfg = config.my.hardening;
-  enable = osConfig.dot.gui.enable && isLinux && cfg.enable;
+  enable = osConfig.dot.profiles.graphical.enable && isLinux && cfg.enable;
 
   bwraps = pkgs.callPackage ./bwraps { };
   nixpaks = pkgs.callPackage ./nixpaks {
@@ -26,7 +26,7 @@ in
 {
   options.my.hardening = {
     enable = mkEnableOption "per-application sandboxing" // {
-      default = osConfig.dot.gui.enable && isLinux;
+      default = osConfig.dot.profiles.graphical.enable && isLinux;
     };
 
     apps = {

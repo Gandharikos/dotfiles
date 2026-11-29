@@ -5,10 +5,10 @@
 }:
 let
   inherit (lib) mkIf mkForce;
-  inherit (config.dot) device;
+  inherit (config.dot.profiles) laptop;
 in
 {
-  config = mkIf (device.type == "laptop") {
+  config = mkIf laptop.enable {
 
     services = {
       tlp.enable = mkForce false;
