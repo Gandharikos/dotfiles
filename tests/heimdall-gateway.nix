@@ -97,15 +97,23 @@ in
       == "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn-social/hosts";
     assert
       map (f: f.id) c.services.adguardhome.settings.filters == [
-        4
+        1
+        2
         3
+        4
       ];
     assert
       (builtins.elemAt c.services.adguardhome.settings.filters 1).url
       == "https://anti-ad.net/easylist.txt";
+    assert
+      (builtins.elemAt c.services.adguardhome.settings.filters 2).url
+      == "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+    assert (builtins.elemAt c.services.adguardhome.settings.filters 3).url == "https://nsfw.oisd.nl/";
     assert c.dot.networking.adguardhome.seedFile == null;
     assert
       builtins.attrNames c.dot.networking.adguardhome.seedFiles == [
+        "1"
+        "2"
         "3"
         "4"
       ];

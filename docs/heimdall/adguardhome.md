@@ -70,27 +70,35 @@ activation.
 
 ## Filtering and persistence
 
-- Base subscription (ID 4):
+- Base subscription (ID 1):
   <https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/fakenews-gambling-porn-social/hosts>.
   This includes base ads/tracking plus fakenews, gambling, porn and social; no redundant base list.
   `networking.stevenblack` stays disabled: that option manages `/etc/hosts`, not AGH's subscription.
   Filtering remains owned by AdGuard, before Fake-IP resolution.
-- Chinese supplement (ID 3): <https://anti-ad.net/easylist.txt>, the upstream's **AdGuard Home DNS**
+- Chinese supplement (ID 2): <https://anti-ad.net/easylist.txt>, the upstream's **AdGuard Home DNS**
   format, not its browser AdGuard URL-filtering variant. Its offline seed is pinned to anti-AD
   commit `25025b31a086b7d1c6226795966aaf2f9251430c`, hash
   `sha256-qE8F4QSt2mFw2+77QJX5JlcSCAoDHEtXz2v41IpWRSY=`. No additional Chinese lists are stacked.
   Anti-AD itself aggregates sources and includes allow rules; those can override blocking rules
   under AdGuard's normal precedence. Rule counts overlap and are not unique-domain totals.
+- Official AdGuard DNS filter (ID 3):
+  <https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt>. The offline seed is pinned
+  to the same asset in AdguardTeam/HostlistsRegistry. Use DNS-compatible lists here: browser
+  cosmetic selectors and request-path rules cannot be enforced by a DNS server.
+- OISD NSFW (ID 4): <https://nsfw.oisd.nl/>. The offline seed uses the full `abp_nsfw.txt` list from
+  `sjhgvr/oisd`. Coverage follows upstream; no local domain rules are added.
 - AdGuard refreshes every 24 hours. The initial file is pinned to commit
   `81f6c19b6ae322732879d119e5cbdd8f8bf6c52c` with a fixed hash in Nix, so cold startup does not need
-  to download its protection list. A fresh-mtime seed is installed only if cache `4.txt` is absent
-  or empty; existing downloaded updates are preserved. The helper derives the filename from the
-  configured filter ID. ID 4 deliberately replaces ID 2's subscription without social, preventing
-  reuse of its older, narrower cache. Change IDs deliberately when changing subscription variants.
+  to download its protection list. On first start with sequential IDs, existing caches for IDs in
+  `seedFiles` are moved to `$STATE_DIRECTORY/filter-cache-before-sequential-ids/` before seeding.
+  Unconfigured IDs are left alone. The backup's `complete` marker prevents reseeding on later
+  restarts. To roll back to the previous IDs, stop AdGuard, move the newly seeded cache files aside,
+  restore the backed-up `.txt` files to `data/filters/`, and remove the marker before switching
+  back. Do not delete user rules or the state directory.
 - Each declared filter has an independently seeded `<ID>.txt` cache. The helper validates every seed
   mapping before publication, atomically initializes absent/empty caches with fresh mtimes, and
-  preserves nonempty caches, including downloaded updates. Both lists can start offline; credentials
-  remain runtime-only and UI-managed user rules/exceptions are preserved.
+  preserves nonempty caches, including downloaded updates. All configured lists can start offline;
+  credentials remain runtime-only and UI-managed user rules/exceptions are preserved.
 - The public subscriptions are moving upstream lists, not immutable policy guarantees. Failed
   refreshes and false positives need monitoring. Use narrow domain exceptions, not broad provider
   IP/port bypasses. Before this addition, the operator reported completing the requested game, login

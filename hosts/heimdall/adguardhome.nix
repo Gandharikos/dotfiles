@@ -10,16 +10,6 @@ let
   proxy = config.dot.networking.proxy;
   enabled = proxy.enable && proxy.backend == "sing-box";
   variant = "fakenews-gambling-porn-social";
-  seed = pkgs.fetchurl {
-    name = "stevenblack-${variant}-hosts";
-    url = "https://raw.githubusercontent.com/StevenBlack/hosts/81f6c19b6ae322732879d119e5cbdd8f8bf6c52c/alternates/${variant}/hosts";
-    hash = "sha256-fqIR5QtoSRAIE/LzFu3fpWisJMy0eX2IT/KUYtb24DU=";
-  };
-  chineseSeed = pkgs.fetchurl {
-    name = "anti-ad-easylist.txt";
-    url = "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/25025b31a086b7d1c6226795966aaf2f9251430c/anti-ad-easylist.txt";
-    hash = "sha256-qE8F4QSt2mFw2+77QJX5JlcSCAoDHEtXz2v41IpWRSY=";
-  };
   tailscale = lib.getExe config.services.tailscale.package;
 in
 {
@@ -28,8 +18,26 @@ in
       enable = true;
       usersFile = config.sops.secrets.adguardhome_users.path;
       seedFiles = {
-        "4" = seed;
-        "3" = chineseSeed;
+        "1" = pkgs.fetchurl {
+          name = "stevenblack-${variant}-hosts";
+          url = "https://raw.githubusercontent.com/StevenBlack/hosts/81f6c19b6ae322732879d119e5cbdd8f8bf6c52c/alternates/${variant}/hosts";
+          hash = "sha256-fqIR5QtoSRAIE/LzFu3fpWisJMy0eX2IT/KUYtb24DU=";
+        };
+        "2" = pkgs.fetchurl {
+          name = "anti-ad-easylist.txt";
+          url = "https://raw.githubusercontent.com/privacy-protection-tools/anti-AD/25025b31a086b7d1c6226795966aaf2f9251430c/anti-ad-easylist.txt";
+          hash = "sha256-qE8F4QSt2mFw2+77QJX5JlcSCAoDHEtXz2v41IpWRSY=";
+        };
+        "3" = pkgs.fetchurl {
+          name = "adguard-dns-filter.txt";
+          url = "https://raw.githubusercontent.com/AdguardTeam/HostlistsRegistry/d1ce00bbab0b1eed3d7af950d5ea1947568ea551/assets/filter_1.txt";
+          hash = "sha256-8iAYoyyGt8uO8XEBbMtSQQw9JQlpNWtR//9BuTjk6lw=";
+        };
+        "4" = pkgs.fetchurl {
+          name = "oisd-nsfw.txt";
+          url = "https://raw.githubusercontent.com/sjhgvr/oisd/47fbfa061d63655f528d8d6e4aff29531463b6ed/abp_nsfw.txt";
+          hash = "sha256-Q76J9nEutnmbgvIE9w+N4ZkRaZoKJZy0aSH1syLM9NU=";
+        };
       };
     };
     # Override the shared profile's forced direct-to-core DNS, only on this host.
@@ -83,17 +91,28 @@ in
         };
         filters = [
           {
-            # ID 2's cached variant lacks social domains.
-            id = 4;
+            id = 1;
             enabled = true;
             name = "StevenBlack ads, tracking, fakenews, gambling, porn and social";
             url = "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/${variant}/hosts";
           }
           {
-            id = 3;
+            id = 2;
             enabled = true;
             name = "anti-AD Chinese ads and tracking (DNS)";
             url = "https://anti-ad.net/easylist.txt";
+          }
+          {
+            id = 3;
+            enabled = true;
+            name = "AdGuard DNS filter";
+            url = "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt";
+          }
+          {
+            id = 4;
+            enabled = true;
+            name = "OISD NSFW";
+            url = "https://nsfw.oisd.nl/";
           }
         ];
       };
@@ -110,6 +129,21 @@ in
         "sing-box.service"
       ];
       requires = [ "sops-install-secrets.service" ];
+      # The seed helper preserves nonempty files. Retire caches with old ID meanings
+      # once, before seeding, without touching user rules or later downloaded updates.
+      preStart = lib.mkBefore ''
+        cache="$STATE_DIRECTORY/data/filters"
+        backup="$STATE_DIRECTORY/filter-cache-before-sequential-ids"
+        if [ ! -f "$backup/complete" ]; then
+          mkdir -p "$backup"
+          for id in ${lib.escapeShellArgs (builtins.attrNames config.dot.networking.adguardhome.seedFiles)}; do
+            if [ -f "$cache/$id.txt" ]; then
+              mv "$cache/$id.txt" "$backup/$id.txt"
+            fi
+          done
+          touch "$backup/complete"
+        fi
+      '';
       # Global wait-online is disabled. Wait only for this host's static LAN IPv4
       # (including networkd's address configuration/DAD), not DNS or Internet access.
       # Run before the upstream settings merge and runtime credential injection.
