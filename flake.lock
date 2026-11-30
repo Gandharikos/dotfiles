@@ -1538,6 +1538,26 @@
         "type": "github"
       }
     },
+    "nix-wrapper-modules": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1795944429,
+        "narHash": "sha256-99m27qaukQ/o9YZfuINO74MfK3lFk3+HesgvYATZeZI=",
+        "owner": "nix-community",
+        "repo": "nix-wrapper-modules",
+        "rev": "58ec472d2543308372934a74323efc0b5546922b",
+        "type": "github"
+      },
+      "original": {
+        "owner": "nix-community",
+        "repo": "nix-wrapper-modules",
+        "type": "github"
+      }
+    },
     "nix4lazyvim": {
       "inputs": {
         "flake-utils": [
@@ -2117,6 +2137,7 @@
         "nix-index-database": "nix-index-database",
         "nix-topology": "nix-topology",
         "nix-vscode-extensions": "nix-vscode-extensions",
+        "nix-wrapper-modules": "nix-wrapper-modules",
         "nix4lazyvim": "nix4lazyvim",
         "nixcord": "nixcord",
         "nixos-anywhere": "nixos-anywhere",

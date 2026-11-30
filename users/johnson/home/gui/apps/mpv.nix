@@ -12,16 +12,7 @@ let
   cfg = config.my.gui.apps.mpv;
   enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 
-  yt-dlp =
-    (pkgs.yt-dlp.override {
-      jsRuntime = pkgs.nodejs;
-    }).overrideAttrs
-      (prevAttrs: {
-        makeWrapperArgs = (prevAttrs.makeWrapperArgs or [ ]) ++ [
-          "--add-flag"
-          "--js-runtimes=node"
-        ];
-      });
+  yt-dlp = pkgs.dot.yt-dlp-configured;
 
   homeDirectory = config.home.homeDirectory;
   musicDirectory = if isLinux then config.xdg.userDirs.music else "${homeDirectory}/Music";

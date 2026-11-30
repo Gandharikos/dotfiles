@@ -1,5 +1,6 @@
 {
   pkgs,
+  inputs,
   config,
   lib,
   osConfig,
@@ -19,24 +20,19 @@ let
 
   features = en: features: "--${en}-features=" + (concatMapStrings (x: x + ",") features);
 
-  withVaapiDriver =
-    driver: override: args:
+  mkChromium =
+    args:
     let
-      package = override args;
+      package = pkgs.ungoogled-chromium.override args;
     in
-    if driver == null then
+    if cfg.vaapiDriver == null then
       package
     else
-      pkgs.symlinkJoin {
-        name = "${package.name}-${driver}";
-        inherit (package) meta version;
-        paths = [ package ];
-        nativeBuildInputs = [ pkgs.makeWrapper ];
-        postBuild = ''
-          wrapProgram "$out/bin/chromium" \
-            --set LIBVA_DRIVER_NAME ${lib.escapeShellArg driver}
-          ln -sf chromium "$out/bin/chromium-browser"
-        '';
+      inputs.nix-wrapper-modules.lib.wrapPackage {
+        inherit pkgs package;
+        binName = "chromium";
+        aliases = [ "chromium-browser" ];
+        env.LIBVA_DRIVER_NAME = cfg.vaapiDriver;
       };
 
   extension =
@@ -229,7 +225,7 @@ in
 
       nativeMessagingHosts = [ pkgs.ff2mpv-rust ];
 
-      package = withVaapiDriver cfg.vaapiDriver pkgs.ungoogled-chromium.override {
+      package = mkChromium {
         enableWideVine = true;
 
         # https://github.com/secureblue/hardened-chromium
