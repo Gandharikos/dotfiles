@@ -38,7 +38,7 @@ jobs:
         with:
           branch: automation/chromium-extensions
           delete-branch: true
-          add-paths: users/johnson/home/gui/browsers/chromium.nix
+          add-paths: users/johnson/home/gui/browsers/chromium-extensions.json
           commit-message: "chore(chromium): refresh extension versions and hashes"
           title: "chore(chromium): update extensions"
           body: |

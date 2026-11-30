@@ -17,12 +17,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-CONFIG = ROOT / "users/johnson/home/gui/browsers/chromium.nix"
-ENTRY = re.compile(
-    r'(?P<prefix>\bid = "(?P<id>[a-p]{32})";\s+version = ")'
-    r'(?P<version>[^"\n]+)(?P<middle>";\s+hash = ")'
-    r'(?P<hash>sha256-[A-Za-z0-9+/=]+)(?P<suffix>";)'
-)
+CONFIG = ROOT / "users/johnson/home/gui/browsers/chromium-extensions.json"
 VERSION = re.compile(r"[0-9]+(?:\.[0-9]+){0,3}")
 MAX_CRX_SIZE = 128 * 1024 * 1024
 
@@ -78,15 +73,16 @@ def download(extension_id, chromium_major):
 
 
 def update(source, chromium_major, fetch=download):
-    matches = list(ENTRY.finditer(source))
-    if not matches:
-        raise ValueError("No pinned Chromium extensions found")
-    ids = [match["id"] for match in matches]
+    pins = json.loads(source)
+    if not isinstance(pins, list) or not pins:
+        raise ValueError("Expected a nonempty list of Chromium extensions")
+    ids = [pin["id"] for pin in pins]
+    if not all(re.fullmatch(r"[a-p]{32}", id_) for id_ in ids):
+        raise ValueError("Invalid extension ID")
     if len(set(ids)) != len(ids):
         raise ValueError("Duplicate extension IDs")
-    replacements = {}
-    for match in matches:
-        extension_id = match["id"]
+    for pin in pins:
+        extension_id = pin["id"]
         try:
             data = fetch(extension_id, chromium_major)
             version = extension_version(data)
@@ -95,18 +91,15 @@ def update(source, chromium_major, fetch=download):
                 f"warning: {extension_id}: {error}; keeping existing pin",
                 file=sys.stderr,
             )
-            replacements[extension_id] = match.group(0)
             continue
         except Exception as error:
             raise RuntimeError(f"Failed to update {extension_id}: {error}") from error
         digest = base64.b64encode(hashlib.sha256(data).digest()).decode("ascii")
         new_hash = f"sha256-{digest}"
-        replacements[extension_id] = (
-            f"{match['prefix']}{version}{match['middle']}{new_hash}{match['suffix']}"
-        )
-        if version != match["version"] or new_hash != match["hash"]:
-            print(f"{extension_id}: {match['version']} -> {version} (hash refreshed)")
-    return ENTRY.sub(lambda match: replacements[match["id"]], source)
+        if version != pin["version"] or new_hash != pin["hash"]:
+            print(f"{extension_id}: {pin['version']} -> {version} (hash refreshed)")
+            pin.update(version=version, hash=new_hash)
+    return json.dumps(pins, ensure_ascii=False, indent=2) + "\n"
 
 
 def main():

@@ -27,11 +27,12 @@ def crx(version="2.0.1", format_version=3):
 
 
 def entry(extension_id="a" * 32):
-    return (
-        f'  # Keep this comment\n  {{ id = "{extension_id}";\n'
-        '    version = "1.0";\n'
-        f'    hash = "sha256-{base64.b64encode(bytes(32)).decode()}"; }}\n'
-    )
+    return {
+        "name": "Example extension",
+        "id": extension_id,
+        "version": "1.0",
+        "hash": f"sha256-{base64.b64encode(bytes(32)).decode()}",
+    }
 
 
 class UpdateTests(unittest.TestCase):
@@ -57,21 +58,22 @@ class UpdateTests(unittest.TestCase):
     def test_update_and_idempotence(self):
         data = crx()
         with patch.object(updater, "download", return_value=data) as fetch:
-            result = updater.update(entry(), "150", fetch=fetch)
+            result = updater.update(json.dumps([entry()]), "150", fetch=fetch)
             fetch.assert_called_once_with("a" * 32, "150")
             self.assertEqual(updater.update(result, "150", fetch=fetch), result)
-        self.assertIn("# Keep this comment", result)
-        self.assertIn('version = "2.0.1";', result)
+        [pin] = json.loads(result)
+        self.assertEqual(pin["name"], entry()["name"])
+        self.assertEqual(pin["version"], "2.0.1")
         digest = base64.b64encode(hashlib.sha256(data).digest()).decode()
-        self.assertIn(f'hash = "sha256-{digest}";', result)
+        self.assertEqual(pin["hash"], f"sha256-{digest}")
 
     def test_empty_and_duplicate_entries_fail(self):
-        for source in ("", entry() + entry()):
+        for source in ("[]", json.dumps([entry(), entry()]), json.dumps([entry("invalid")])):
             with self.assertRaises(ValueError):
                 updater.update(source, "150")
 
     def test_failed_download_never_writes_config(self):
-        source = entry() + entry("b" * 32)
+        source = json.dumps([entry(), entry("b" * 32)])
         with (
             patch.object(updater.CONFIG.__class__, "read_text", return_value=source),
             patch.object(updater.CONFIG.__class__, "write_text") as write,
@@ -85,15 +87,16 @@ class UpdateTests(unittest.TestCase):
             write.assert_not_called()
 
     def test_unavailable_extension_keeps_pin(self):
-        source = entry() + entry("b" * 32)
+        source = json.dumps([entry(), entry("b" * 32)])
         with patch.object(
             updater,
             "download",
             side_effect=[updater.ExtensionUnavailable("HTTP 204"), crx()],
         ) as fetch:
             result = updater.update(source, "150", fetch=fetch)
-        self.assertTrue(result.startswith(entry()))
-        self.assertIn('version = "2.0.1";', result)
+        first, second = json.loads(result)
+        self.assertEqual(first, entry())
+        self.assertEqual(second["version"], "2.0.1")
 
     def test_http_204_is_unavailable(self):
         with patch.object(updater.urllib.request, "urlopen") as urlopen:
