@@ -41,7 +41,17 @@ in
   };
 
   config = mkIf cfg.enable {
-    systemd.user.services.taildrop-backup-get = {
+    launchd.agents.taildrop-backup-get = mkIf pkgs.stdenv.isDarwin {
+      enable = true;
+      config = {
+        ProgramArguments = [ (getExe receiveBackups) ];
+        RunAtLoad = true;
+        StartInterval = 900;
+        ProcessType = "Background";
+      };
+    };
+
+    systemd.user.services.taildrop-backup-get = mkIf pkgs.stdenv.isLinux {
       Unit = {
         Description = "Receive Taildrop backup files";
       };
@@ -52,7 +62,7 @@ in
       };
     };
 
-    systemd.user.timers.taildrop-backup-get = {
+    systemd.user.timers.taildrop-backup-get = mkIf pkgs.stdenv.isLinux {
       Unit = {
         Description = "Receive Taildrop backup files";
       };

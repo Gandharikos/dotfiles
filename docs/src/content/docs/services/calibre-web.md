@@ -44,7 +44,9 @@ renamed only after success. Pipeline failures stop the backup; a partial export 
 previous successful artifact. Normal failure cleanup removes the temporary files.
 
 The portable export includes the default `/var/lib/calibre-web` directory, including its library,
-and the existing Taildrop job sends exports to `ymir`. A library configured outside that directory
+and Freyr sends the portable export and PostgreSQL dump to Tyr via Taildrop. Tyr's receiver stores
+the timestamped pair in `~/Backups/freyr/`; Athena's separate job still targets Ymir. These are
+exported files, not a replica of the Restic repository. A library configured outside that directory
 needs a corresponding portable-export adjustment; Restic separately uses the configured library
 path. Local backups share the data volume with applications, so they are **not** protection against
 loss of that volume. Keep the off-host copy and periodically test restoration.

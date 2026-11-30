@@ -120,6 +120,12 @@ let
           fi
         done
 
+        # Taildrop sends this export, not the Restic repository. On the Seafile
+        # host include its logical DB dump and files, never the live MariaDB tree.
+        if [ -s /var/lib/seafile/backup/seafile.sql.zst ]; then
+          tar -C /var/lib --exclude=seafile/mysql -cpf "$workdir/var/lib/seafile.tar" seafile
+        fi
+
         tar -C "$workdir" --zstd -cpf "$output_tmp" .
         zstd -q -t "$output_tmp"
         mv -- "$output_tmp" "$output"
@@ -160,8 +166,8 @@ let
           tailscale file cp --update-interval=0 --name "$name" "$source" "${target}"
         }
 
-        send_file "${cfg.backups.exportDir}/selfhosted-latest.tar.zst" "$timestamp-athena-selfhosted.tar.zst"
-        send_file "${cfg.backups.postgresqlDumpFile}" "$timestamp-athena-postgresql.sql.zst"
+        send_file "${cfg.backups.exportDir}/selfhosted-latest.tar.zst" "$timestamp-${config.networking.hostName}-selfhosted.tar.zst"
+        send_file "${cfg.backups.postgresqlDumpFile}" "$timestamp-${config.networking.hostName}-postgresql.sql.zst"
       '';
     };
 in

@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   osConfig,
   ...
@@ -24,7 +25,15 @@ in
     };
 
     backups.taildrop = {
-      enable = osConfig.networking.hostName == "ymir";
+      enable = builtins.elem osConfig.networking.hostName [
+        "ymir"
+        "tyr"
+      ];
+      directory =
+        if osConfig.networking.hostName == "tyr" then
+          "${config.home.homeDirectory}/Backups/freyr"
+        else
+          "${config.home.homeDirectory}/Documents/Backups/athena";
       schedule = "03:30";
     };
 

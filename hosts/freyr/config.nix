@@ -41,9 +41,15 @@ in
     persistence.enable = false;
     networking = {
       enableIPv6 = true;
-      # Bootstrap before enrolling this host as a SOPS recipient.
       vpn.enable = false;
-      tailscale.enable = false;
+      # Application host, not a gateway. Enroll once; tailscaled persists the node identity.
+      tailscale = {
+        enable = true;
+        role = "client";
+        autoConnect = false;
+        acceptDns = false;
+        acceptRoutes = false;
+      };
     };
   };
 

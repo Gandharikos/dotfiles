@@ -36,7 +36,6 @@ in
   });
   dot.profiles.selfhosted.enable = true;
   dot.selfhosted = {
-    domain = "huwenqiang.dev";
     reverseProxy = "caddy";
     monitoring = "gatus";
     backup = "restic";
@@ -45,6 +44,10 @@ in
       postgresqlDumpFile = "/var/lib/selfhosted-backup/storage/postgresql/all.sql.zst";
       restic.repository = "/var/lib/selfhosted-backup/storage/restic/selfhosted";
       health.diskPaths = [ "/" ];
+      taildrop = {
+        enable = true;
+        target = "tyr";
+      };
     };
     services = {
       mailserver.enable = false;
