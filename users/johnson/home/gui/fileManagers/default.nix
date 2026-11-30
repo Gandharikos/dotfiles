@@ -11,27 +11,15 @@ let
   inherit (lib.types)
     enum
     str
-    listOf
-    coercedTo
     ;
   inherit (lib.meta) getExe;
-  inherit (lib.strings) escapeShellArgs hasInfix;
+  inherit (lib.strings) escapeShellArgs;
   inherit (lib.dot) withUWSM;
   inherit (config.my.gui) fileManager;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   enable = osConfig.dot.profiles.graphical.enable && isLinux;
   package = pkgs.${fileManager.default};
   exe = getExe package;
-  commandType = coercedTo str (
-    value:
-    if hasInfix " " value then
-      throw ''
-        `dot.gui.fileManager.command` accepts either an argv list or a single
-        program path. Use a list for commands with arguments.
-      ''
-    else
-      [ value ]
-  ) (listOf str);
 in
 {
   imports = lib.dot.scanPaths ./.;
@@ -52,7 +40,7 @@ in
       description = "Desktop entry id used for XDG mime associations.";
     };
     command = mkOption {
-      type = commandType;
+      type = lib.dot.types.argv;
       default = if osConfig.dot.gui.session.uwsm.enable then withUWSM pkgs exe [ ] else [ exe ];
       description = ''
         The argv form of the file manager command. This is used by

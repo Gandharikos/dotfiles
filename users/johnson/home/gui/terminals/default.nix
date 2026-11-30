@@ -14,11 +14,9 @@ let
     str
     int
     float
-    listOf
-    coercedTo
     ;
   inherit (lib.meta) getExe;
-  inherit (lib.strings) escapeShellArgs hasInfix;
+  inherit (lib.strings) escapeShellArgs;
   inherit (lib.dot) withUWSM;
   inherit (config.my.gui) terminal;
   rexLauncher = pkgs.writeShellScript "rex-terminal" ''
@@ -30,16 +28,6 @@ let
     else
       getExe (builtins.getAttr terminal.default pkgs);
   terminalArgs = if terminal.default == "ghostty" then [ "+new-window" ] else [ ];
-  commandType = coercedTo str (
-    value:
-    if hasInfix " " value then
-      throw ''
-        `dot.gui.terminal.command` accepts either an argv list or a single
-        program path. Use a list for commands with arguments.
-      ''
-    else
-      [ value ]
-  ) (listOf str);
 in
 {
   imports = lib.dot.scanPaths ./.;
@@ -54,7 +42,7 @@ in
       type = nullOr (
         enum (
           [
-            "wzeterm"
+            "wezterm"
             "ghostty"
             "kitty"
             "warp"
@@ -67,7 +55,7 @@ in
     };
 
     command = mkOption {
-      type = commandType;
+      type = lib.dot.types.argv;
       default =
         if terminal.default == null then
           [ ]

@@ -10,13 +10,11 @@ let
   inherit (lib.options) mkOption;
   inherit (lib.modules) mkIf;
   inherit (lib.meta) getExe;
-  inherit (lib.strings) escapeShellArgs hasInfix;
+  inherit (lib.strings) escapeShellArgs;
   inherit (lib.types)
     enum
     nullOr
     str
-    listOf
-    coercedTo
     ;
   inherit (lib.dot) scanPaths withUWSM;
   inherit (config.my.gui) browser;
@@ -24,16 +22,6 @@ let
   chromeLauncher = pkgs.writeShellScript "google-chrome" ''
     exec /usr/bin/open -b com.google.Chrome "$@"
   '';
-  commandType = coercedTo str (
-    value:
-    if hasInfix " " value then
-      throw ''
-        `dot.gui.browser.command` accepts either an argv list or a single
-        program path. Use a list for commands with arguments.
-      ''
-    else
-      [ value ]
-  ) (listOf str);
 in
 {
   imports = scanPaths ./.;
@@ -61,7 +49,7 @@ in
       description = "Desktop entry id used for XDG mime associations.";
     };
     command = mkOption {
-      type = commandType;
+      type = lib.dot.types.argv;
       default =
         if browser.default == null then
           [ ]

@@ -29,6 +29,27 @@ let
 in
 {
   inherit withUWSM;
+
+  /*
+    Launcher option type: normalize a single program string to argv, without
+    shell splitting. Use a list for arguments or a path containing spaces.
+
+    # Type
+    `argv :: OptionType`
+
+    # Example
+    ```nix
+    command = lib.mkOption { type = lib.dot.types.argv; default = [ ]; };
+    ```
+  */
+  types.argv = lib.types.coercedTo lib.types.str (
+    value:
+    if lib.hasInfix " " value then
+      throw "Use an argv list for commands with arguments or spaces."
+    else
+      [ value ]
+  ) (lib.types.listOf lib.types.str);
+
   /*
     Run a store-backed shell script through UWSM.
 
