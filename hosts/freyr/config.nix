@@ -1,12 +1,21 @@
+{ lib, ... }:
 let
   device = "/dev/vda";
 in
 {
-  imports = [ (import ../common/disko/bios-ext4.nix { inherit device; }) ];
+  imports = [
+    (import ../common/disko/bios-ext4.nix { inherit device; })
+    ./applications.nix
+  ];
 
-  # Bootstrap generation: no production writers, runners or mail identities.
   dot = {
     primaryUser = "johnson";
+    # Do not install personal credentials on a public application server.
+    yubikey.enable = false;
+    users.johnson.home.my = {
+      atuin.enable = lib.mkForce false;
+      git.enable = lib.mkForce false;
+    };
     profiles = {
       minimal.enable = true;
       cloud = {
@@ -28,9 +37,6 @@ in
     device = {
       cpu = "vm-amd";
       gpu = null;
-      hasTPM = false;
-      hasBluetooth = false;
-      hasPrinter = false;
     };
     persistence.enable = false;
     networking = {
@@ -39,7 +45,6 @@ in
       vpn.enable = false;
       tailscale.enable = false;
     };
-    selfhosted.services.mailserver.enable = false;
   };
 
   networking.nameservers = [
