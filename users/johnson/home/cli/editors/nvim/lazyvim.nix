@@ -130,6 +130,7 @@ in
         R-nvim
         dropbar-nvim
         git-blame-nvim
+        codediff-nvim
         scope-nvim
         obsidian-nvim
         zk-nvim

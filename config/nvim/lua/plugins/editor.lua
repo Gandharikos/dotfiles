@@ -295,6 +295,14 @@ return {
       },
     },
   },
+  {
+    "esmuellert/codediff.nvim",
+    cmd = "CodeDiff",
+    dependencies = { "MunifTanjim/nui.nvim" },
+    keys = {
+      { "<leader>gD", "<cmd>CodeDiff<cr>", desc = "CodeDiff (working tree)" },
+    },
+  },
   -- {
   --   "sindrets/diffview.nvim",
   --   keys = {
