@@ -156,6 +156,38 @@ in
       };
     };
 
+    # A live copy of the MariaDB files is not a database backup. Take a
+    # transactional dump immediately before Restic and fail closed if it fails.
+    systemd.services.seafile-database-backup = mkIf (config.dot.selfhosted.backup == "restic") {
+      requires = [ "podman-seafile-db.service" ];
+      after = [ "podman-seafile-db.service" ];
+      serviceConfig.Type = "oneshot";
+      path = [
+        pkgs.podman
+        pkgs.zstd
+        pkgs.coreutils
+      ];
+      script = ''
+        set -euo pipefail
+        umask 077
+        dir=${lib.escapeShellArg cfg.dataDir}/backup
+        install -d -m 0700 "$dir"
+        tmp=$(mktemp "$dir/.seafile.sql.zst.XXXXXX")
+        trap 'rm -f -- "$tmp"' EXIT
+        podman exec seafile-db sh -ceu 'export MYSQL_PWD="$MYSQL_ROOT_PASSWORD"; exec mariadb-dump -uroot --single-transaction --routines --triggers --events --databases ccnet_db seafile_db seahub_db' \
+          | zstd -q -T2 > "$tmp"
+        zstd -qt "$tmp"
+        mv -f -- "$tmp" "$dir/seafile.sql.zst"
+      '';
+    };
+    systemd.services.restic-backups-selfhosted = mkIf (config.dot.selfhosted.backup == "restic") {
+      requires = [ "seafile-database-backup.service" ];
+      after = [ "seafile-database-backup.service" ];
+    };
+    services.restic.backups.selfhosted.exclude = mkIf (config.dot.selfhosted.backup == "restic") [
+      "${cfg.dataDir}/mysql"
+    ];
+
     systemd.tmpfiles.settings.selfhosted-seafile = {
       ${cfg.dataDir}.d = {
         user = "root";
