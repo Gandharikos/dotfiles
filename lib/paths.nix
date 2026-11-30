@@ -1,19 +1,62 @@
 { lib, ... }:
 let
+  relativeToRoot = lib.path.append ../.;
+  relativeToConfig = lib.path.append ../config/.;
   getNixFiles' =
     path: builtins.readDir path |> builtins.attrNames |> lib.filter (name: lib.hasSuffix ".nix" name);
   mergeAttrs' = attrsList: attrsList |> lib.foldl' (acc: attrs: acc // attrs) { };
 in
 {
-  # use path relative to the root of the project
-  relativeToRoot = lib.path.append ../.;
-  relativeToConfig = lib.path.append ../config/.;
-  getFile = relativePath: lib.path.append ../. relativePath;
-  # Import all .nix files from a directory and merge them into a single attribute set
-  # Convenience function combining importFiles and mergeAttrs
-  # Usage: importDir ./hooks { inherit pkgs; }
+  /*
+    Resolve paths below the repository root or its `config/` directory.
+    `getFile` is another name for `relativeToRoot`; it does not read the file.
+
+    # Arguments
+    - [relativePath] Path component relative to the chosen base.
+
+    # Type
+    `relativeToRoot, relativeToConfig, getFile :: String -> Path`
+
+    # Example
+    ```nix
+    relativeToConfig "hypr/hyprland.lua" == getFile "config/hypr/hyprland.lua"
+    => true
+    ```
+  */
+  inherit relativeToRoot relativeToConfig;
+  getFile = relativeToRoot;
+  /*
+    Import immediate entries ending in `.nix` (including `default.nix`).
+    Merge shallowly in name order; later files win on duplicate keys.
+
+    # Arguments
+    - [path, args] Directory and arguments for each file.
+
+    # Type
+    `importDir :: Path -> AttrSet -> AttrSet`
+
+    # Example
+    ```nix
+    importDir ./hooks { inherit pkgs; }
+    ```
+  */
   importDir =
     path: args: getNixFiles' path |> map (name: import (path + "/${name}") args) |> mergeAttrs';
+  /*
+    Discover sibling modules without importing this directory's own default.nix.
+    Include `.nix` entries and subdirectories with a default.nix; do not recurse.
+
+    # Arguments
+    - [path] Directory to scan.
+
+    # Type
+    `scanPaths :: Path -> [Path]`
+
+    # Example
+    ```nix
+    imports = lib.dot.scanPaths ./.;
+    ```
+  */
   scanPaths =
     path:
     builtins.readDir path
@@ -28,18 +71,30 @@ in
     |> builtins.attrNames
     |> builtins.map (f: (path + "/${f}"));
 
+  /*
+    Expose an extras plugin under its basename in Neovim's plugin directory.
+
+    # Arguments
+    - [path] Relative path below `config/nvim/lua/plugins/extras/`.
+
+    # Type
+    `sourceLua :: String -> AttrSet`
+
+    # Example
+    ```nix
+    xdg.configFile = lib.dot.sourceLua "lang/rust.lua";
+    ```
+  */
   sourceLua =
     path:
     let
       name = builtins.baseNameOf path;
 
-      # ssourcePath
       sourcePath = "nvim/lua/plugins/extras/${path}";
 
-      # xdg.configFile."key"
       key = "nvim/lua/plugins/${name}";
     in
     {
-      "${key}".source = lib.dot.relativeToConfig sourcePath;
+      "${key}".source = relativeToConfig sourcePath;
     };
 }

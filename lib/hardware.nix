@@ -25,8 +25,7 @@ let
 
   /*
     *
-    assume the first monitor in the list of monitors is primary
-    get its name from the list of monitors
+    Return the first configured monitor record (the list must be nonempty).
 
     # Arguments
 
@@ -35,13 +34,13 @@ let
     # Type
 
     ```
-    primaryMonitor :: AttrSet -> String
+    primaryMonitor :: AttrSet -> AttrSet
     ```
 
     # Example
 
     ```nix
-    primaryMonitor osConfig
+    (primaryMonitor osConfig).name
     => "DP-1"
     ```
   */

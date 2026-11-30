@@ -11,12 +11,25 @@ let
     str
     submodule
     ;
+  /*
+    Define login, home and group options shared by system and HM users.
+
+    # Arguments
+    - [isLinux] Choose the `/home` or `/Users` home directory default.
+    - [namespace, config] Containing option name and user configuration.
+    - [defaultNameFromNamespace] Set false when the namespace is not a login name.
+
+    # Type
+    `mkUserOptions :: AttrSet -> OptionDeclarations`
+
+    # Example
+    ```nix
+    mkUserOptions { inherit config; namespace = "johnson"; isLinux = true; }
+    ```
+  */
   mkUserOptions =
     {
       isLinux,
-      # When true, default the login name from the containing option namespace.
-      # Use false for Home Manager's `my` namespace, which is not an actual
-      # system username.
       defaultNameFromNamespace ? true,
       namespace,
       config,
@@ -88,6 +101,21 @@ in
 {
   inherit mkUserOptions;
 
+  /*
+    Extend the common user options with a Home Manager module and persistence.
+
+    # Arguments
+    - [isLinux, defaultNameFromNamespace] Forwarded to mkUserOptions; the
+      submodule supplies the user namespace and configuration.
+
+    # Type
+    `mkUserType :: AttrSet -> OptionType`
+
+    # Example
+    ```nix
+    lib.types.attrsOf (mkUserType { isLinux = true; })
+    ```
+  */
   mkUserType =
     {
       isLinux,
@@ -95,9 +123,6 @@ in
     }:
     submodule (
       { name, config, ... }:
-      let
-        namespace = name;
-      in
       {
         options =
           (mkUserOptions {
@@ -105,8 +130,8 @@ in
               config
               defaultNameFromNamespace
               isLinux
-              namespace
               ;
+            namespace = name;
           })
           // {
             home = mkOption {

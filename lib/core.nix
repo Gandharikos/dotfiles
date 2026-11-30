@@ -2,31 +2,54 @@
 # IT MUST ONLY DEPEND ON ITSELF OR EXTERNAL LIBS TO AVOID INFINITE RECURSION.
 { lib, ... }:
 rec {
-  # Merges a list of attributes into one, including lists and nested attributes.
-  # Use this instead of lib.mkMerge if the merge type isn't allowed somewhere.
-  # https://stackoverflow.com/a/54505212
+  /*
+    Merge plain sets, not module definitions. Recurse on colliding sets,
+    concatenate and deduplicate colliding lists, otherwise take the last value.
+
+    # Arguments
+    - [attrs] Attribute sets in increasing order of precedence.
+
+    # Type
+    `deepMerge :: [AttrSet] -> AttrSet`
+
+    # Example
+    ```nix
+    deepMerge [ { a.x = 1; b = [ 1 ]; } { a.y = 2; b = [ 1 2 ]; } ]
+    => { a = { x = 1; y = 2; }; b = [ 1 2 ]; }
+    ```
+  */
   deepMerge =
     attrs:
     let
-      merge =
-        path:
-        builtins.zipAttrsWith (
-          n: values:
-          if builtins.tail values == [ ] then
-            builtins.head values
-          else if builtins.all builtins.isList values then
-            values |> lib.concatLists |> lib.unique
-          else if builtins.all builtins.isAttrs values then
-            merge (path ++ [ n ]) values
-          else
-            lib.last values
-        );
+      merge = builtins.zipAttrsWith (
+        _: values:
+        if builtins.tail values == [ ] then
+          builtins.head values
+        else if builtins.all builtins.isList values then
+          values |> lib.concatLists |> lib.unique
+        else if builtins.all builtins.isAttrs values then
+          merge values
+        else
+          lib.last values
+      );
     in
-    merge [ ] attrs;
+    merge attrs;
 
-  # Imports and merges all modules in a path's module's `imports` recursively.
-  # Use this in case you want to resolve modules somewhere they're not, or if
-  # you don't want the default merge behavior.
+  /*
+    Resolve function-valued files recursively. Imports are merged *after*
+    their parent. This does not evaluate NixOS module options or priorities.
+
+    # Arguments
+    - [file, args] Root file and arguments passed to every imported function.
+
+    # Type
+    `resolveImports :: Path -> AttrSet -> AttrSet`
+
+    # Example
+    ```nix
+    resolveImports ./plugins.nix { inherit pkgs; }
+    ```
+  */
   resolveImports =
     file: args:
     let
@@ -37,11 +60,38 @@ rec {
     else
       module;
 
-  # Imports and merges a list of module paths.
+  /*
+    Import each file once, without following its `imports`, then deep-merge.
+
+    # Arguments
+    - [paths, args] Ordered files and shared function arguments.
+
+    # Type
+    `importAndMerge :: [Path] -> AttrSet -> AttrSet`
+
+    # Example
+    ```nix
+    importAndMerge [ ./hardware.nix ./geometry.nix ] { inherit lib; }
+    ```
+  */
   importAndMerge = paths: args: paths |> builtins.map (file: import file args) |> deepMerge;
 
-  # Override nixpkgs.lib.types.attrs to be deep-mergible. This avoids configs
-  # from mistakenly overriding values due to the use of `//`.
+  /*
+    Option-type merge hook for plain attribute sets; not a complete option type.
+
+    # Arguments
+    - [_] Option location (unused).
+    - [definitions] Ordered module definitions carrying a `value` field.
+
+    # Type
+    `types.attrs.merge :: [String] -> [Definition] -> AttrSet`
+
+    # Example
+    ```nix
+    types.attrs.merge [ "example" ] [ { value.a = 1; } { value.b = 2; } ]
+    => { a = 1; b = 2; }
+    ```
+  */
   types.attrs.merge =
     _: definitions: definitions |> builtins.map (definition: definition.value) |> deepMerge;
 }

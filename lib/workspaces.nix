@@ -10,92 +10,47 @@ let
     in
     builtins.map (cmd: format cmd key (toString n)) commands;
 
+  /*
+    Generate bindings in workspace order, then command order. The tenth
+    workspace uses key "0" but keeps "10" as its action argument.
+
+    # Arguments
+    - [commands, format] Commands and a function taking command, key and workspace number.
+    - [n] Number of workspaces, numbered from one.
+
+    # Type
+    `mkWorkspaces :: [a] -> (a -> String -> String -> b) -> Int -> [b]`
+
+    # Example
+    ```nix
+    mkWorkspaces [ "go" ] (cmd: key: ws: "${cmd}:${key}:${ws}") 2
+    => [ "go:1:1" "go:2:2" ]
+    ```
+  */
   mkWorkspaces =
     commands: format: n:
     builtins.concatLists (builtins.genList (i: mkWorkspaceBindings commands format (i + 1)) n);
-
-  hyprlandFormat =
-    cmd: key: workspaceNum:
-    lib.concatStringsSep ", " [
-      cmd.modifier
-      key
-      (
-        if cmd ? description then
-          (if builtins.isFunction cmd.description then cmd.description workspaceNum else cmd.description)
-        else
-          cmd.action
-      )
-      cmd.action
-      workspaceNum
-    ];
-
-  mkHyprWorkspaceDescription =
-    action: workspaceNum:
-    let
-      isSplit = lib.strings.hasPrefix "split:" action;
-      action' = if isSplit then lib.strings.removePrefix "split:" action else action;
-      prefix = if isSplit then "Split: " else "";
-    in
-    if action' == "workspace" then
-      "${prefix}Switch to workspace ${workspaceNum}"
-    else if action' == "focusworkspaceoncurrentmonitor" then
-      "${prefix}Focus workspace ${workspaceNum} (current monitor)"
-    else if action' == "movetoworkspace" then
-      "${prefix}Move window to workspace ${workspaceNum}"
-    else if action' == "movetoworkspacesilent" then
-      "${prefix}Move window to workspace ${workspaceNum} (silent)"
-    else
-      "${prefix}${action'} ${workspaceNum}";
-
-  mkHyprWorkspaces =
-    actions: n:
-    let
-      action0 = builtins.elemAt actions 0;
-      action1 = builtins.elemAt actions 1;
-      action2 = builtins.elemAt actions 2;
-    in
-    mkWorkspaces [
-      {
-        modifier = "$mod";
-        action = action0;
-        description = mkHyprWorkspaceDescription action0;
-      }
-      {
-        modifier = "$mod SHIFT";
-        action = action1;
-        description = mkHyprWorkspaceDescription action1;
-      }
-      {
-        modifier = "$mod CTRL";
-        action = action2;
-        description = mkHyprWorkspaceDescription action2;
-      }
-    ] hyprlandFormat n;
-
-  mkHyprMoveTo =
-    actions: n:
-    let
-      action0 = builtins.elemAt actions 0;
-      action1 = builtins.elemAt actions 1;
-    in
-    mkWorkspaces [
-      {
-        modifier = "$mod";
-        action = action0;
-        description = mkHyprWorkspaceDescription action0;
-      }
-      {
-        modifier = "$mod SHIFT";
-        action = action1;
-        description = mkHyprWorkspaceDescription action1;
-      }
-    ] hyprlandFormat n;
 
   aerospaceFormat = cmd: key: workspaceNum: {
     name = "${cmd.modifier}-${key}";
     value = "${cmd.action} ${workspaceNum}";
   };
 
+  /*
+    Build an AeroSpace binding set for switching and moving windows.
+
+    # Arguments
+    - [modKey, n] Base modifier and workspace count.
+
+    # Type
+    `mkAerospaceWorkspaces :: String -> Int -> AttrSet`
+
+    # Example
+    ```nix
+    (mkAerospaceWorkspaces "alt" 1).alt-shift-1
+    => "move-node-to-workspace 1"
+    ```
+  */
   mkAerospaceWorkspaces =
     modKey: n:
     let
@@ -112,6 +67,21 @@ let
     in
     builtins.listToAttrs ws;
 
+  /*
+    Build OmniWM shortcuts for keys 1–9 and zero-based workspace IDs.
+
+    # Arguments
+    - [modKey, n] Base modifier and workspace count (capped at nine).
+
+    # Type
+    `mkOmniwmWorkspaces :: String -> Int -> [AttrSet]`
+
+    # Example
+    ```nix
+    builtins.head (mkOmniwmWorkspaces "Alt" 1)
+    => { id = "switchWorkspace.0"; binding = "Alt+1"; }
+    ```
+  */
   mkOmniwmWorkspaces =
     modKey: n:
     let
@@ -133,8 +103,6 @@ in
 {
   inherit
     mkWorkspaces
-    mkHyprWorkspaces
-    mkHyprMoveTo
     mkAerospaceWorkspaces
     mkOmniwmWorkspaces
     ;
