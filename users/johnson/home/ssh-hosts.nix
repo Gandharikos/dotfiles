@@ -2,6 +2,7 @@
   config,
   osConfig,
   lib,
+  pkgs,
   ...
 }:
 let
@@ -14,6 +15,9 @@ let
   keysDir = secretsCore + "/keys";
   identifyYubikey = keysDir + "/identify-yubikey.sh";
   identityFiles = map (name: "${homeDirectory}/.ssh/id_${name}") yubikeys;
+  lokiKnownHosts = pkgs.writeText "loki-known-hosts" (
+    "[localhost]:10022 " + lib.trim (builtins.readFile (secretsCore + "/loki.pub")) + "\n"
+  );
 in
 {
   config = mkIf cfg.enable (mkMerge [
@@ -25,13 +29,8 @@ in
           AddKeysToAgent = mkDefault "no";
         };
 
-        "192.168.*" = {
-          ForwardAgent = mkDefault true;
-        };
-
         "eir" = {
           HostName = mkDefault "eir.local";
-          ForwardAgent = mkDefault true;
         };
 
         # LAN management must not depend on short-name DNS or Tailnet SSH checks.
@@ -41,37 +40,34 @@ in
 
         "tyr" = {
           HostName = mkDefault "tyr.local";
-          ForwardAgent = mkDefault true;
         };
 
         "sigurd" = {
           HostName = mkDefault "sigurd.local";
-          ForwardAgent = mkDefault true;
         };
 
         "ymir" = {
           HostName = mkDefault "ymir";
           Port = mkDefault 2222;
-          ForwardAgent = mkDefault true;
         };
 
         "loki" = {
           HostName = mkDefault "localhost";
           Port = mkDefault 10022;
           User = mkDefault "johnson";
-          StrictHostKeyChecking = mkDefault "no";
-          UserKnownHostsFile = mkDefault "/dev/null";
+          StrictHostKeyChecking = mkDefault "yes";
+          UserKnownHostsFile = mkDefault "${lokiKnownHosts}";
+          GlobalKnownHostsFile = mkDefault "none";
+          UpdateHostKeys = mkDefault false;
         };
 
         "nidhogg" = {
           HostName = mkDefault "nidhogg.local";
-          ForwardAgent = mkDefault true;
         };
 
         "athena" = {
           HostName = mkDefault "159.69.182.58";
           User = mkDefault "johnson";
-          ForwardAgent = mkDefault true;
         };
 
         "freyr" = {
@@ -84,7 +80,6 @@ in
           User = mkDefault "git";
         };
       };
-
     }
 
     (mkIf cfg.enableFido2 {

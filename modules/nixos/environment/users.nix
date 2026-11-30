@@ -41,11 +41,7 @@ in
         extraGroups = ifTheyExist users.${name}.groups;
       })
       // {
-        # root's ssh key are mainly used for remote deployment
-        root = {
-          inherit (cfgUser) initialHashedPassword;
-          openssh.authorizedKeys.keys = cfgUser.openssh.authorizedKeys.keys;
-        };
+        root = { inherit (cfgUser) initialHashedPassword; };
       };
   };
 

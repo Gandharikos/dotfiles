@@ -6,7 +6,8 @@ Home Manager SSH configuration supporting:
 
 - Three explicitly authorized Garden login keys (aegis, janus and mimir)
 - YubiKey FIDO2 hardware authentication
-- Opt-in, per-host GPG agent forwarding
+- No SSH agent forwarding or GPG-backed SSH authentication by default
+- Per-host OpenPGP socket forwarding is independent of SSH authentication
 - Pre-configured host aliases
 
 ## Quick Start
@@ -178,9 +179,18 @@ git clone git@github.com:user/repo.git  # GitHub
 ---
 
 The `loki` alias now refers to the MicroVM formerly named `mimir`, not the retired laptop. Its
-loopback endpoint is on ymir, so connect to ymir first before using this alias. The stateless VM's
-existing host-key checking behavior is unchanged. The YubiKey named `mimir` is unrelated and keeps
-its existing key names.
+loopback endpoint is on ymir, so connect to ymir first before using this alias. The client strictly
+checks `[localhost]:10022` against `secrets/johnson/core/loki.pub`. The YubiKey named `mimir` is
+unrelated and keeps its existing key names.
+
+**Before starting the updated Loki VM**, provision a 32 MiB raw ext4 image on ymir at
+`/var/lib/microvms/loki/ssh-host-keys.img`. Keep the VM stopped while preparing it. Use the operator
+OpenPGP key to recover `secrets/johnson/core/loki.yaml` in a private temporary location. Verify the
+recovered key's public part (`ssh-keygen -y`) against `loki.pub` before installing it at the root of
+that filesystem as `ssh_host_ed25519_key` (root-owned, mode `0600`). Unmount the image after seeding
+and give the `microvm` runner read/write access to the image file without exposing it to other
+users. Loki mounts the image at `/var/lib/ssh-host-keys` and will not generate a replacement key. Do
+not use the generic bootstrap recipe to install this key into the guest's ephemeral `/etc/ssh`.
 
 The `heimdall` alias pins the home-LAN management address rather than relying on bare-name DNS. It
 does not select a Tailnet exit or establish remote Tailnet SSH access. Outside the home LAN, use a

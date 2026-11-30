@@ -15,7 +15,6 @@ let
     if pkgs.stdenv.hostPlatform.isDarwin then "${homeDirectory}/.gnupg" else socketDir;
   remoteGpgAgentSocket = "${socketDir}/S.gpg-agent";
   gpgAgentForwardingSettings = {
-    IdentityAgent = mkDefault "${localGpgAgentSocketDir}/S.gpg-agent.ssh";
     RemoteForward = mkDefault "${remoteGpgAgentSocket} ${localGpgAgentSocketDir}/S.gpg-agent.extra";
     ExitOnForwardFailure = mkDefault true;
     StreamLocalBindUnlink = mkDefault true;

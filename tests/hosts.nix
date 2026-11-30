@@ -29,6 +29,35 @@ in
       == map systems.ymir.lib.trim keys
     ) (builtins.attrValues managed);
     true;
+  sshIdentityBoundaries =
+    let
+      linux = builtins.removeAttrs systems [ "installer" ];
+      managed = linux // flake.darwinConfigurations;
+      checkClient =
+        v:
+        let
+          hm = v.config.home-manager.users.johnson or { };
+          settings = hm.programs.ssh.settings or { };
+        in
+        !(hm.services.gpg-agent.enableSshSupport or false)
+        && builtins.all (
+          s:
+          !(builtins.elem (s.data.ForwardAgent or false) [
+            true
+            "yes"
+          ])
+        ) (builtins.attrValues settings);
+    in
+    assert builtins.all checkClient (builtins.attrValues managed);
+    assert builtins.all (
+      v:
+      v.config.users.users.root.openssh.authorizedKeys.keys == [ ]
+      && v.config.services.openssh.settings.PermitRootLogin == "no"
+      && !v.config.programs.gnupg.agent.enableSSHSupport
+    ) (builtins.attrValues linux);
+    assert ssh.ymir.data ? RemoteForward && !(ssh.ymir.data ? IdentityAgent);
+    assert ymir.home-manager.users.johnson.services.gpg-agent.enableExtraSocket;
+    true;
   kanidmProvisioning =
     let
       c = systems.freyr.config;
@@ -173,6 +202,16 @@ in
     assert !(ymir.systemd.services ? "microvm@mimir");
     assert ssh.loki.data.HostName == "localhost" && ssh.loki.data.Port == 10022;
     assert ssh.loki.data.User == "johnson";
+    assert ssh.loki.data.StrictHostKeyChecking == "yes";
+    assert ssh.loki.data.GlobalKnownHostsFile == "none" && ssh.loki.data.UpdateHostKeys == false;
+    assert builtins.baseNameOf ssh.loki.data.UserKnownHostsFile != "null";
+    assert !loki.services.openssh.generateHostKeys;
+    assert
+      (builtins.head loki.services.openssh.hostKeys).path
+      == "/var/lib/ssh-host-keys/ssh_host_ed25519_key";
+    assert builtins.any (
+      v: v.mountPoint == "/var/lib/ssh-host-keys" && !v.autoCreate
+    ) loki.microvm.volumes;
     assert !(ssh ? mimir);
     true;
 }
