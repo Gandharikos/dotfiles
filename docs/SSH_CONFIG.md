@@ -85,9 +85,11 @@ my.ssh.enableFido2 = true;
 
 ### Clients without local hardware
 
-When `my.ssh.enableFido2 = false`, Home Manager does not select a user identity. OpenSSH uses the
-client's own configuration or agent. The three public keys authorized by Garden are independent of
-this client option. Server-side hardware support is not required to verify a FIDO2 SSH signature.
+When managed SSH is enabled and `my.ssh.enableFido2 = false` (the default when
+`dot.yubikey.enable = false`), the client uses `~/.ssh/id_ed25519` as its default identity file.
+Provision that key on the client and authorize its public key only on the destinations that need it.
+This option does not install a private key or change Garden's server-side authorized keys.
+Server-side hardware support is not required to verify a FIDO2 SSH signature.
 
 ## Generate a new FIDO2 key only when replacing hardware
 
@@ -341,19 +343,14 @@ EOF
 
 ## Files and Locations
 
-Home Manager SSH configuration is split by responsibility:
-
-- `users/johnson/home/cli/security/ssh.nix`: `my.ssh` options, base SSH settings, FIDO2 packages,
-  and GPG agent forwarding (including platform-specific socket paths).
-- `users/johnson/home/ssh-hosts.nix`: personal host aliases, identity selection, public keys, and
-  the YubiKey identification helper.
+`users/johnson/home/cli/security/ssh.nix` defines `my.ssh` options, host aliases, FIDO2 identity
+selection, and GPG agent forwarding.
 
 ```
 ~/.dotfiles/
 ├── modules/common/dot/yubikey.nix         # YubiKey identifiers config
 ├── users/johnson/home/
-│   ├── cli/security/ssh.nix               # SSH options and shared mechanisms
-│   └── ssh-hosts.nix                      # Personal hosts and keys
+│   └── cli/security/ssh.nix               # SSH options, host aliases, and keys
 ├── secrets/johnson/core/
 │   ├── id_ed25519.pub                     # Retired login key (legacy recovery)
 │   └── keys/
@@ -406,6 +403,5 @@ ykman fido access change-pin
 
 - **Configuration Example:** `examples/ssh-config.nix`
 - **YubiKey Mapping:** `secrets/johnson/core/keys/YUBIKEYS.md`
-- **Shared SSH Module:** `users/johnson/home/cli/security/ssh.nix`
-- **Personal SSH Configuration:** `users/johnson/home/ssh-hosts.nix`
+- **Home Manager SSH Module:** `users/johnson/home/cli/security/ssh.nix`
 - **Setup Script:** `scripts/yubikey-ssh-setup.sh`

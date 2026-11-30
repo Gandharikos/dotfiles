@@ -18,9 +18,8 @@ In a host configuration:
 }
 ```
 
-Inside a Home Manager module, use `my.ssh` directly. The shared options live in
-`users/johnson/home/cli/security/ssh.nix`; personal hosts and keys live in
-`users/johnson/home/ssh-hosts.nix`.
+Inside a Home Manager module, use `my.ssh` directly. The options, host aliases, and identity
+selection live in `users/johnson/home/cli/security/ssh.nix`.
 
 When FIDO2 is enabled, the client selects existing key handles by label. On operator machines each
 handle must match its tracked public key. Hardware is only needed on the client.

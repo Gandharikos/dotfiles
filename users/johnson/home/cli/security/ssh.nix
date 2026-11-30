@@ -26,6 +26,22 @@ let
       value = gpgAgentForwardingSettings;
     })
     |> builtins.listToAttrs;
+  yubikeys = osConfig.dot.yubikey.devices;
+  secretsCore = lib.dot.getFile "secrets/johnson/core";
+  hasSecretsCore = builtins.pathExists secretsCore;
+  keysDir = secretsCore + "/keys";
+  identifyYubikey = keysDir + "/identify-yubikey.sh";
+  matchYubikey = pkgs.writeShellScript "ssh-match-yubikey" ''
+    test -f "$HOME/.ssh/id_$1" &&
+      test "$(${lib.getExe pkgs.yubikey-manager} list --serials)" = "$2"
+  '';
+  yubikeyMatches = lib.mapAttrs' (name: device: {
+    name = "fido2-${name}";
+    value = {
+      header = ''Match exec "${matchYubikey} ${name} ${device.serial}"'';
+      IdentityFile = mkDefault "${homeDirectory}/.ssh/id_${name}";
+    };
+  }) yubikeys;
 in
 {
   options.my.ssh = {
@@ -71,6 +87,62 @@ in
           "*" = {
             ServerAliveInterval = 180;
             ServerAliveCountMax = 3;
+
+            # Suppress OpenSSH's fallback to software keys in FIDO2 mode.
+            IdentityFile = mkDefault (if cfg.enableFido2 then "none" else "${homeDirectory}/.ssh/id_ed25519");
+            IdentitiesOnly = mkIf cfg.enableFido2 (mkDefault true);
+            AddKeysToAgent = mkIf cfg.enableFido2 (mkDefault "no");
+          };
+
+          "eir" = {
+            HostName = mkDefault "eir.local";
+          };
+
+          # LAN management must not depend on short-name DNS or Tailnet SSH checks.
+          "heimdall" = {
+            HostName = mkDefault "192.168.8.2";
+          };
+
+          "tyr" = {
+            HostName = mkDefault "tyr.local";
+          };
+
+          "sigurd" = {
+            HostName = mkDefault "sigurd.local";
+          };
+
+          "ymir" = {
+            HostName = mkDefault "ymir";
+            Port = mkDefault 2222;
+          };
+
+          "loki" = {
+            HostName = mkDefault "localhost";
+            Port = mkDefault 10022;
+            User = mkDefault "johnson";
+            StrictHostKeyChecking = mkDefault "ask";
+            UserKnownHostsFile = mkDefault "${homeDirectory}/.ssh/known_hosts_loki";
+            GlobalKnownHostsFile = mkDefault "none";
+            UpdateHostKeys = mkDefault false;
+          };
+
+          "nidhogg" = {
+            HostName = mkDefault "nidhogg.local";
+          };
+
+          "athena" = {
+            HostName = mkDefault "159.69.182.58";
+            User = mkDefault "johnson";
+          };
+
+          "freyr" = {
+            HostName = mkDefault "204.11.1.242";
+            User = mkDefault "johnson";
+          };
+
+          "github.com" = {
+            HostName = mkDefault "github.com";
+            User = mkDefault "git";
           };
         };
       };
@@ -88,7 +160,36 @@ in
     # FIDO2 configuration (when enabled)
     # ===================================================================
     (mkIf cfg.enableFido2 {
-      # Install required FIDO2 packages
+      programs.ssh.settings = yubikeyMatches;
+
+      home.file = mkMerge [
+        (lib.optionalAttrs (hasSecretsCore && builtins.pathExists identifyYubikey) {
+          ".local/bin/identify-yubikey" = {
+            source = identifyYubikey;
+            executable = true;
+          };
+        })
+
+        (
+          builtins.attrNames yubikeys
+          |> map (
+            name:
+            let
+              pubKeyPath = keysDir + "/id_${name}.pub";
+            in
+            if hasSecretsCore && builtins.pathExists pubKeyPath then
+              {
+                name = ".ssh/id_${name}.pub";
+                value.source = pubKeyPath;
+              }
+            else
+              null
+          )
+          |> builtins.filter (x: x != null)
+          |> builtins.listToAttrs
+        )
+      ];
+
       home.packages = with pkgs; [
         libfido2 # FIDO2 library and tools
         yubikey-manager # YubiKey configuration tool
