@@ -51,4 +51,6 @@ if [[ $mode == integration ]]; then
   bash tests/test-tailnet-routing.sh
   nix --extra-experimental-features pipe-operators build --impure --no-link \
     --file tests/test_restic_prepare.nix
+  nix --extra-experimental-features pipe-operators build --impure --no-link \
+    --file tests/test_pingvin_quadlet.nix
 fi

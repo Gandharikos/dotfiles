@@ -18,7 +18,54 @@ let
   gid = "10001";
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkOption;
-  inherit (lib.types) port str;
+  inherit (lib.types) nullOr port str;
+  podman = config.virtualisation.podman.package;
+  quadlet = pkgs.writeTextDir "podman-pingvin-share.container" ''
+    [Unit]
+    Description=Pingvin Share X
+    Requires=pingvin-share-storage.service
+    After=pingvin-share-storage.service
+    PartOf=pingvin-share-storage.service
+
+    [Container]
+    ContainerName=pingvin-share
+    Image=${cfg.image}
+    Pull=missing
+    LogDriver=journald
+    CgroupsMode=enabled
+    NoNewPrivileges=true
+    StopTimeout=30
+    ${lib.optionalString (cfg.appArmorProfile != null) "AppArmor=${cfg.appArmorProfile}"}
+    ${lib.optionalString oidcEnabled "AddHost=${kanidm.hostName}:host-gateway"}
+    PublishPort=${cfg.host}:${toString cfg.port}:3333
+    PublishPort=${cfg.host}:${toString cfg.backendPort}:8080
+    Volume=${dataDir}/data:/opt/app/backend/data:rw
+    Volume=${dataDir}/images:/opt/app/frontend/public/img:rw
+    Volume=${configFile}:/opt/app/config.yaml:ro
+    Environment=CADDY_DISABLED=true TRUST_PROXY=true PORT=3333 BACKEND_PORT=8080
+    Environment=CONFIG_FILE=/opt/app/config.yaml PUID=${uid} PGID=${gid}
+
+    [Service]
+    # Stop gracefully before Quadlet removes the container (SQLite and uploads).
+    ExecStop=${lib.getExe podman} stop --ignore --time=30 pingvin-share
+    Restart=always
+    RestartSec=10s
+    TimeoutStartSec=infinity
+    TimeoutStopSec=120
+  '';
+  # Generate into the NixOS generation, not /run at daemon-reload time:
+  # switch-to-configuration can then compare, restart and roll back this unit.
+  quadletUnit =
+    pkgs.runCommand "pingvin-share-quadlet-unit"
+      {
+        QUADLET_UNIT_DIRS = quadlet;
+        PODMAN = lib.getExe podman;
+        passthru.source = quadlet;
+      }
+      ''
+        ${podman}/libexec/podman/quadlet -no-kmsg-log "$out/lib/systemd/system"
+        test -s "$out/lib/systemd/system/podman-pingvin-share.service"
+      '';
 in
 {
   options.dot.selfhosted.services.pingvinShare =
@@ -41,6 +88,12 @@ in
         type = str;
         default = "ghcr.io/smp46/pingvin-share-x:v1.22.1";
         description = "Pinned Pingvin Share X OCI image.";
+      };
+
+      appArmorProfile = mkOption {
+        type = nullOr str;
+        default = null;
+        description = "Host-loaded AppArmor profile for the container.";
       };
 
       backendPort = mkOption {
@@ -132,43 +185,12 @@ in
       };
     };
 
-    virtualisation.oci-containers.containers.pingvin-share = {
-      inherit (cfg) image;
-      autoStart = true;
-      environment = {
-        CADDY_DISABLED = "true";
-        TRUST_PROXY = "true";
-        PORT = "3333";
-        BACKEND_PORT = "8080";
-        CONFIG_FILE = "/opt/app/config.yaml";
-        PUID = uid;
-        PGID = gid;
-      };
-      volumes = [
-        "${dataDir}/data:/opt/app/backend/data:rw"
-        "${dataDir}/images:/opt/app/frontend/public/img:rw"
-        "${configFile}:/opt/app/config.yaml:ro"
-      ];
-      ports = [
-        "${cfg.host}:${toString cfg.port}:3333"
-        "${cfg.host}:${toString cfg.backendPort}:8080"
-      ];
-      extraOptions = [
-        "--security-opt=no-new-privileges"
-        "--stop-timeout=30"
-      ]
-      ++ lib.optional oidcEnabled "--add-host=${kanidm.hostName}:host-gateway";
-    };
+    systemd.packages = [ quadletUnit ];
 
     systemd.services = {
       podman-pingvin-share = {
-        after = [ "pingvin-share-storage.service" ];
-        requires = [ "pingvin-share-storage.service" ];
-        partOf = [ "pingvin-share-storage.service" ];
-        serviceConfig = {
-          Restart = lib.mkForce "always";
-          RestartSec = "10s";
-        };
+        overrideStrategy = "asDropin";
+        wantedBy = [ "multi-user.target" ];
       };
 
       pingvin-share-storage = {

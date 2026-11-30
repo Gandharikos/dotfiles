@@ -6,11 +6,10 @@
   ...
 }:
 let
-  containers = [
+  seafileContainers = [
     "seafile"
     "seafile-db"
     "seafile-memcached"
-    "pingvin-share"
   ];
 in
 {
@@ -25,15 +24,17 @@ in
     path = ./container.apparmor;
     state = "enforce";
   };
-  virtualisation.oci-containers.containers = lib.genAttrs containers (_: {
+  virtualisation.oci-containers.containers = lib.genAttrs seafileContainers (_: {
     extraOptions = [ "--security-opt=apparmor=freyr-container" ];
   });
   # Without the parser on its unit PATH Podman reports AppArmor as disabled.
-  systemd.services = lib.genAttrs (map (name: "podman-${name}") containers) (_: {
-    path = [ pkgs.apparmor-parser ];
-    after = [ "apparmor.service" ];
-    requires = [ "apparmor.service" ];
-  });
+  systemd.services =
+    lib.genAttrs (map (name: "podman-${name}") (seafileContainers ++ [ "pingvin-share" ]))
+      (_: {
+        path = [ pkgs.apparmor-parser ];
+        after = [ "apparmor.service" ];
+        requires = [ "apparmor.service" ];
+      });
   dot.profiles.selfhosted.enable = true;
   dot.selfhosted = {
     reverseProxy = "caddy";
@@ -57,7 +58,10 @@ in
       };
       calibre.enable = true;
       seafile.enable = true;
-      pingvinShare.enable = true;
+      pingvinShare = {
+        enable = true;
+        appArmorProfile = "freyr-container";
+      };
       outline.enable = true;
       actual.enable = true;
       dawarich.enable = true;

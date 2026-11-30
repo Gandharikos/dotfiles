@@ -9,8 +9,8 @@ synchronization.
 
 ## Architecture
 
-The `ghcr.io/smp46/pingvin-share-x:v1.22.1` OCI image runs with Podman on Athena. Its bundled Caddy
-is disabled. The host Caddy routes `/api/*` to the API on `127.0.0.1:8089` and all other requests to
+Freyr is configured to run `ghcr.io/smp46/pingvin-share-x:v1.22.1` with Podman. Its bundled Caddy is
+disabled. The host Caddy routes `/api/*` to the API on `127.0.0.1:8089` and all other requests to
 the frontend on `127.0.0.1:3005`. Neither application port is exposed publicly.
 
 The Cloudflare A and AAAA records for `share.huwenqiang.dev` must remain **DNS-only**. Pingvin waits
@@ -39,7 +39,7 @@ the administrator `johnson`; public registration remains disabled throughout. Re
 over SSH without copying it into Git:
 
 ```bash
-ssh -t athena sudo cat /var/lib/pingvin-share-x/secrets/admin-password
+ssh -t freyr sudo cat /var/lib/pingvin-share-x/secrets/admin-password
 ```
 
 Sign in and change this bootstrap password immediately.
@@ -54,7 +54,7 @@ disabled, so Kanidm cannot create employee accounts. On the first use, sign in t
 local bootstrap account, open **Account**, and link the **OpenID** provider. After linking,
 `johnson` can sign in through Kanidm. Local password login remains enabled as a recovery path; test
 Kanidm in a separate browser session before relying on it. The OIDC client secret is generated on
-Athena at `/var/lib/pingvin-share-x/secrets/oidc-client-secret` and never enters Git or the Nix
+Freyr at `/var/lib/pingvin-share-x/secrets/oidc-client-secret` and never enters Git or the Nix
 store.
 
 Employees sign in, select one or more files, choose an expiration no longer than 30 days, create the
@@ -84,9 +84,9 @@ has no configured request-body limit and proxies streaming responses and WebSock
 default.
 
 Do not enable the Cloudflare proxy (orange cloud) for this hostname. If uploads repeatedly fail at
-the first chunk, verify that public DNS resolves to Athena's origin addresses rather than Cloudflare
-anycast addresses, then inspect `/var/log/caddy/access-share.huwenqiang.dev.log` for requests ending
-with status `0` after approximately 125 seconds.
+the first chunk, verify that public DNS resolves to the serving host's origin addresses rather than
+Cloudflare anycast addresses, then inspect `/var/log/caddy/access-share.huwenqiang.dev.log` for
+requests ending with status `0` after approximately 125 seconds.
 
 Caddy has no access to the upload directory and never serves it as static content. Files are only
 read through Pingvin's share authorization logic. Persistent directories use mode `0750`, and the
@@ -94,23 +94,39 @@ container runs as numeric UID/GID 10001 rather than as root after initialization
 
 ## Operations
 
-Deploy or update the service with:
+Pingvin is the Quadlet pilot; Seafile still uses `virtualisation.oci-containers`. Podman's generator
+converts `podman-pingvin-share.container` at Nix **build** time. The resulting service belongs to
+the NixOS generation, so a failed conversion fails the build and the previous generation retains its
+own unit. There is no second runtime `.container` to install or enable. Both generations use
+`podman-pingvin-share.service`, container name `pingvin-share`, and the same host bind mounts.
+
+Before the first cutover, run the offline fixture on an x86_64-linux VM-capable builder:
 
 ```bash
-just deploy athena
+nix --extra-experimental-features pipe-operators build --impure --no-link \
+  --file tests/test_pingvin_quadlet.nix
+nix --extra-experimental-features pipe-operators build --no-link \
+  .#nixosConfigurations.freyr.config.system.build.toplevel
 ```
+
+Schedule a maintenance window, check the latest SQLite snapshot, record the current system closure
+and verify there are no active uploads. Use `just deploy freyr test` first. Check the unit and both
+loopback ports, AppArmor (`podman inspect pingvin-share`), OIDC sign-in and a test upload/download
+before switching the boot generation. If acceptance fails, reactivate the recorded closure
+(`sudo /nix/store/<previous-system>/bin/switch-to-configuration test`). A generation rollback does
+not roll back application data; never delete the data directory.
 
 To update Pingvin Share X, change the explicit image tag in
 `modules/nixos/services/selfhosted/pingvin-share.nix`, review the upstream release notes and
-configuration schema, build Athena, and deploy it. Never replace the tag with `latest`.
+configuration schema, build Freyr, and deploy it. Never replace the tag with `latest`.
 
 Useful checks:
 
 ```bash
-ssh athena systemctl status podman-pingvin-share.service
-ssh athena podman healthcheck run pingvin-share
-ssh athena journalctl -u podman-pingvin-share.service
-ssh athena ss -lntp
+ssh freyr systemctl status podman-pingvin-share.service
+ssh freyr sudo podman healthcheck run pingvin-share
+ssh freyr journalctl -u podman-pingvin-share.service
+ssh freyr ss -lntp
 curl -fsS https://share.huwenqiang.dev/api/health
 ```
 

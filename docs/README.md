@@ -49,8 +49,9 @@ just regression unit
 just regression integration
 ```
 
-Integration mode currently requires x86_64-linux. It checks real proxy binaries, isolated routing
-and backup fixtures; it does not activate the host configuration.
+Integration mode requires an x86_64-linux builder with VM support for the Pingvin Quadlet test. It
+also checks real proxy binaries, isolated routing and backup fixtures; it does not activate the host
+configuration.
 
 ## Chromium Extension Updates
 
