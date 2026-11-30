@@ -1,17 +1,6 @@
-{ inputs, lib, ... }:
+{ inputs, ... }:
 {
   imports = [ inputs.microvm.nixosModules.microvm ];
-
-  # Only SSH identity persists; the rest of the guest remains stateless.
-  services.openssh = {
-    generateHostKeys = false;
-    hostKeys = lib.mkForce [
-      {
-        path = "/var/lib/ssh-host-keys/ssh_host_ed25519_key";
-        type = "ed25519";
-      }
-    ];
-  };
 
   microvm = {
     hypervisor = "qemu";
@@ -36,16 +25,6 @@
           port = 10022;
         };
         guest.port = 22;
-      }
-    ];
-
-    volumes = [
-      {
-        image = "ssh-host-keys.img";
-        mountPoint = "/var/lib/ssh-host-keys";
-        size = 32;
-        # Provision from the existing SOPS escrow before starting Loki.
-        autoCreate = false;
       }
     ];
 

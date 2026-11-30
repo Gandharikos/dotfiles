@@ -155,10 +155,10 @@ ykman info | grep "Serial number"
 
 ### Switch YubiKey
 
-```bash
-# Select a specific handle when more than one is configured.
-ssh -o IdentitiesOnly=yes -i ~/.ssh/id_janus sigurd
-```
+Insert just the YubiKey you want to use. SSH checks its serial number without asking for a PIN and
+only offers the corresponding local handle. With no recognized card, multiple cards, or a missing
+handle, no FIDO2 identity is selected. Use `ssh -G sigurd | grep '^identityfile '` to check the
+selection. `identityfile none` suppresses OpenSSH's default software key files.
 
 ---
 
@@ -179,18 +179,15 @@ git clone git@github.com:user/repo.git  # GitHub
 ---
 
 The `loki` alias now refers to the MicroVM formerly named `mimir`, not the retired laptop. Its
-loopback endpoint is on ymir, so connect to ymir first before using this alias. The client strictly
-checks `[localhost]:10022` against `secrets/johnson/core/loki.pub`. The YubiKey named `mimir` is
-unrelated and keeps its existing key names.
+loopback endpoint is on ymir, so connect to ymir first before using this alias. Loki remains
+stateless and generates fresh SSH host keys on boot; no image or escrow restore is required. The
+YubiKey named `mimir` is unrelated and keeps its existing key names.
 
-**Before starting the updated Loki VM**, provision a 32 MiB raw ext4 image on ymir at
-`/var/lib/microvms/loki/ssh-host-keys.img`. Keep the VM stopped while preparing it. Use the operator
-OpenPGP key to recover `secrets/johnson/core/loki.yaml` in a private temporary location. Verify the
-recovered key's public part (`ssh-keygen -y`) against `loki.pub` before installing it at the root of
-that filesystem as `ssh_host_ed25519_key` (root-owned, mode `0600`). Unmount the image after seeding
-and give the `microvm` runner read/write access to the image file without exposing it to other
-users. Loki mounts the image at `/var/lib/ssh-host-keys` and will not generate a replacement key. Do
-not use the generic bootstrap recipe to install this key into the guest's ephemeral `/etc/ssh`.
+The client prompts on first use and records the accepted key in `~/.ssh/known_hosts_loki`. A changed
+key is rejected. After an intentional fresh boot, verify the new fingerprint from a trusted guest
+console (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), then remove the old entry with
+`ssh-keygen -R '[localhost]:10022' -f ~/.ssh/known_hosts_loki` and reconnect. Do not accept a key
+change based only on the fingerprint presented over the SSH connection.
 
 The `heimdall` alias pins the home-LAN management address rather than relying on bare-name DNS. It
 does not select a Tailnet exit or establish remote Tailnet SSH access. Outside the home LAN, use a
@@ -218,10 +215,12 @@ $ ssh sigurd
 ### Check each physical key before a switch
 
 Keep the current admin session open. On the operator workstation confirm each existing handle's
-public fingerprint against its tracked public key. For resident credentials, `ssh-keygen -K` in a
-fresh private directory recovers handles from the inserted token. For non-resident credentials
-restore the original handle. The tracked .pub file alone does not sign. Test each card in turn using
-the verified address/port of the same host:
+public fingerprint against its tracked public key. For resident credentials, run
+`just recover-fido2-ssh` with one YubiKey inserted. The recipe downloads handles in a private
+temporary directory, matches them against the tracked public keys, and installs only missing handles
+in `~/.ssh/`. Repeat for each card you want to use. For non-resident credentials, restore the
+original handle. The tracked .pub file alone does not sign. Test each card in turn using the
+verified address/port of the same host:
 
 ```bash
 ssh -F /dev/null -o IdentityAgent=none -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes \

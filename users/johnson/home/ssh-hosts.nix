@@ -14,9 +14,23 @@ let
   hasSecretsCore = builtins.pathExists secretsCore;
   keysDir = secretsCore + "/keys";
   identifyYubikey = keysDir + "/identify-yubikey.sh";
-  identityFiles = map (name: "${homeDirectory}/.ssh/id_${name}") yubikeys;
-  lokiKnownHosts = pkgs.writeText "loki-known-hosts" (
-    "[localhost]:10022 " + lib.trim (builtins.readFile (secretsCore + "/loki.pub")) + "\n"
+  yubikeySerials = {
+    aegis = "29642951";
+    janus = "30805408";
+    mimir = "32226619";
+  };
+  matchYubikey = pkgs.writeShellScript "ssh-match-yubikey" ''
+    test -f "$HOME/.ssh/id_$1" &&
+      test "$(${lib.getExe pkgs.yubikey-manager} list --serials)" = "$2"
+  '';
+  yubikeyMatches = lib.listToAttrs (
+    map (name: {
+      name = "fido2-${name}";
+      value = {
+        header = ''Match exec "${matchYubikey} ${name} ${yubikeySerials.${name}}"'';
+        IdentityFile = mkDefault "${homeDirectory}/.ssh/id_${name}";
+      };
+    }) (builtins.filter (name: builtins.hasAttr name yubikeySerials) yubikeys)
   );
 in
 {
@@ -24,7 +38,8 @@ in
     {
       programs.ssh.settings = {
         "*" = mkIf cfg.enableFido2 {
-          IdentityFile = mkDefault identityFiles;
+          # Suppress OpenSSH's fallback to software keys when no card matches.
+          IdentityFile = mkDefault "none";
           IdentitiesOnly = mkDefault true;
           AddKeysToAgent = mkDefault "no";
         };
@@ -55,8 +70,8 @@ in
           HostName = mkDefault "localhost";
           Port = mkDefault 10022;
           User = mkDefault "johnson";
-          StrictHostKeyChecking = mkDefault "yes";
-          UserKnownHostsFile = mkDefault "${lokiKnownHosts}";
+          StrictHostKeyChecking = mkDefault "ask";
+          UserKnownHostsFile = mkDefault "${homeDirectory}/.ssh/known_hosts_loki";
           GlobalKnownHostsFile = mkDefault "none";
           UpdateHostKeys = mkDefault false;
         };
@@ -83,6 +98,8 @@ in
     }
 
     (mkIf cfg.enableFido2 {
+      programs.ssh.settings = yubikeyMatches;
+
       home.file = mkMerge [
         (lib.optionalAttrs (hasSecretsCore && builtins.pathExists identifyYubikey) {
           ".local/bin/identify-yubikey" = {

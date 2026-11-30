@@ -202,16 +202,11 @@ in
     assert !(ymir.systemd.services ? "microvm@mimir");
     assert ssh.loki.data.HostName == "localhost" && ssh.loki.data.Port == 10022;
     assert ssh.loki.data.User == "johnson";
-    assert ssh.loki.data.StrictHostKeyChecking == "yes";
+    assert ssh.loki.data.StrictHostKeyChecking == "ask";
     assert ssh.loki.data.GlobalKnownHostsFile == "none" && ssh.loki.data.UpdateHostKeys == false;
-    assert builtins.baseNameOf ssh.loki.data.UserKnownHostsFile != "null";
-    assert !loki.services.openssh.generateHostKeys;
-    assert
-      (builtins.head loki.services.openssh.hostKeys).path
-      == "/var/lib/ssh-host-keys/ssh_host_ed25519_key";
-    assert builtins.any (
-      v: v.mountPoint == "/var/lib/ssh-host-keys" && !v.autoCreate
-    ) loki.microvm.volumes;
+    assert builtins.baseNameOf ssh.loki.data.UserKnownHostsFile == "known_hosts_loki";
+    assert loki.services.openssh.generateHostKeys;
+    assert loki.microvm.volumes == [ ];
     assert !(ssh ? mimir);
     true;
 }

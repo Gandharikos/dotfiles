@@ -299,6 +299,11 @@ bootstrap host=`hostname -s`:
 bootstrap-remote host ip:
     bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "$1" "{{ user }}@$2"
 
+# Recover an enrolled FIDO2 SSH handle from the inserted YubiKey.
+[group('secret')]
+recover-fido2-ssh:
+    bash "{{ justfile_directory() }}/scripts/recover-fido2-ssh.sh" "{{ justfile_directory() }}/secrets/{{ user }}/core/keys"
+
 # ------------------------------------------------------------------------------
 # utils
 # ------------------------------------------------------------------------------
