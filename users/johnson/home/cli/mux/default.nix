@@ -10,7 +10,6 @@ in
     default = mkOption {
       type = nullOr (enum [
         "tmux"
-        "zellij"
         "herdr"
       ]);
       default = "tmux";

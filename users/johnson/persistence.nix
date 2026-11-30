@@ -185,10 +185,6 @@ in
       (mkIf my.wakatime.enable [
         ".wakatime"
       ])
-      (mkIf my.zellij.enable [
-        ".cache/zellij"
-        ".local/share/zellij"
-      ])
       (mkIf my.zoxide.enable [
         ".local/share/zoxide"
       ])

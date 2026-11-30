@@ -188,8 +188,6 @@ in
 
     yazi.enable = !isMinimal;
 
-    zellij.enable = !isMinimal;
-
     zk.enable = !isMinimal;
 
     zlib.enable = !isMinimal;
