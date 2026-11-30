@@ -117,12 +117,13 @@ in
       "1password-cli"
       "bitwarden" # password manager
       "clash-verge-rev"
-      # "stats" # beautiful system monitor
       "eudic" # dictionary
       "ghostty" # terminal
       "google-chrome"
       "herdr-app"
       "keycastr" # show keystrokes on screen
+      # "stats" # beautiful system monitor
+      "linear"
       "macfuse" # required by veracrypt
       "mullvad-vpn" # vpn
       "obs" # stream / recoding software
