@@ -1,5 +1,6 @@
 {
   config,
+  self,
   lib,
   pkgs,
   ...
@@ -254,9 +255,8 @@ in
       '';
     };
 
-    sops.secrets = {
-      github_token = { };
-      forgejo_token = { };
-    };
+    sops.secrets = lib.genAttrs [ "github_token" "forgejo_token" ] (_: {
+      sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
+    });
   };
 }

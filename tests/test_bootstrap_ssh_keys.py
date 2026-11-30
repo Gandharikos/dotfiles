@@ -36,13 +36,14 @@ class BootstrapTests(unittest.TestCase):
             (self.core / f"{name}.pub").write_bytes(key.with_suffix(".pub").read_bytes())
             (self.core / f"{name}.yaml").write_text("fixture: not a real encrypted secret\n")
         self.destinations = (
-            self.ssh / "id_ed25519",
             self.etc / "ssh_host_ed25519_key",
             self.etc / "ssh_host_ed25519_key.pub",
         )
         for path in self.destinations:
             path.write_text("previous " + path.name)
         self.previous = {path: path.read_bytes() for path in self.destinations}
+        self.personal = self.ssh / "id_ed25519"
+        self.personal.write_bytes(b"independent pre-existing login key")
         self.calls = self.root / "calls.jsonl"
         self.env = {
             **os.environ,
@@ -56,9 +57,9 @@ class BootstrapTests(unittest.TestCase):
             "sops": '''
 args = sys.argv[1:]
 assert args[:3] == ['-d', '--extract', '["data"]']
-label = 'user' if Path(args[3]).name == 'id_ed25519.yaml' else 'host'
-sys.stdout.write((root / label).read_text())
-if os.environ.get('TEST_DECRYPT_FAIL') == label:
+assert Path(args[3]).name == 'test-host.yaml'
+sys.stdout.write((root / 'host').read_text())
+if os.environ.get('TEST_DECRYPT_FAIL'):
     sys.exit(1)
 ''',
             "sudo": '''
@@ -72,6 +73,22 @@ if args[0] == 'install' and '-m' in args and '600' in args and os.environ.get('T
 args = [str(root / 'etc-ssh') + arg[len('/etc/ssh'):] if arg.startswith('/etc/ssh') else arg for arg in args]
 sys.exit(subprocess.run(args, check=False).returncode)
 ''',
+            "ssh": '''
+args = sys.argv[1:]
+with open(os.environ['TEST_CALLS'], 'a') as log:
+    log.write(json.dumps(args) + '\\n')
+assert 'johnson@example.test' in args
+if args[-1].startswith('mktemp '):
+    print('/tmp/garden-hostkey.abc12345')
+''',
+            "scp": '''
+args = sys.argv[1:]
+assert args[-1] == 'johnson@example.test:/tmp/garden-hostkey.abc12345/'
+assert [Path(p).name for p in args[1:-1]] == ['host-key', 'host-key.pub']
+assert Path(args[1]).read_bytes() == (root / 'host').read_bytes()
+with open(os.environ['TEST_CALLS'], 'a') as log:
+    log.write(json.dumps(['scp', *args]) + '\\n')
+''',
         }.items():
             wrapper = self.bin / name
             wrapper.write_text(
@@ -81,9 +98,9 @@ sys.exit(subprocess.run(args, check=False).returncode)
             )
             wrapper.chmod(0o755)
 
-    def run_bootstrap(self, host="test-host"):
+    def run_bootstrap(self, host="test-host", *extra):
         return subprocess.run(
-            ["bash", str(SCRIPT), str(self.core), host],
+            ["bash", str(SCRIPT), str(self.core), host, *extra],
             env=self.env,
             capture_output=True,
             text=True,
@@ -92,6 +109,7 @@ sys.exit(subprocess.run(args, check=False).returncode)
         )
 
     def assert_preserved(self, result):
+        self.assertEqual(self.personal.read_bytes(), b"independent pre-existing login key")
         self.assertNotEqual(result.returncode, 0)
         for path, content in self.previous.items():
             self.assertEqual(path.read_bytes(), content)
@@ -100,11 +118,9 @@ sys.exit(subprocess.run(args, check=False).returncode)
         self.assertEqual(list(self.etc.glob(".bootstrap-ssh.*")), [])
 
     def test_decryption_failure_preserves_all_existing_keys(self):
-        for label in ("user", "host"):
-            with self.subTest(label=label):
-                self.env["TEST_DECRYPT_FAIL"] = label
-                self.assert_preserved(self.run_bootstrap())
-                self.assertFalse(self.calls.exists())
+        self.env["TEST_DECRYPT_FAIL"] = "1"
+        self.assert_preserved(self.run_bootstrap())
+        self.assertFalse(self.calls.exists())
 
     def test_invalid_private_key_preserves_existing_keys(self):
         self.keys["host"].write_text("not an SSH key")
@@ -131,7 +147,19 @@ sys.exit(subprocess.run(args, check=False).returncode)
 
     def test_invalid_host_is_rejected_before_decryption(self):
         self.assert_preserved(self.run_bootstrap("../other-host"))
+        self.assert_preserved(self.run_bootstrap("id_ed25519"))
         self.assertFalse(self.calls.exists())
+
+    def test_remote_transfers_only_the_validated_host_pair(self):
+        (self.core / "id_ed25519.yaml").unlink()
+        result = self.run_bootstrap("test-host", "johnson@example.test")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        calls = self.calls.read_text()
+        self.assertIn('"scp"', calls)
+        self.assertIn("/etc/ssh/ssh_host_ed25519_key", calls)
+        self.assertNotIn("~/.ssh", calls)
+        self.assertNotIn("id_ed25519", calls)
+        self.assertEqual(self.personal.read_bytes(), b"independent pre-existing login key")
 
     def test_success_uses_atomic_replacement_and_private_permissions(self):
         # Open descriptors keep the old inode only if the file is renamed, not truncated.
@@ -141,15 +169,14 @@ sys.exit(subprocess.run(args, check=False).returncode)
         result = self.run_bootstrap()
         self.assertEqual(result.returncode, 0, result.stderr)
         expected = [
-            self.keys["user"].read_bytes(),
             self.keys["host"].read_bytes(),
             (self.core / "test-host.pub").read_bytes(),
         ]
-        for path, content, descriptor, mode in zip(self.destinations, expected, descriptors, (0o600, 0o600, 0o644)):
+        for path, content, descriptor, mode in zip(self.destinations, expected, descriptors, (0o600, 0o644)):
             self.assertEqual(path.read_bytes(), content)
             self.assertEqual(descriptor.read(), self.previous[path])
             self.assertEqual(path.stat().st_mode & 0o777, mode)
-        self.assertEqual(self.ssh.stat().st_mode & 0o777, 0o700)
+        self.assertEqual(self.personal.read_bytes(), b"independent pre-existing login key")
         self.assertEqual(list(self.tmp.iterdir()), [])
         self.assertEqual(list(self.ssh.glob(".id_ed25519.*")), [])
         self.assertEqual(list(self.etc.glob(".bootstrap-ssh.*")), [])

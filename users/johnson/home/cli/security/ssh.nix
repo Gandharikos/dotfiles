@@ -35,9 +35,10 @@ in
     };
 
     enableFido2 = mkEnableOption "YubiKey FIDO2 SSH authentication" // {
+      default = osConfig.dot.yubikey.enable;
       description = ''
         Enable YubiKey FIDO2 SSH authentication.
-        When enabled: Only FIDO2 keys are used (maximum security, must have YubiKey).
+        Select the configured security-key handles for outgoing connections.
       '';
     };
 

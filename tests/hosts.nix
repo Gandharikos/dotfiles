@@ -14,6 +14,92 @@ let
     builtins.any (a: !a.assertion && a.message == message) candidate.config.assertions;
 in
 {
+  gardenHardwareLogin =
+    let
+      keys = map (name: builtins.readFile (../secrets/johnson/core/keys + "/id_${name}.pub")) [
+        "aegis"
+        "janus"
+        "mimir"
+      ];
+      managed = (builtins.removeAttrs systems [ "installer" ]) // flake.darwinConfigurations;
+    in
+    assert builtins.all (
+      v:
+      map systems.ymir.lib.trim v.config.users.users.johnson.openssh.authorizedKeys.keys
+      == map systems.ymir.lib.trim keys
+    ) (builtins.attrValues managed);
+    true;
+  kanidmProvisioning =
+    let
+      c = systems.freyr.config;
+      provision = c.services.kanidm.provision;
+      units = c.systemd.services;
+      server = units.kanidm;
+      generators = {
+        copyparty = "copyparty-oauth2-secrets";
+        dawarich = "dawarich-oauth2-secrets";
+        fava = "fava-oauth2-secrets";
+        grafana = "grafana-secret-key";
+        immich = "immich-oauth2-secrets";
+        paperless = "paperless-oauth2-secrets";
+        pingvin-share = "pingvin-share-oidc-secret";
+        seafile = "seafile-oidc-secret";
+      };
+      readyBeforeProvisioning =
+        client:
+        let
+          producer = generators.${client};
+          unit = producer + ".service";
+        in
+        provision.systems.oauth2.${client}.basicSecretFile != null
+        && (builtins.elem unit server.after || builtins.elem "kanidm.service" units.${producer}.before)
+        && (
+          builtins.elem unit server.requires || builtins.elem "kanidm.service" units.${producer}.requiredBy
+        );
+      clientsWait = unit: builtins.elem unit server.before && builtins.elem unit server.requiredBy;
+    in
+    assert provision.enable && server.serviceConfig ? ExecStartPost;
+    assert provision.adminPasswordFile == null && provision.idmAdminPasswordFile == null;
+    assert !(c.sops.secrets ? kanidm-admin-password || c.sops.secrets ? kanidm-idm-admin-password);
+    assert !(units ? kanidm-oauth2-provision);
+    assert builtins.all readyBeforeProvisioning (builtins.attrNames generators);
+    assert builtins.all clientsWait [
+      "dawarich.target"
+      "dawarich-init-db.service"
+      "dawarich-web.service"
+      "immich-server.service"
+      "oauth2-proxy-copyparty.service"
+      "oauth2-proxy-fava.service"
+      "paperless-web.service"
+      "paperless-kanidm-admin.service"
+      "podman-pingvin-share.service"
+      "podman-seafile.service"
+    ];
+    true;
+  homeDecryption =
+    let
+      check =
+        v:
+        let
+          c = v.config;
+          hm = c.home-manager.users.johnson or null;
+          identity = c.sops.secrets.johnson-home-age or null;
+        in
+        if hm == null || hm.sops.secrets == { } then
+          identity == null
+        else
+          identity != null
+          && identity.owner == "johnson"
+          && identity.mode == "0400"
+          && builtins.baseNameOf identity.sopsFile == "${c.networking.hostName}.yaml"
+          && builtins.pathExists identity.sopsFile
+          && hm.sops.age.keyFile == identity.path
+          && hm.sops.age.sshKeyPaths == [ ];
+    in
+    assert builtins.all check (
+      builtins.attrValues ((builtins.removeAttrs systems [ "installer" ]) // flake.darwinConfigurations)
+    );
+    true;
   cloudImpliesServerAndHeadless =
     assert builtins.all
       (

@@ -14,77 +14,96 @@ keys:
   # PGP key (requires Yubikey)
   - &johnson E23E274D412D4C761A871B1E776C7FC245E58F55
 
+  # Per-device Home Manager decryption recipients
+  - &hm_eir age1gfz9pfwcnlrplxz36z6jvrdxcj08a9zl85grd4dsql89pefz6qrquh85d9
+  - &hm_tyr age1svvnm2zvt6v4df56lhuveskkwdnp7x94yk3cnzqrp35pujctcqaqyuthke
+  - &hm_ymir age1yzjw5h0u5jwuumv9mjdxnhshp6gx7hjt72v5k9cv9ae8kdzv0cyqtd8xhk
+  - &hm_sigurd age1retpcds0etlqq9q82uum8egqghtrjwpfcn4jwp2gfucm2qg0r3espceya2
+  - &hm_nidhogg age19xyjzmrpj27tv7m6ua39pvq9sf57w0funasy36snt9y2t3msvf2qn2vjht
+  - &hm_freyr age18dcgrq5gltzynrjvaaqt5cj8c4duzn9d34023xn8v4zmtxnjkp3q6nwt4d
+
 creation_rules:
-  - path_regex: ^(\./)?secrets/services/adguardhome\.yaml$
+  - path_regex: ^(\./)?secrets/services/(adguardhome\.yaml|proxy\.yml)$
     key_groups:
-      - age:
-          - *johnson_age
-          - *heimdall
-        pgp:
-          - *johnson
-  - path_regex: ^(\./)?secrets/services/proxy\.yml$
+      - age: [*heimdall]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/(calibre|kanidm|linkwarden|rsshub)\.yaml$
     key_groups:
-      - age:
-          - *johnson_age
-          - *ymir
-          - *heimdall
-        pgp:
-          - *johnson
-  # Heimdall also uses the shared Tailscale enrollment key.
+      - age: [*freyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/mailserver\.yaml$
+    key_groups:
+      - age: [*athena]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/restic\.yaml$
+    key_groups:
+      - age: [*athena, *freyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/services/mullvad\.yaml$
+    key_groups:
+      - age: [*nidhogg, *sigurd]
+        pgp: [*johnson]
   - path_regex: ^(\./)?secrets/services/tailscale\.yaml$
     key_groups:
-      - age:
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-          - *heimdall
-        pgp:
-          - *johnson
-  # Freyr stages application state, not mail, DNS administration or proxy credentials.
-  - path_regex: ^(\./)?secrets/services/(calibre|forgejo|kanidm|linkwarden|restic|rsshub)\.yaml$
-    key_groups:
-      - age: [*eir, *nidhogg, *tyr, *ymir, *sigurd, *loki, *athena, *freyr]
+      - age: [*eir, *tyr, *ymir, *sigurd, *nidhogg, *athena, *heimdall]
         pgp: [*johnson]
-  # Other service-level secrets retain their existing recipients
-  - path_regex: ^(\./)?secrets/services/[^/]+\.(ya?ml|json|env|ini)$
+  # Other service files, including operator credentials, use the recovery key only.
+  - path_regex: ^(\./)?secrets/services/.+$
     key_groups:
-      - age:
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-        pgp:
-          - *johnson
+      - pgp: [*johnson]
   # Core bootstrap secrets: only PGP keys needed
   - path_regex: ^(\./)?secrets/johnson/core/.*
     key_groups:
       - pgp:
           - *johnson
-  # User-specific secrets: only user keys needed
-  - path_regex: ^(\./)?secrets/johnson/[^/]+(?:\.(?:ya?ml|json|env|ini))?$
+  - path_regex: ^(\./)?secrets/johnson/identities/eir\.yaml$
     key_groups:
-      - age:
-          - *johnson_age
-        pgp:
-          - *johnson
-  # Default secrets: all keys for backward compatibility
-  - path_regex: ^(\./)?secrets/(?:[^/]+/)*[^/]+(?:\.(?:ya?ml|json|ini|env))?$
+      - age: [*eir]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/identities/tyr\.yaml$
     key_groups:
-      - age:
-          - *johnson_age
-          - *eir
-          - *nidhogg
-          - *tyr
-          - *ymir
-          - *sigurd
-          - *loki
-          - *athena
-        pgp:
-          - *johnson
+      - age: [*tyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/identities/ymir\.yaml$
+    key_groups:
+      - age: [*ymir]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/identities/sigurd\.yaml$
+    key_groups:
+      - age: [*sigurd]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/identities/nidhogg\.yaml$
+    key_groups:
+      - age: [*nidhogg]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/identities/freyr\.yaml$
+    key_groups:
+      - age: [*freyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/cli\.yaml$
+    key_groups:
+      - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_nidhogg, *hm_freyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/u2f\.yaml$
+    key_groups:
+      - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_freyr]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/(default\.yaml|github-copilot|wakatime)$
+    key_groups:
+      - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_nidhogg]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/spotify-player$
+    key_groups:
+      - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd]
+        pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/johnson/(codeium|supermaven)$
+    key_groups:
+      - age: [*johnson_age]
+        pgp: [*johnson]
+  # New personal files require explicit enrollment before granting device access.
+  - path_regex: ^(\./)?secrets/johnson/.*
+    key_groups:
+      - pgp: [*johnson]
+  - path_regex: ^(\./)?secrets/.+$
+    key_groups:
+      - pgp: [*johnson]

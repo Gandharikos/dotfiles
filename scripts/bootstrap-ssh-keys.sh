@@ -2,19 +2,20 @@
 set -euo pipefail
 umask 077
 
-if [[ $# != 2 || ! $2 =~ ^[a-zA-Z0-9_-][a-zA-Z0-9._-]*$ ]]; then
-  echo "Usage: bootstrap-ssh-keys.sh <core-secret-directory> <host>" >&2
+if [[ $# -lt 2 || $# -gt 3 || ! $2 =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || $2 == id_ed25519 ]]; then
+  echo "Usage: bootstrap-ssh-keys.sh <core-secret-directory> <host> [user@target]" >&2
   exit 2
 fi
 core=$1
 host=$2
 work=$(mktemp -d)
-user_staged=
+remote=${3:-}
+remote_staged=
 host_staged=
 cleanup() {
   rm -rf -- "$work"
-  if [[ -n $user_staged ]]; then
-    rm -f -- "$user_staged"
+  if [[ -n $remote_staged ]]; then
+    ssh -- "$remote" "rm -f '$remote_staged/host-key' '$remote_staged/host-key.pub'; rmdir '$remote_staged'" || true
   fi
   if [[ -n $host_staged ]]; then
     sudo rm -rf -- "$host_staged"
@@ -40,28 +41,38 @@ validate_key() {
   fi
 }
 
-# Validate both decryptions before touching either live key.
-sops -d --extract '["data"]' "$core/id_ed25519.yaml" >"$work/user-key"
+# Bootstrap only the machine's server identity.
 sops -d --extract '["data"]' "$core/$host.yaml" >"$work/host-key"
-validate_key "$work/user-key" "$core/id_ed25519.pub" user
 validate_key "$work/host-key" "$core/$host.pub" host
+if [[ -n $remote ]]; then
+  target_pattern='^[a-zA-Z0-9_][a-zA-Z0-9._-]*@([a-zA-Z0-9][a-zA-Z0-9._-]*|\[[0-9a-fA-F:]+\])$'
+  if [[ ! $remote =~ $target_pattern ]]; then
+    echo "Invalid SSH destination" >&2
+    exit 2
+  fi
+  candidate=$(ssh -- "$remote" 'mktemp -d /tmp/garden-hostkey.XXXXXXXX')
+  [[ $candidate =~ ^/tmp/garden-hostkey\.[a-zA-Z0-9]{8}$ ]] || exit 1
+  remote_staged=$candidate
+  scp -- "$work/host-key" "$work/host-key.pub" "$remote:$remote_staged/"
+  ssh -t -- "$remote" "sudo install -d -m 755 /etc/ssh &&
+    sudo install -m 600 '$remote_staged/host-key' /etc/ssh/ssh_host_ed25519_key &&
+    sudo install -m 644 '$remote_staged/host-key.pub' /etc/ssh/ssh_host_ed25519_key.pub &&
+    sudo install -d -m 755 -o \"\$(id -un)\" -g users \"/nix/var/nix/profiles/per-user/\$(id -un)\""
+  exit 0
+fi
 sudo -v
 
-install -d -m 700 "$HOME/.ssh"
 sudo install -d -m 755 /etc/ssh
-if [[ -d $HOME/.ssh/id_ed25519 ]] || sudo test -d /etc/ssh/ssh_host_ed25519_key || sudo test -d /etc/ssh/ssh_host_ed25519_key.pub; then
+if sudo test -d /etc/ssh/ssh_host_ed25519_key || sudo test -d /etc/ssh/ssh_host_ed25519_key.pub; then
   echo "A key destination is a directory; refusing to replace it" >&2
   exit 1
 fi
 
 # Stage on each destination filesystem so replacement is an atomic rename.
-user_staged=$(mktemp "$HOME/.ssh/.id_ed25519.XXXXXX")
 host_staged=$(sudo mktemp -d /etc/ssh/.bootstrap-ssh.XXXXXX)
-install -m 600 "$work/user-key" "$user_staged"
 sudo install -m 600 "$work/host-key" "$host_staged/ssh_host_ed25519_key"
 sudo install -m 644 "$core/$host.pub" "$host_staged/ssh_host_ed25519_key.pub"
 
 sudo mv -f -- "$host_staged/ssh_host_ed25519_key.pub" /etc/ssh/ssh_host_ed25519_key.pub
 sudo mv -f -- "$host_staged/ssh_host_ed25519_key" /etc/ssh/ssh_host_ed25519_key
-mv -f -- "$user_staged" "$HOME/.ssh/id_ed25519"
-echo "SSH keys validated and installed; no services were restarted"
+echo "SSH host key validated and installed"

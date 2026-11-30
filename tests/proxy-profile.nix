@@ -12,6 +12,8 @@ let
     modules = [
       ({ lib, ... }: {
         networking.hostName = lib.mkForce "proxy-fixture";
+        # This synthetic gateway has no enrolled Home Manager identity.
+        home-manager.users = lib.mkForce { };
         dot.networking.proxy = {
           enable = lib.mkForce true;
           backend = lib.mkForce backend;

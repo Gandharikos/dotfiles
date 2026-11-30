@@ -1,5 +1,6 @@
 {
   config,
+  self,
   lib,
   pkgs,
   inputs,
@@ -21,7 +22,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    sops.secrets.github_token = { };
+    sops.secrets.github_token.sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
     sops.secrets.tavily_api_key = { };
     programs.mcp = {
       # MCP documentation

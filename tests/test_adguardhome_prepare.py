@@ -98,7 +98,6 @@ class AdGuardPrepareTests(unittest.TestCase):
         groups = document["sops"].get("key_groups", [document["sops"]])
         self.assertEqual(len(groups), 1)
         self.assertEqual({item["recipient"] for item in groups[0]["age"]}, {
-            "age1dru9s2hakwc4zjzh64z35nkt7uemgq4xc0vz5v5m8s2juy0edugs5esp5j",
             "age14wxne5fglt8x7rhxey4jx3uvjvawwrlckjwaal8tmf474gtv4vks7nm0ws",
         })
         self.assertEqual([item["fp"] for item in groups[0]["pgp"]], ["E23E274D412D4C761A871B1E776C7FC245E58F55"])
