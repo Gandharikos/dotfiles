@@ -19,8 +19,9 @@ in
   options.dot.selfhosted = {
     domain = mkOption {
       type = str;
-      default = "localhost";
-      description = "Domain used for self-hosted reverse-proxy host names.";
+      default = if config.networking.domain == null then "localhost" else config.networking.domain;
+      defaultText = lib.literalExpression ''if config.networking.domain == null then "localhost" else config.networking.domain'';
+      description = "Public domain for self-hosted services. Override when it differs from the host's DNS domain.";
     };
 
     useHttps = mkOption {

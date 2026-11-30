@@ -4,6 +4,7 @@ let
   inherit (host) pkgs;
   inherit (flake.inputs.nixpkgs) lib;
   cfg = host.config;
+  apps = flake.nixosConfigurations.freyr.config;
   withoutAuditd = host.extendModules {
     modules = [ { security.auditd.enable = lib.mkForce false; } ];
   };
@@ -18,9 +19,16 @@ assert lib.hasInfix "--signal rotate" cfg.systemd.services.clean-audit-log.scrip
 assert !(lib.hasInfix "rm " cfg.systemd.services.clean-audit-log.script);
 assert !(withoutAuditd.config.systemd.timers ? clean-audit-log);
 assert !(withoutRotation.config.systemd.timers ? clean-audit-log);
-assert cfg.systemd.services.calibre-web.environment.TMPDIR == "/var/lib/calibre-web-upload";
-assert cfg.systemd.services.calibre-web.serviceConfig.StateDirectoryMode == "0700";
-assert cfg.systemd.services.calibre-web.serviceConfig.PrivateTmp;
+assert !(cfg.systemd.services ? calibre-web);
+assert
+  lib.attrNames (lib.filterAttrs (_: s: s.enable) cfg.dot.selfhosted.services) == [
+    "caddy"
+    "mailserver"
+    "postgresql"
+  ];
+assert apps.systemd.services.calibre-web.environment.TMPDIR == "/var/lib/calibre-web-upload";
+assert apps.systemd.services.calibre-web.serviceConfig.StateDirectoryMode == "0700";
+assert apps.systemd.services.calibre-web.serviceConfig.PrivateTmp;
 assert
   cfg.services.restic.backups.selfhosted.repository
   == "/var/lib/selfhosted-backup/storage/restic/selfhosted";
@@ -36,7 +44,8 @@ assert
     "/nix"
     "/var/lib"
   ];
-assert cfg.services.gatus.settings.alerting.custom.url == cfg.dot.selfhosted.backups.alert.ntfyUrl;
+assert
+  apps.services.gatus.settings.alerting.custom.url == apps.dot.selfhosted.backups.alert.ntfyUrl;
 pkgs.runCommand "test-storage-configuration" { } ''
   touch "$out"
 ''

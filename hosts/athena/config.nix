@@ -1,12 +1,17 @@
 {
   config,
   lib,
-  pkgs,
-  self,
+  options,
   ...
 }:
 let
-  forgejo = config.dot.selfhosted.services.forgejo;
+  # New default-on applications must not turn Athena back into a second writer.
+  mailServices = [
+    "mailserver"
+    "postgresql"
+    "caddy"
+  ];
+  otherServices = lib.subtractLists mailServices (builtins.attrNames options.dot.selfhosted.services);
 in
 {
   imports = [
@@ -17,8 +22,6 @@ in
     (import ./athena-volume.nix { })
   ];
 
-  # Keep Nix evaluation from exhausting the small host during exceptional
-  # workloads. zram remains the preferred swap device.
   swapDevices = [
     {
       device = "/swapfile";
@@ -28,79 +31,28 @@ in
   ];
 
   networking.domain = "huwenqiang.dev";
-
-  # Postfix DANE requires authenticated DNS answers from the local resolver.
   services.resolved.settings.Resolve.DNSSEC = true;
-
-  # Keep the public key pinned by inbound SMTP TLSA records across renewals.
+  # The retired application databases are still present in this cluster.
+  # Keep them readable by pg_dumpall without enabling their application services.
+  services.postgresql = {
+    extensions = ps: [
+      ps.postgis
+      ps.pgvector
+      ps.vectorchord
+    ];
+    settings.shared_preload_libraries = "vchord.so";
+  };
+  # Preserve the public key pinned by the inbound SMTP TLSA records.
   security.acme.certs."mx.huwenqiang.dev".extraLegoRenewFlags = [ "--reuse-key" ];
-
-  # Keep old backup paths usable for rollback and operator scripts after migration.
-  systemd.tmpfiles.rules = [
-    "L /var/backup - - - - /var/lib/selfhosted-backup/storage"
-  ];
-
-  sops.secrets.rsshub-access-key = {
-    sopsFile = "${self}/secrets/services/rsshub.yaml";
-    key = "access-key";
-  };
-
-  sops.templates.rsshub-env = {
-    owner = "root";
-    group = "root";
-    mode = "0400";
-    content = ''
-      ACCESS_KEY=${config.sops.placeholder.rsshub-access-key}
-    '';
-    restartUnits = [ "rsshub.service" ];
-  };
-
-  services.rsshub.secretFiles = [ config.sops.templates.rsshub-env.path ];
-
-  sops.secrets.forgejo-actions-runner-token = {
-    sopsFile = "${self}/secrets/services/forgejo.yaml";
-    key = "actions-runner-token";
-    restartUnits = [ "forgejo-runner-athena.service" ];
-  };
-
-  services.forgejo.settings.actions.ENABLED = true;
-
-  services.forgejo-runner = {
-    package = pkgs.forgejo-runner;
-    instances.athena = {
-      enable = true;
-      secrets.server.connections.default.token_url =
-        config.sops.secrets.forgejo-actions-runner-token.path;
-      settings = {
-        server.connections.default = {
-          url = "https://${forgejo.hostName}";
-          uuid = "7bca46ac-0814-4cc3-b7a9-da1aef1564a1";
-        };
-        runner.labels = [
-          "docker:docker://catthehacker/ubuntu:act-latest"
-          "ubuntu-latest:docker://catthehacker/ubuntu:act-latest"
-        ];
-        container = {
-          network = "host";
-          options = "--add-host=${forgejo.hostName}:127.0.0.1";
-        };
-      };
-    };
-  };
+  systemd.tmpfiles.rules = [ "L /var/backup - - - - /var/lib/selfhosted-backup/storage" ];
 
   dot = {
     primaryUser = "johnson";
-    virtualisation.podman.enable = true;
-    users.johnson.home.my.direnv.enable = lib.mkForce false;
     kernel.tweaks.enable = true;
-
-    boot = {
-      initrd = {
-        tweaks.enable = true;
-        optimizeCompressor = false;
-      };
+    boot.initrd = {
+      tweaks.enable = true;
+      optimizeCompressor = false;
     };
-
     profiles = {
       cloud = {
         enable = true;
@@ -113,7 +65,6 @@ in
       minimal.enable = true;
       selfhosted.enable = true;
     };
-
     networking = {
       enableIPv6 = true;
       tailscale = {
@@ -125,24 +76,27 @@ in
       };
       vpn.enable = false;
     };
-
     yubikey.enable = false;
     persistence.enable = false;
     users.johnson.home.my = {
+      direnv.enable = lib.mkForce false;
       atuin.enable = lib.mkForce false;
       fastfetch.enable = lib.mkForce false;
       git.enable = lib.mkForce false;
       neovim.enable = lib.mkForce false;
     };
     selfhosted = {
-      domain = "huwenqiang.dev";
       reverseProxy = "caddy";
-      monitoring = "gatus";
       backup = "restic";
       backups = {
         exportDir = "/var/lib/selfhosted-backup/storage/selfhosted";
         postgresqlDumpFile = "/var/lib/selfhosted-backup/storage/postgresql/all.sql.zst";
         restic.repository = "/var/lib/selfhosted-backup/storage/restic/selfhosted";
+        extraPaths = [
+          config.mailserver.storage.path
+          config.mailserver.dkim.keyDirectory
+          "/var/lib/acme"
+        ];
         health.diskPaths = [
           "/"
           "/nix"
@@ -153,41 +107,27 @@ in
           target = "ymir";
         };
       };
-      services.mailserver = {
-        enable = true;
-        delivery = {
-          mode = "direct";
-          relay = {
-            host = "mail.smtp2go.com";
-            port = 587;
-            username = "huwenqiang.dev";
-            passwordSecretKey = "replay_password";
+      services =
+        lib.genAttrs otherServices (_: {
+          enable = false;
+        })
+        // {
+          caddy.enable = true;
+          postgresql.enable = true;
+          mailserver = {
+            enable = true;
+            delivery = {
+              mode = "direct";
+              relay = {
+                host = "mail.smtp2go.com";
+                port = 587;
+                username = "huwenqiang.dev";
+                passwordSecretKey = "replay_password";
+              };
+            };
           };
         };
-      };
-      services.rsshub = {
-        enable = true;
-        localHostAlias = false;
-      };
-      services.calibre.enable = true;
-      services.seafile.enable = true;
-      services.pingvinShare.enable = true;
-      services.outline.enable = true;
-      services.actual.enable = true;
-      services.dawarich.enable = true;
-      services.fava.enable = true;
-      services.copyparty.enable = true;
-      services.homepage.enable = true;
-      services.paperless.enable = true;
-      services.immich.enable = true;
-      services.blog.enable = true;
-      services.notes.enable = false;
-      services.vikunja.enable = false;
-      services.grafana.enable = true;
-      services.prometheus.enable = true;
-      services.loki.enable = true;
     };
-
     services = {
       btrbk.enable = false;
       zram.enable = true;
