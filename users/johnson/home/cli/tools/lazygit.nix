@@ -244,8 +244,9 @@ with osConfig.dot.keyboard.keys;
           };
         };
         os = {
-          edit = "nvim";
-          editAtLine = "{{editor}} --server $NVIM --remote-tab {{filename}}";
+          # Without $NVIM, edit the selected file locally. Inside Snacks, quit
+          # the LazyGit float and open the file in the parent Neovim instead.
+          editPreset = "nvim-remote";
           open = "open {{filename}}";
           openLink = "open {{link}}";
         };
