@@ -19,17 +19,22 @@ key. Hosts without Home Manager secrets need no user identity.
 
 The creation rules in `.sops.yaml` and the recipients on each encrypted file must agree.
 
-| Home Manager data                            | Authorized devices (plus OpenPGP recovery) |
-| -------------------------------------------- | ------------------------------------------ |
-| `cli.yaml` (Atuin, GitHub and Forgejo)       | eir, tyr, ymir, sigurd, nidhogg, freyr     |
-| `u2f.yaml` (local PAM enrollment)            | eir, tyr, ymir, sigurd, freyr              |
-| `default.yaml`, `github-copilot`, `wakatime` | eir, tyr, ymir, sigurd, nidhogg            |
-| `spotify-player`                             | eir, tyr, ymir, sigurd                     |
+All application credentials, including inactive ones, are SOPS YAML files under
+`secrets/johnson/credentials/`. Whole-file secrets use a `data` field so Home Manager installs
+exactly the original file contents. Local PAM enrollment stays in `secrets/johnson/u2f.yaml`.
 
-The inactive `codeium` and `supermaven` archives still list the legacy SSH-derived age recipient.
-The new configuration no longer authorizes that SSH key for managed login or uses it for Home
-Manager. Check undeclared hosts and external Git accounts separately before retiring the key, and
-revoke or rotate any still-valid credentials that it could decrypt from Git history.
+| Home Manager data                                                                      | Authorized devices (plus OpenPGP recovery) |
+| -------------------------------------------------------------------------------------- | ------------------------------------------ |
+| `credentials/{atuin,github,forgejo}.yaml`                                              | eir, tyr, ymir, sigurd, nidhogg, freyr     |
+| `u2f.yaml` (local PAM enrollment)                                                      | eir, tyr, ymir, sigurd, freyr              |
+| `credentials/{github-copilot,gmail,google-ai,openrouter,spotify,tavily,wakatime}.yaml` | eir, tyr, ymir, sigurd, nidhogg            |
+| `credentials/spotify-player.yaml`                                                      | eir, tyr, ymir, sigurd                     |
+
+The inactive `credentials/codeium.yaml` and `credentials/supermaven.yaml` still list the legacy
+SSH-derived age recipient. The new configuration no longer authorizes that SSH key for managed login
+or uses it for Home Manager. Check undeclared hosts and external Git accounts separately before
+retiring the key, and revoke or rotate any still-valid credentials that it could decrypt from Git
+history.
 
 ### System services
 
@@ -38,7 +43,7 @@ start with recovery access only. Add a host to the matching rule when enabling a
 
 | Files under `secrets/services/`                                 | Host recipients                                   |
 | --------------------------------------------------------------- | ------------------------------------------------- |
-| `adguardhome.yaml`, `proxy.yml`                                 | heimdall                                          |
+| `adguardhome.yaml`, `proxy.yaml`                                | heimdall                                          |
 | `calibre.yaml`, `kanidm.yaml`, `linkwarden.yaml`, `rsshub.yaml` | freyr                                             |
 | `mailserver.yaml`                                               | athena                                            |
 | `restic.yaml`                                                   | athena, freyr                                     |
@@ -126,7 +131,7 @@ the user age identity and decrypt a file intended for this host:
 
 ```bash
 test -r /run/secrets/johnson-home-age
-SOPS_AGE_KEY_FILE=/run/secrets/johnson-home-age sops decrypt secrets/johnson/cli.yaml >/dev/null
+SOPS_AGE_KEY_FILE=/run/secrets/johnson-home-age sops decrypt secrets/johnson/credentials/atuin.yaml >/dev/null
 ```
 
 On Linux check the user `sops-nix.service`. On macOS check the `org.nix-community.home.sops-nix`

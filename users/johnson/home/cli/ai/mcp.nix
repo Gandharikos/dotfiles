@@ -22,8 +22,8 @@ in
   };
 
   config = mkIf cfg.enable {
-    sops.secrets.github_token.sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
-    sops.secrets.tavily_api_key = { };
+    sops.secrets.github_token.sopsFile = "${self}/secrets/${config.my.name}/credentials/github.yaml";
+    sops.secrets.tavily_api_key.sopsFile = "${self}/secrets/${config.my.name}/credentials/tavily.yaml";
     programs.mcp = {
       # MCP documentation
       # See: https://modelcontextprotocol.io/

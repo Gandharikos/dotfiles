@@ -8,7 +8,7 @@ describes the retained Mihomo alternative, enabled by setting
 
 The replacement subscription returned HTTP 200 through the existing Mullvad exit, with 32 Trojan
 nodes. A request bound directly to `wlan0` still returned HTTP 403 (Cloudflare). Both the URL and a
-nodes-only bootstrap snapshot are encrypted in `secrets/services/proxy.yml`. The service seeds its
+nodes-only bootstrap snapshot are encrypted in `secrets/services/proxy.yaml`. The service seeds its
 cache before startup, so it does not require a successful first subscription download. Online
 subscription updates use **DIRECT**. The local 403 is not treated as a universal restriction: other
 devices on the same Wi-Fi can download directly. Successful parsing does not prove node health. With
@@ -84,7 +84,7 @@ same token.
 - `modules/nixos/networking/proxy/mihomo-profile.nix`: reusable SOPS rendering and provider cache;
   host parameters live in `hosts/ymir/config.nix`, with shared Tailnet options and Serve in
   `modules/nixos/networking/proxy/tailnet-profile.nix`.
-- `secrets/services/proxy.yml`: encrypted subscription URL, nodes-only bootstrap snapshot and
+- `secrets/services/proxy.yaml`: encrypted subscription URL, nodes-only bootstrap snapshot and
   controller token. Edit with SOPS.
 - `/run/secrets/rendered/proxy-mihomo.yaml`: root-only runtime configuration, passed to the dynamic
   service user via systemd `LoadCredential`.

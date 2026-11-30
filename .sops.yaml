@@ -23,7 +23,7 @@ keys:
   - &hm_freyr age18dcgrq5gltzynrjvaaqt5cj8c4duzn9d34023xn8v4zmtxnjkp3q6nwt4d
 
 creation_rules:
-  - path_regex: ^(\./)?secrets/services/(adguardhome\.yaml|proxy\.yml)$
+  - path_regex: ^(\./)?secrets/services/(adguardhome|proxy)\.yaml$
     key_groups:
       - age: [*heimdall]
         pgp: [*johnson]
@@ -80,7 +80,7 @@ creation_rules:
     key_groups:
       - age: [*freyr]
         pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/johnson/cli\.yaml$
+  - path_regex: ^(\./)?secrets/johnson/credentials/(atuin|forgejo|github)\.yaml$
     key_groups:
       - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_nidhogg, *hm_freyr]
         pgp: [*johnson]
@@ -88,15 +88,15 @@ creation_rules:
     key_groups:
       - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_freyr]
         pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/johnson/(default\.yaml|github-copilot|wakatime)$
+  - path_regex: ^(\./)?secrets/johnson/credentials/(github-copilot|wakatime|gmail|google-ai|openrouter|spotify|tavily)\.yaml$
     key_groups:
       - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd, *hm_nidhogg]
         pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/johnson/spotify-player$
+  - path_regex: ^(\./)?secrets/johnson/credentials/spotify-player\.yaml$
     key_groups:
       - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd]
         pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/johnson/(codeium|supermaven)$
+  - path_regex: ^(\./)?secrets/johnson/credentials/(codeium|supermaven)\.yaml$
     key_groups:
       - age: [*johnson_age]
         pgp: [*johnson]

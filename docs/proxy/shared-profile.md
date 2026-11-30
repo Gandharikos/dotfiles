@@ -6,7 +6,7 @@ The old bundled Clash secret has been removed. Enabling a backend without this p
 an explicit runtime `mihomo.configFile` / `singBox.configFile`, or an explicitly managed SOPS secret
 (`proxy_config` / `proxy_source_config` respectively); dae requires `dae.configFile` without the
 profile. There is no implicit shared secret fallback. The NixOS profile continues to use
-`secrets/services/proxy.yml` unchanged.
+`secrets/services/proxy.yaml` unchanged.
 
 `dot.networking.proxy.backend` accepts `mihomo` or `sing-box` on both platforms, plus `dae` on
 NixOS. The dae backend wraps upstream `services.dae`. It supports the shared profile described in
@@ -59,7 +59,7 @@ Clash nodes -> sub2singbox -> fidelity checks -> policy/groups -> sing-box check
     autoStart = true;
     profile = {
       enable = true;
-      secretsFile = "${self}/secrets/services/proxy.yml";
+      secretsFile = "${self}/secrets/services/proxy.yaml";
       ports = {
         mixed = 7890;
         dns = 1053;
@@ -85,7 +85,7 @@ explicit node membership, while selectors keep the existing all-node expansion b
 Missing/renamed node references fail core validation rather than silently introducing a fallback.
 Invalid/missing private policy fails generation without publishing a replacement; a stopped daemon
 is not guaranteed to restart from last-good output after such a configuration error. The dedicated
-rule for `secrets/services/proxy.yml` grants access to Heimdall and the operator recovery YubiKey.
+rule for `secrets/services/proxy.yaml` grants access to Heimdall and the operator recovery YubiKey.
 Before enabling the proxy on another host, add its host recipient and rewrap the file. Never put
 decrypted values into Nix options, templates, command arguments or Git.
 

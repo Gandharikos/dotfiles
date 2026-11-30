@@ -17,10 +17,10 @@ in
 
   config = mkIf cfg.enable {
     sops.secrets.wakatime = {
-      sopsFile = "${self}/secrets/${config.my.name}/wakatime";
+      sopsFile = "${self}/secrets/${config.my.name}/credentials/wakatime.yaml";
       path = "${config.home.homeDirectory}/.wakatime.cfg";
       mode = "0600";
-      format = "binary";
+      key = "data";
     };
 
     home.packages = [

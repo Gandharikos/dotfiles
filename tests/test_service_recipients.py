@@ -24,7 +24,7 @@ class ServiceRecipients(unittest.TestCase):
         }
 
     def expected_hosts(self, name):
-        if name in {"adguardhome.yaml", "proxy.yml"}:
+        if name in {"adguardhome.yaml", "proxy.yaml"}:
             return {"heimdall"}
         if name in {"calibre.yaml", "kanidm.yaml", "linkwarden.yaml", "rsshub.yaml"}:
             return {"freyr"}
@@ -57,6 +57,27 @@ class ServiceRecipients(unittest.TestCase):
                 self.assertFalse(any(meta.get(k) for k in ("key_groups", "kms", "gcp_kms", "azure_kv", "hc_vault")))
                 self.assertCountEqual([k["recipient"] for k in meta.get("age", [])], expected_age)
                 self.assertEqual([k["fp"] for k in meta["pgp"]], expected_pgp)
+
+    def test_user_credentials_use_yaml_and_match_recipient_policy(self):
+        user = ROOT / "secrets/johnson"
+        paths = [p for p in user.iterdir() if p.is_file()]
+        paths += [p for p in (user / "credentials").iterdir() if p.is_file()]
+        whole_files = {"codeium", "github-copilot", "spotify-player", "supermaven", "wakatime"}
+        for path in sorted(paths):
+            with self.subTest(file=path.name):
+                self.assertEqual(path.suffix, ".yaml")
+                name = path.relative_to(ROOT).as_posix()
+                rule = next(r for r in self.rules if re.search(r["path_regex"], name))
+                [group] = rule["key_groups"]
+                doc = yaml.safe_load(path.read_bytes())
+                meta = doc["sops"]
+                self.assertCountEqual(
+                    [k["recipient"] for k in meta.get("age", [])], group.get("age", [])
+                )
+                self.assertEqual([k["fp"] for k in meta["pgp"]], group["pgp"])
+                if path.stem in whole_files:
+                    self.assertEqual(set(doc), {"data", "sops"})
+                    self.assertTrue(doc["data"].startswith("ENC[AES256_GCM,"))
 
     def test_kanidm_does_not_escrow_builtin_account_passwords(self):
         fields = yaml.safe_load((SERVICES / "kanidm.yaml").read_bytes())

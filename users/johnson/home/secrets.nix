@@ -1,5 +1,4 @@
 {
-  self,
   inputs,
   osConfig,
   pkgs,
@@ -8,7 +7,6 @@
   ...
 }:
 let
-  inherit (config.my) name;
   hasSecrets = config.sops.secrets != { };
 in
 {
@@ -17,7 +15,6 @@ in
   ];
 
   sops = {
-    defaultSopsFile = "${self}/secrets/${name}/default.yaml";
     age.keyFile = lib.mkIf hasSecrets osConfig.sops.secrets.johnson-home-age.path;
   };
 

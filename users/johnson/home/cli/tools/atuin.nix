@@ -86,7 +86,7 @@ in
         };
       };
       sops.secrets = lib.genAttrs [ "atuin_key" "atuin_name" "atuin_password" "atuin_keys" ] (_: {
-        sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
+        sopsFile = "${self}/secrets/${config.my.name}/credentials/atuin.yaml";
       });
     }
     (mkIf isDarwin {

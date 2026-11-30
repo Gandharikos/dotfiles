@@ -175,7 +175,7 @@ keeps native connections out of the proxy TUN instead of weakening the system an
 
 ## Subscription and secrets
 
-Both backends reuse `secrets/services/proxy.yml`. It contains the subscription URL, the downloaded
+Both backends reuse `secrets/services/proxy.yaml`. It contains the subscription URL, the downloaded
 32-node Trojan bootstrap snapshot, and the controller token, all encrypted with SOPS. Moving the
 file does not expand access: its dedicated SOPS rule retains the existing user and ymir recipients.
 

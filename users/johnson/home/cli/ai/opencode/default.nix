@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  self,
   ...
 }:
 let
@@ -11,7 +12,7 @@ in
   options.my.opencode.enable = lib.mkEnableOption "OpenCode";
 
   config = lib.mkIf cfg.enable {
-    sops.secrets.openrouter_api_key = { };
+    sops.secrets.openrouter_api_key.sopsFile = "${self}/secrets/${config.my.name}/credentials/openrouter.yaml";
 
     programs.opencode = {
       enable = true;

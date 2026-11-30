@@ -128,12 +128,12 @@ in
 
       sops.secrets = {
         spotify-player = {
-          sopsFile = "${self}/secrets/${name}/spotify-player";
+          sopsFile = "${self}/secrets/${name}/credentials/spotify-player.yaml";
           path = "${homeDirectory}/.cache/spotify-player/credentials.json";
           mode = "0644";
-          format = "binary";
+          key = "data";
         };
-        spotify_client_id = { };
+        spotify_client_id.sopsFile = "${self}/secrets/${name}/credentials/spotify.yaml";
       };
     })
   ];

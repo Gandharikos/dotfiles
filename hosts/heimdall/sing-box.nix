@@ -26,7 +26,7 @@ in
       autoStart = true;
       profile = {
         enable = true;
-        secretsFile = "${self}/secrets/services/proxy.yml";
+        secretsFile = "${self}/secrets/services/proxy.yaml";
         tailnet = {
           domain = "tail2cfd9e.ts.net";
           webUI.enable = lib.mkDefault (config.dot.networking.proxy.backend == "sing-box");

@@ -255,8 +255,9 @@ in
       '';
     };
 
-    sops.secrets = lib.genAttrs [ "github_token" "forgejo_token" ] (_: {
-      sopsFile = "${self}/secrets/${config.my.name}/cli.yaml";
-    });
+    sops.secrets = {
+      github_token.sopsFile = "${self}/secrets/${config.my.name}/credentials/github.yaml";
+      forgejo_token.sopsFile = "${self}/secrets/${config.my.name}/credentials/forgejo.yaml";
+    };
   };
 }

@@ -2,6 +2,7 @@
   config,
   lib,
   pkgs,
+  self,
   ...
 }:
 let
@@ -31,6 +32,6 @@ in
       aerc.enable = true;
     };
 
-    sops.secrets.gmail_app_password = { };
+    sops.secrets.gmail_app_password.sopsFile = "${self}/secrets/${config.my.name}/credentials/gmail.yaml";
   };
 }

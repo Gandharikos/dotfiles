@@ -11,7 +11,7 @@ let
           autoStart = lib.mkForce false;
           profile = {
             enable = true;
-            secretsFile = "${flake}/secrets/services/proxy.yml";
+            secretsFile = "${flake}/secrets/services/proxy.yaml";
             tailnet.domain = lib.mkForce "fixture.ts.net";
             ports.dns = 21053;
           };

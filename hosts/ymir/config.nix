@@ -36,7 +36,7 @@
         autoStart = false;
         profile = {
           enable = true;
-          secretsFile = "${self}/secrets/services/proxy.yml";
+          secretsFile = "${self}/secrets/services/proxy.yaml";
           tailnet = {
             domain = "tail2cfd9e.ts.net";
             webUI.enable = true;

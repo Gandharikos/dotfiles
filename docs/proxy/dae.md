@@ -13,7 +13,7 @@ policies are changed. No host currently enables dae, and these changes are not d
     autoStart = false;
     profile = {
       enable = true;
-      secretsFile = "${self}/secrets/services/proxy.yml";
+      secretsFile = "${self}/secrets/services/proxy.yaml";
       tailnet.domain = "your-tailnet.ts.net";
       dae.wanInterfaces = [ "auto" ];
       dae.lanInterfaces = [ ];

@@ -26,10 +26,10 @@ in
 
   config = mkIf (cfg.enable && cfg.distro == "lazyvim") {
     sops.secrets.github-copilot = {
-      sopsFile = "${self}/secrets/${config.my.name}/github-copilot";
+      sopsFile = "${self}/secrets/${config.my.name}/credentials/github-copilot.yaml";
       path = "${config.home.homeDirectory}/.config/github-copilot/apps.json";
       mode = "0600";
-      format = "binary";
+      key = "data";
     };
 
     programs.lazyvim = {

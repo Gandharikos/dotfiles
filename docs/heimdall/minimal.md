@@ -35,7 +35,7 @@ traffic still passes the host firewall rather than gaining blanket interface tru
 SSH enabled, use port 2222 for ordinary OpenSSH through the Tailnet address.
 
 Dedicated `.sops.yaml` rules grant Heimdall access to `secrets/services/tailscale.yaml` and
-`secrets/services/proxy.yml`, not other shared service secrets. Recipients were updated without
+`secrets/services/proxy.yaml`, not other shared service secrets. Recipients were updated without
 changing the encrypted payloads, and decryption was verified on Heimdall. Preserve the on-disk
 Tailscale identity.
 
@@ -637,7 +637,7 @@ constitute a generation-25 reboot or startup-period Tailnet DNS acceptance.
 
 The user requested a persistent US-only game policy shared by sing-box profile consumers, not a
 Heimdall-specific public override. The initial unactivated host-template edit was removed. The
-policy is stored only in the encrypted `singbox_policy` field of `secrets/services/proxy.yml`.
+policy is stored only in the encrypted `singbox_policy` field of `secrets/services/proxy.yaml`.
 Public modules/scripts implement generic credential loading and policy composition; no private node
 membership or domain list is evaluated into a Nix derivation. Generation and subscription refresh
 both receive the same policy through systemd credentials. Restricted URL-test membership is
@@ -796,7 +796,7 @@ found game login/domain connections already matched `Game`, while subsequent raw
 from eir followed the selected fallback node. Historical records showed the same game endpoints
 using Taiwan before the selector change and America afterward.
 
-Only the SOPS-encrypted `singbox_policy` in `secrets/services/proxy.yml` was extended: one TCP rule
+Only the SOPS-encrypted `singbox_policy` in `secrets/services/proxy.yaml` was extended: one TCP rule
 routes six observed exact IPv4 `/32` destinations to `Game`. There is no cloud-provider-wide prefix,
 blanket port rule or host-local plaintext override. Domain rules, selector defaults and other policy
 sections are unchanged. This is a bounded correction for observed endpoints; new server addresses
