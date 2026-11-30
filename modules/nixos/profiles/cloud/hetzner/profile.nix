@@ -24,9 +24,6 @@ in
       device = {
         cpu = mkDefault "vm-amd";
         gpu = mkDefault null;
-        hasBluetooth = false;
-        hasPrinter = false;
-        hasTPM = false;
       };
       boot = {
         loader = "grub";
