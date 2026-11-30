@@ -9,6 +9,21 @@ let
     str
     ;
 
+  /*
+    Declare the standard enable/package pair, then recursively overlay caller options.
+
+    # Arguments
+    - [pkgs, name] Package set and package attribute name.
+    - [extraConfig] Additional or overriding option declarations.
+
+    # Type
+    `mkProgram :: Pkgs -> String -> AttrSet -> OptionDeclarations`
+
+    # Example
+    ```nix
+    options.dot.gui.wine = mkProgram pkgs "wine" { };
+    ```
+  */
   mkProgram =
     pkgs: name: extraConfig:
     recursiveUpdate {
@@ -16,6 +31,21 @@ let
       package = mkPackageOption pkgs name { };
     } extraConfig;
 
+  /*
+    Probe a service once a minute. HTTP responses below 500 count as healthy.
+
+    # Arguments
+    - [name, service] Endpoint label and the service's scheme, host and port.
+
+    # Type
+    `mkGatusEndpoint :: String -> AttrSet -> AttrSet`
+
+    # Example
+    ```nix
+    (mkGatusEndpoint "demo" { scheme = "http"; host = "localhost"; port = 80; }).url
+    => "http://localhost:80"
+    ```
+  */
   mkGatusEndpoint = name: service: {
     inherit name;
     url = "${service.scheme}://${service.host}:${toString service.port}";
@@ -23,6 +53,24 @@ let
     conditions = [ "[STATUS] < 500" ];
   };
 
+  /*
+    Declare service options shared by the backend, reverse proxy and local DNS.
+
+    # Arguments
+    - [config, name, defaultPort] System config, service key and listening port.
+    - [displayName, subdomain, defaultEnable, scheme] Optional defaults;
+      enable follows the selfhosted profile unless overridden.
+
+    # Type
+    `mkSelfhostedServiceOptions :: AttrSet -> OptionDeclarations`
+
+    # Example
+    ```nix
+    options.dot.selfhosted.services.demo = mkSelfhostedServiceOptions {
+      inherit config; name = "demo"; defaultPort = 8080;
+    };
+    ```
+  */
   mkSelfhostedServiceOptions =
     {
       config,
@@ -75,6 +123,22 @@ let
       };
     };
 
+  /*
+    Package the root-only exporter for selected service data and logical DB
+    dumps. The command checks the compressed archive before replacing its output.
+
+    # Arguments
+    - [pkgs] Linux package set supplying the runtime tools.
+
+    # Type
+    `mkSelfhostedExportPackage :: Pkgs -> Package`
+
+    # Example
+    ```nix
+    lib.getExe (mkSelfhostedExportPackage pkgs)
+    => "…/bin/selfhosted-export"
+    ```
+  */
   mkSelfhostedExportPackage =
     pkgs:
     pkgs.writeShellApplication {
@@ -88,57 +152,29 @@ let
         util-linux
         zstd
       ];
-      text = ''
-        if [ "$(id -u)" != 0 ]; then
-          echo "selfhosted-export must be run as root" >&2
-          exit 1
-        fi
-
-        output="''${1:-/var/backup/selfhosted/selfhosted-$(date -u +%Y%m%dT%H%M%SZ).tar.zst}"
-        workdir="$(mktemp -d)"
-        output_tmp=""
-        trap 'rm -rf -- "$workdir"; if [ -n "$output_tmp" ]; then rm -f -- "$output_tmp"; fi' EXIT
-
-        mkdir -p "$(dirname "$output")" "$workdir/postgresql" "$workdir/var/lib"
-        output_tmp="$(mktemp "$output.XXXXXX")"
-
-        if systemctl is-active --quiet postgresql.service; then
-          runuser -u postgres -- pg_dumpall \
-            | zstd -T0 -19 -o "$workdir/postgresql/all.sql.zst" > /dev/null
-          runuser -u postgres -- pg_dumpall --globals-only | tee "$workdir/postgresql/globals.sql" > /dev/null
-          runuser -u postgres -- psql -Atqc "SELECT datname FROM pg_database WHERE datname IN ('miniflux', 'vaultwarden', 'wakapi', 'linkwarden', 'roundcube', 'paperless', 'dawarich', 'immich', 'outline')" \
-            | while IFS= read -r database; do
-                [ -n "$database" ] || continue
-                runuser -u postgres -- pg_dump --format=custom "$database" \
-                  | tee "$workdir/postgresql/$database.dump" > /dev/null
-              done
-        fi
-
-        for directory in actual caddy calibre-web dawarich fava filebrowser forgejo gatus immich kanidm linkwarden mailserver miniflux ntfy-sh outline paperless roundcube vaultwarden wakapi; do
-          if [ -e "/var/lib/$directory" ]; then
-            tar -C /var/lib -cpf "$workdir/var/lib/$directory.tar" "$directory"
-          fi
-        done
-
-        # Taildrop sends this export, not the Restic repository. On the Seafile
-        # host include its logical DB dump and files, never the live MariaDB tree.
-        if [ -s /var/lib/seafile/backup/seafile.sql.zst ]; then
-          tar -C /var/lib --exclude=seafile/mysql -cpf "$workdir/var/lib/seafile.tar" seafile
-        fi
-
-        tar -C "$workdir" --zstd -cpf "$output_tmp" .
-        zstd -q -t "$output_tmp"
-        mv -- "$output_tmp" "$output"
-        output_tmp=""
-        echo "$output"
-      '';
+      text = builtins.readFile ../scripts/selfhosted-export.sh;
     };
 
+  /*
+    Package the sender for an existing export and PostgreSQL dump. Building
+    the package does not send anything; the command must run as root.
+
+    # Arguments
+    - [pkgs, config] Package set and host config with backup paths and Taildrop target.
+
+    # Type
+    `mkSelfhostedTaildropPackage :: Pkgs -> AttrSet -> Package`
+
+    # Example
+    ```nix
+    lib.getExe (mkSelfhostedTaildropPackage pkgs config)
+    => "…/bin/selfhosted-taildrop-backup"
+    ```
+  */
   mkSelfhostedTaildropPackage =
     pkgs: config:
     let
-      cfg = config.dot.selfhosted;
-      target = "${cfg.backups.taildrop.target}:";
+      inherit (config.dot.selfhosted) backups;
     in
     pkgs.writeShellApplication {
       name = "selfhosted-taildrop-backup";
@@ -146,29 +182,13 @@ let
         coreutils
         tailscale
       ];
-      text = ''
-        if [ "$(id -u)" != 0 ]; then
-          echo "selfhosted-taildrop-backup must be run as root" >&2
-          exit 1
-        fi
-
-        timestamp="$(date -u +%Y%m%dT%H%M%SZ)"
-
-        send_file() {
-          local source="$1"
-          local name="$2"
-
-          if [ ! -s "$source" ]; then
-            echo "missing or empty backup artifact: $source" >&2
-            return 1
-          fi
-
-          tailscale file cp --update-interval=0 --name "$name" "$source" "${target}"
-        }
-
-        send_file "${cfg.backups.exportDir}/selfhosted-latest.tar.zst" "$timestamp-${config.networking.hostName}-selfhosted.tar.zst"
-        send_file "${cfg.backups.postgresqlDumpFile}" "$timestamp-${config.networking.hostName}-postgresql.sql.zst"
-      '';
+      runtimeEnv = {
+        SELFHOSTED_EXPORT_DIR = backups.exportDir;
+        SELFHOSTED_POSTGRESQL_DUMP = backups.postgresqlDumpFile;
+        SELFHOSTED_TAILDROP_TARGET = backups.taildrop.target;
+        SELFHOSTED_HOST_NAME = config.networking.hostName;
+      };
+      text = builtins.readFile ../scripts/selfhosted-taildrop-backup.sh;
     };
 in
 {

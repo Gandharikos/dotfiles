@@ -100,7 +100,9 @@ pkgs.runCommand "test-restic-prepare"
         '$(id -u)': '0',
         'systemctl is-active --quiet postgresql.service': 'false',
         '"/var/lib/$directory"': '"$work/state/$directory"',
-        'tar -C /var/lib': 'tar -C "$work/state"',
+        'tar -C /var/lib -cpf': 'tar -C "$work/state" -cpf',
+        '/var/lib/seafile/backup/seafile.sql.zst': '"$work/state/seafile/backup/seafile.sql.zst"',
+        'tar -C /var/lib --exclude': 'tar -C "$work/state" --exclude',
     }
     for old, new in replacements.items():
         assert text.count(old) == 1, old
