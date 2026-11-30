@@ -11,7 +11,6 @@ let
   inherit (lib.modules) mkIf;
   inherit (lib.meta) getExe;
   inherit (lib.strings) escapeShellArgs hasInfix;
-  inherit (lib.dot) withUWSMArgs;
   inherit (lib.types)
     enum
     nullOr
@@ -19,8 +18,9 @@ let
     listOf
     coercedTo
     ;
-  inherit (lib.dot) scanPaths;
+  inherit (lib.dot) scanPaths withUWSM;
   inherit (config.my.gui) browser;
+  exe = getExe pkgs.${browser.default};
   chromeLauncher = pkgs.writeShellScript "google-chrome" ''
     exec /usr/bin/open -b com.google.Chrome "$@"
   '';
@@ -68,12 +68,9 @@ in
         else if browser.default == "google-chrome" then
           [ (toString chromeLauncher) ]
         else if osConfig.dot.gui.session.uwsm.enable then
-          withUWSMArgs pkgs browser.default
+          withUWSM pkgs exe [ ]
         else
-          [
-            getExe
-            (builtins.getAttr browser.default pkgs)
-          ];
+          [ exe ];
       description = ''
         The argv form of the browser command. This is used by
         compositors like Niri that expect a program and its arguments

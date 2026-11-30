@@ -13,8 +13,7 @@ let
   inherit (lib.modules) mkForce mkIf;
   inherit (lib.dot)
     relativeToConfig
-    uwsmApp
-    uwsmScript
+    withUWSM
     withUWSM'
     ;
   inherit (config.my.gui) desktop;
@@ -53,13 +52,24 @@ let
       "none"
     else
       desktop.shot.default;
-  wl-ocr = uwsmScript pkgs "wl-ocr" ''
+  app = exe: args: lib.escapeShellArgs (withUWSM pkgs exe args);
+  script = name: text: lib.escapeShellArgs (withUWSM' pkgs name text);
+  watchClipboard =
+    type:
+    app (getExe' pkgs.wl-clipboard "wl-paste") [
+      "--type"
+      type
+      "--watch"
+      (getExe pkgs.cliphist)
+      "store"
+    ];
+  wl-ocr = script "wl-ocr" ''
     ${getExe pkgs.grim} -g "$(${getExe pkgs.slurp})" - | ${getExe pkgs.tesseract} ${lang} - - | ${getExe' pkgs.wl-clipboard "wl-copy"}
   '';
-  screenshotRegion = uwsmScript pkgs "wayland-region-shot" ''
+  screenshotRegion = script "wayland-region-shot" ''
     ${getExe pkgs.grim} -g "$(${getExe pkgs.slurp})" - | ${getExe pkgs.satty} --filename -
   '';
-  keyboardBacklightToggle = uwsmScript pkgs "keyboard-backlight-toggle" ''
+  keyboardBacklightToggle = script "keyboard-backlight-toggle" ''
     current=$(${getExe pkgs.brightnessctl} --device="*::kbd_backlight" get)
     if [ "$current" -eq 0 ]; then
       ${getExe pkgs.brightnessctl} --device="*::kbd_backlight" set 100%
@@ -117,23 +127,23 @@ let
       ocr = wl-ocr;
       screenshot_region = screenshotRegion;
       keyboard_backlight_toggle = keyboardBacklightToggle;
-      playerctl = uwsmApp pkgs (getExe pkgs.playerctl) [ ];
-      wpctl = uwsmApp pkgs (getExe' pkgs.wireplumber "wpctl") [ ];
-      brightnessctl = uwsmApp pkgs (getExe pkgs.brightnessctl) [ ];
-      noctalia = uwsmApp pkgs (getExe config.programs.noctalia.package) [ "msg" ];
-      dms = uwsmApp pkgs dmsExe [ ];
-      dms_ipc = uwsmApp pkgs dmsExe [
+      playerctl = app (getExe pkgs.playerctl) [ ];
+      wpctl = app (getExe' pkgs.wireplumber "wpctl") [ ];
+      brightnessctl = app (getExe pkgs.brightnessctl) [ ];
+      noctalia = app (getExe config.programs.noctalia.package) [ "msg" ];
+      dms = app dmsExe [ ];
+      dms_ipc = app dmsExe [
         "ipc"
         "call"
       ];
-      vicinae = uwsmApp pkgs (getExe config.programs.vicinae.package) [ ];
-      hyprshot = uwsmApp pkgs (getExe pkgs.hyprshot) [ ];
-      grimblast = uwsmApp pkgs (getExe pkgs.grimblast) [ ];
-      satty = uwsmApp pkgs (getExe pkgs.satty) [ ];
+      vicinae = app (getExe config.programs.vicinae.package) [ ];
+      hyprshot = app (getExe pkgs.hyprshot) [ ];
+      grimblast = app (getExe pkgs.grimblast) [ ];
+      satty = app (getExe pkgs.satty) [ ];
     };
     startup = [
-      "${withUWSM' pkgs pkgs.wl-clipboard "wl-paste"} --type text --watch ${getExe pkgs.cliphist} store"
-      "${withUWSM' pkgs pkgs.wl-clipboard "wl-paste"} --type image --watch ${getExe pkgs.cliphist} store"
+      (watchClipboard "text")
+      (watchClipboard "image")
     ];
     monitors = builtins.map monitorToLua osConfig.dot.device.monitors;
     plugins = {

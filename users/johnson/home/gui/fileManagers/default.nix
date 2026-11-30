@@ -16,10 +16,12 @@ let
     ;
   inherit (lib.meta) getExe;
   inherit (lib.strings) escapeShellArgs hasInfix;
-  inherit (lib.dot) withUWSMArgs;
+  inherit (lib.dot) withUWSM;
   inherit (config.my.gui) fileManager;
   inherit (pkgs.stdenv.hostPlatform) isLinux;
   enable = osConfig.dot.profiles.graphical.enable && isLinux;
+  package = pkgs.${fileManager.default};
+  exe = getExe package;
   commandType = coercedTo str (
     value:
     if hasInfix " " value then
@@ -51,14 +53,7 @@ in
     };
     command = mkOption {
       type = commandType;
-      default =
-        if osConfig.dot.gui.session.uwsm.enable then
-          withUWSMArgs pkgs fileManager.default
-        else
-          [
-            getExe
-            (builtins.getAttr fileManager.default pkgs)
-          ];
+      default = if osConfig.dot.gui.session.uwsm.enable then withUWSM pkgs exe [ ] else [ exe ];
       description = ''
         The argv form of the file manager command. This is used by
         compositors like Niri that expect a program and its arguments
@@ -79,9 +74,7 @@ in
   };
 
   config = mkIf enable {
-    home.packages = [
-      (builtins.getAttr fileManager.default pkgs)
-    ];
+    home.packages = [ package ];
     home.sessionVariables = {
       FILEMANAGER = "${fileManager.default}";
     };

@@ -19,7 +19,7 @@ let
     ;
   inherit (lib.meta) getExe;
   inherit (lib.strings) escapeShellArgs hasInfix;
-  inherit (lib.dot) uwsmAppArgs;
+  inherit (lib.dot) withUWSM;
   inherit (config.my.gui) terminal;
   rexLauncher = pkgs.writeShellScript "rex-terminal" ''
     exec /usr/bin/open -b com.superlogical.rex "$@"
@@ -80,7 +80,7 @@ in
             "com.mitchellh.ghostty"
           ]
         else if osConfig.dot.gui.session.uwsm.enable then
-          uwsmAppArgs pkgs terminalProgram terminalArgs
+          withUWSM pkgs terminalProgram terminalArgs
         else
           [ terminalProgram ] ++ terminalArgs;
       description = ''

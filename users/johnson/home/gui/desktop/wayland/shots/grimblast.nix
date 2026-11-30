@@ -8,21 +8,21 @@
 let
   inherit (lib.modules) mkIf;
   inherit (lib.meta) getExe;
-  inherit (lib.dot) uwsmScriptArgs;
+  inherit (lib.dot) withUWSM';
   enable =
     config.my.gui.desktop.shot.default == "grimblast" && osConfig.dot.gui.session.wayland.enable;
   grimblast = getExe pkgs.grimblast;
   satty = getExe pkgs.satty;
-  areaShotArgs = uwsmScriptArgs pkgs "grimblast-area-shot" ''
+  areaShotArgs = withUWSM' pkgs "grimblast-area-shot" ''
     ${grimblast} --notify copysave area - | ${satty} --filename -
   '';
-  activeShotArgs = uwsmScriptArgs pkgs "grimblast-active-shot" ''
+  activeShotArgs = withUWSM' pkgs "grimblast-active-shot" ''
     ${grimblast} --notify copysave active - | ${satty} --filename -
   '';
-  outputShotArgs = uwsmScriptArgs pkgs "grimblast-output-shot" ''
+  outputShotArgs = withUWSM' pkgs "grimblast-output-shot" ''
     ${grimblast} --notify --cursor copysave output - | ${satty} --filename -
   '';
-  screenShotArgs = uwsmScriptArgs pkgs "grimblast-screen-shot" ''
+  screenShotArgs = withUWSM' pkgs "grimblast-screen-shot" ''
     ${grimblast} --notify --cursor copysave screen - | ${satty} --filename -
   '';
 in

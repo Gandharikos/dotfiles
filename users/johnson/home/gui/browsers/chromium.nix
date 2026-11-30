@@ -14,7 +14,7 @@ let
   inherit (lib.strings) concatMapStrings enableFeature getVersion;
   inherit (lib.types) nullOr str;
   inherit (lib.versions) splitVersion;
-  inherit (lib.dot) uwsmAppArgs;
+  inherit (lib.dot) withUWSM;
   cfg = config.my.gui.apps.chromium;
   enable = osConfig.dot.profiles.graphical.enable && cfg.enable;
 
@@ -406,7 +406,7 @@ in
       desktopId = "chromium-browser.desktop";
       command =
         if osConfig.dot.gui.session.uwsm.enable then
-          uwsmAppArgs pkgs (getExe' config.programs.chromium.package "chromium") [ ]
+          withUWSM pkgs (getExe' config.programs.chromium.package "chromium") [ ]
         else
           [ (getExe' config.programs.chromium.package "chromium") ];
     };

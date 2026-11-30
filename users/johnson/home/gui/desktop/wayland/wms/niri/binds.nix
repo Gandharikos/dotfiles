@@ -9,7 +9,7 @@ let
   inherit (lib.lists) foldl';
   inherit (lib.meta) getExe getExe';
   inherit (lib.modules) mkIf;
-  inherit (lib.dot) uwsmAppArgs;
+  inherit (lib.dot) withUWSM;
   modNum = lib.trivial.mod;
   inherit (config.my.gui)
     desktop
@@ -54,9 +54,9 @@ let
     "--y"
     y
   ];
-  playerctlCmd = args: uwsmAppArgs pkgs playerctl args;
-  wpctlCmd = args: uwsmAppArgs pkgs wpctl args;
-  brightnessctlCmd = args: uwsmAppArgs pkgs brightnessctl args;
+  playerctlCmd = withUWSM pkgs playerctl;
+  wpctlCmd = withUWSM pkgs wpctl;
+  brightnessctlCmd = withUWSM pkgs brightnessctl;
   dmsEnabled = config.programs.dank-material-shell.enable or false;
   noctaliaEnabled = config.programs.noctalia.enable or false;
   shellHandlesXf86Binds = dmsEnabled || noctaliaEnabled;

@@ -7,10 +7,10 @@
 let
   inherit (lib.modules) mkIf;
   inherit (lib.meta) getExe;
-  inherit (lib.dot) withUWSMArgs';
+  inherit (lib.dot) withUWSM;
   cfg = config.my.gui.desktop.niri;
 
-  wl-paste = withUWSMArgs' pkgs pkgs.wl-clipboard "wl-paste";
+  wl-paste = withUWSM pkgs (lib.getExe' pkgs.wl-clipboard "wl-paste") [ ];
   cliphist = getExe pkgs.cliphist;
 in
 {

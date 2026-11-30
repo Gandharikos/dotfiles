@@ -9,7 +9,7 @@
 let
   inherit (lib.meta) getExe';
   inherit (lib.modules) mkIf;
-  inherit (lib.dot) uwsmAppArgs;
+  inherit (lib.dot) withUWSM;
 
   dmsEnabled = config.programs.dank-material-shell.enable or false;
   enable =
@@ -20,7 +20,7 @@ let
 
   dmsPkg = inputs.dms.packages.${pkgs.stdenv.hostPlatform.system}.default;
   dmsExe = getExe' dmsPkg "dms";
-  dmsCmd = if osConfig.dot.gui.session.uwsm.enable then uwsmAppArgs pkgs dmsExe [ ] else [ dmsExe ];
+  dmsCmd = if osConfig.dot.gui.session.uwsm.enable then withUWSM pkgs dmsExe [ ] else [ dmsExe ];
   dms =
     args:
     dmsCmd
