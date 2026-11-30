@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   ...
@@ -65,14 +64,9 @@
       # Avoid automatic NIC/USB tuning on remotely managed appliances.
       powertop.enable = lib.mkDefault false;
     };
-    nix = {
-      # Override the shared all-input registry and automatic build parallelism.
-      nixPath = lib.mkForce [ ];
-      registry = lib.mkForce { nixpkgs.flake = inputs.nixpkgs; };
-      settings = {
-        max-jobs = lib.mkForce 1;
-        cores = lib.mkForce 2;
-      };
+    nix.settings = {
+      max-jobs = lib.mkForce 1;
+      cores = lib.mkForce 2;
     };
   };
 }

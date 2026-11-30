@@ -36,12 +36,20 @@ in
   # don't wan't the daemon service to be managed for you.
   # nix.useDaemon = true;
   config.nix = {
-    registry = (lib.mapAttrs (_: flake: { inherit flake; }) flakeInputs) // {
-      # https://github.com/NixOS/nixpkgs/pull/388090
-      nixpkgs = mkForce { flake = inputs.nixpkgs; };
-    };
+    # Minimal hosts use flakes directly; do not retain every input in the system closure.
+    registry =
+      if config.dot.profiles.minimal.enable then
+        mkForce { nixpkgs.flake = inputs.nixpkgs; }
+      else
+        (lib.mapAttrs (_: flake: { inherit flake; }) flakeInputs)
+        // {
+          # https://github.com/NixOS/nixpkgs/pull/388090
+          nixpkgs = mkForce { flake = inputs.nixpkgs; };
+        };
     nixPath =
-      if _class == "nixos" then
+      if config.dot.profiles.minimal.enable then
+        mkForce (if _class == "nixos" then [ ] else { })
+      else if _class == "nixos" then
         lib.attrValues (lib.mapAttrs (name: flake: "${name}=flake:${flake.outPath}") flakeInputs)
       else
         mkForce (lib.mapAttrs (_: flake: flake.outPath) flakeInputs);

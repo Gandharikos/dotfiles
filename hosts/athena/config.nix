@@ -1,6 +1,5 @@
 {
   config,
-  inputs,
   lib,
   pkgs,
   self,
@@ -27,16 +26,6 @@ in
       priority = -3;
     }
   ];
-
-  # Athena is managed exclusively through flakes. Keeping every flake input in
-  # the legacy NIX_PATH pulled multi-gigabyte desktop assets into this server's
-  # system closure.
-  nix = {
-    nixPath = lib.mkForce [ ];
-    registry = lib.mkForce {
-      nixpkgs.flake = inputs.nixpkgs;
-    };
-  };
 
   networking.domain = "huwenqiang.dev";
 
