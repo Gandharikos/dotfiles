@@ -78,6 +78,11 @@ in
           ForwardAgent = mkDefault true;
         };
 
+        "freyr" = {
+          HostName = mkDefault "204.11.1.242";
+          User = mkDefault "johnson";
+        };
+
         "github.com" = {
           HostName = mkDefault "github.com";
           User = mkDefault "git";
