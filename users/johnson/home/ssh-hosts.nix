@@ -9,29 +9,22 @@ let
   inherit (lib.modules) mkDefault mkIf mkMerge;
   inherit (config.home) homeDirectory;
   cfg = config.my.ssh;
-  yubikeys = osConfig.dot.yubikey.names;
+  yubikeys = osConfig.dot.yubikey.devices;
   secretsCore = lib.dot.getFile "secrets/johnson/core";
   hasSecretsCore = builtins.pathExists secretsCore;
   keysDir = secretsCore + "/keys";
   identifyYubikey = keysDir + "/identify-yubikey.sh";
-  yubikeySerials = {
-    aegis = "29642951";
-    janus = "30805408";
-    mimir = "32226619";
-  };
   matchYubikey = pkgs.writeShellScript "ssh-match-yubikey" ''
     test -f "$HOME/.ssh/id_$1" &&
       test "$(${lib.getExe pkgs.yubikey-manager} list --serials)" = "$2"
   '';
-  yubikeyMatches = lib.listToAttrs (
-    map (name: {
-      name = "fido2-${name}";
-      value = {
-        header = ''Match exec "${matchYubikey} ${name} ${yubikeySerials.${name}}"'';
-        IdentityFile = mkDefault "${homeDirectory}/.ssh/id_${name}";
-      };
-    }) (builtins.filter (name: builtins.hasAttr name yubikeySerials) yubikeys)
-  );
+  yubikeyMatches = lib.mapAttrs' (name: device: {
+    name = "fido2-${name}";
+    value = {
+      header = ''Match exec "${matchYubikey} ${name} ${device.serial}"'';
+      IdentityFile = mkDefault "${homeDirectory}/.ssh/id_${name}";
+    };
+  }) yubikeys;
 in
 {
   config = mkIf cfg.enable (mkMerge [
@@ -109,7 +102,7 @@ in
         })
 
         (
-          yubikeys
+          builtins.attrNames yubikeys
           |> map (
             name:
             let

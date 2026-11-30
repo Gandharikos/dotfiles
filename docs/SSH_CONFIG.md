@@ -14,16 +14,16 @@ Home Manager SSH configuration supporting:
 
 ### Step 1: Configure YubiKeys
 
-YubiKey names are defined in `modules/common/dot/yubikey.nix`:
+YubiKey names and serial numbers are defined together in `modules/common/dot/yubikey.nix`:
 
 ```nix
 dot.yubikey = {
   enable = true;
-  names = [
-    "aegis" # YubiKey 5C Nano (Serial: 29642951) - Portable
-    "janus" # YubiKey 5 NFC (Serial: 30805408) - Backup
-    "mimir" # YubiKey 5C NFC (Serial: 32226619) - Primary
-  ];
+  devices = {
+    aegis.serial = "29642951";
+    janus.serial = "30805408";
+    mimir.serial = "32226619";
+  };
 };
 ```
 
@@ -59,7 +59,7 @@ just switch
 ### Step 4: Verify Configuration
 
 ```bash
-# Check key order
+# Check which identity matches the inserted card
 ssh -G github.com | grep identityfile
 
 # Test SSH connection
@@ -80,18 +80,8 @@ my.ssh.enableFido2 = true;
 
 - ⭐⭐⭐⭐⭐ Maximum security
 - ⚠️ Must have YubiKey to SSH
-- ✅ Keys from dot.yubikey.names
-- ✅ Suitable for production environments
-
-**Key trial order:**
-
-```
-Keys from dot.yubikey.names (in order):
-1. ~/.ssh/id_aegis  (FIDO2)
-2. ~/.ssh/id_janus  (FIDO2)
-3. ~/.ssh/id_mimir  (FIDO2)
-❌ No fallback
-```
+- SSH uses `dot.yubikey.devices` to match the inserted card's serial to `~/.ssh/id_<name>`.
+- It does not try other handles or fall back to a default software SSH key.
 
 ### Clients without local hardware
 
