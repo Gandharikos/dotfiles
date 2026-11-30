@@ -84,34 +84,26 @@ in
           }
         '';
       };
-      zsh =
-        let
-          # see: https://github.com/catppuccin/nix/pull/543/files
-          key =
-            if builtins.hasAttr "initContent" config.programs.zsh then "initContent" else "initExtraFirst";
-        in
-        mkIf autoStart {
-          "${key}" = mkBefore ''
-            if [[ -z "$TMUX" ]] \
-              && [[ -z "$TUIOS_ENV" ]] \
-              && [[ -z "$SSH_TTY" ]] \
-              && [[ -z "$SSH_CONNECTION" ]] \
-              && [[ -z "$SSH_CLIENT" ]] \
-              && [[ -z "$WSL_DISTRO_NAME" ]] \
-              && [[ -z "$INSIDE_PYCHARM" ]] \
-              && [[ -z "$EMACS" ]] \
-              && [[ -z "$VIM" ]] \
-              && [[ -z "$NVIM" ]] \
-              && [[ -z "$INSIDE_EMACS" ]] \
-              && [[ -z "$ZED_TERMINAL" ]] \
-              && [[ -z "$ZELLIJ_SESSION_NAME" ]] \
-              && [[ "$TERM_PROGRAM" != "rex" ]] \
-              && [[ "$TERM_PROGRAM" != "vscode" ]]
-            then
-              tmux attach-session || tmux;
-            fi
-          '';
-        };
+      zsh.initContent = mkIf autoStart (mkBefore ''
+        if [[ -z "$TMUX" ]] \
+          && [[ -z "$TUIOS_ENV" ]] \
+          && [[ -z "$SSH_TTY" ]] \
+          && [[ -z "$SSH_CONNECTION" ]] \
+          && [[ -z "$SSH_CLIENT" ]] \
+          && [[ -z "$WSL_DISTRO_NAME" ]] \
+          && [[ -z "$INSIDE_PYCHARM" ]] \
+          && [[ -z "$EMACS" ]] \
+          && [[ -z "$VIM" ]] \
+          && [[ -z "$NVIM" ]] \
+          && [[ -z "$INSIDE_EMACS" ]] \
+          && [[ -z "$ZED_TERMINAL" ]] \
+          && [[ -z "$ZELLIJ_SESSION_NAME" ]] \
+          && [[ "$TERM_PROGRAM" != "rex" ]] \
+          && [[ "$TERM_PROGRAM" != "vscode" ]]
+        then
+          tmux attach-session || tmux;
+        fi
+      '');
       tmux = {
         enable = true;
         baseIndex = 1;

@@ -10,6 +10,7 @@ let
   inherit (lib.options) mkEnableOption mkOption;
   inherit (lib.types) str;
   inherit (lib.meta) getExe;
+  inherit (pkgs.stdenv.hostPlatform) isDarwin isLinux;
 
   receiveBackups = pkgs.writeShellApplication {
     name = "taildrop-backup-get";
@@ -41,7 +42,7 @@ in
   };
 
   config = mkIf cfg.enable {
-    launchd.agents.taildrop-backup-get = mkIf pkgs.stdenv.isDarwin {
+    launchd.agents.taildrop-backup-get = mkIf isDarwin {
       enable = true;
       config = {
         ProgramArguments = [ (getExe receiveBackups) ];
@@ -51,7 +52,7 @@ in
       };
     };
 
-    systemd.user.services.taildrop-backup-get = mkIf pkgs.stdenv.isLinux {
+    systemd.user.services.taildrop-backup-get = mkIf isLinux {
       Unit = {
         Description = "Receive Taildrop backup files";
       };
@@ -62,7 +63,7 @@ in
       };
     };
 
-    systemd.user.timers.taildrop-backup-get = mkIf pkgs.stdenv.isLinux {
+    systemd.user.timers.taildrop-backup-get = mkIf isLinux {
       Unit = {
         Description = "Receive Taildrop backup files";
       };
