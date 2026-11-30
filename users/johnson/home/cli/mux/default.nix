@@ -11,6 +11,7 @@ in
       type = nullOr (enum [
         "tmux"
         "herdr"
+        "tuios"
       ]);
       default = "tmux";
       description = "The terminal multiplexer to use";

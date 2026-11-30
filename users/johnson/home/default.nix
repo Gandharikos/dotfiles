@@ -182,6 +182,8 @@ in
 
     topgrade.enable = !isMinimal;
 
+    tuios.enable = !isMinimal;
+
     typst.enable = !isMinimal;
 
     wakatime.enable = !isMinimal;

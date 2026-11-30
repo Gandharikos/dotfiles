@@ -179,6 +179,12 @@ in
         ".tmux"
         ".local/share/tmux"
       ])
+      (mkIf my.tuios.enable [
+        {
+          directory = ".local/state/tuios/sessions";
+          mode = "0700";
+        }
+      ])
       (mkIf my.yazi.enable [
         ".local/state/yazi"
       ])

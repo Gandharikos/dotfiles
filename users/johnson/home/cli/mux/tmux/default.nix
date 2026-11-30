@@ -39,6 +39,7 @@ in
         # TODO: use tmux.fish instaed
         interactiveShellInit = ''
           if not set -q TMUX
+             and test -z "$TUIOS_ENV"
              and test -z "$SSH_TTY"
              and test -z "$SSH_CONNECTION"
              and test -z "$SSH_CLIENT"
@@ -61,6 +62,7 @@ in
           if (
             $nu.is-interactive
             and (($env.TMUX? | default "") | is-empty)
+            and (($env.TUIOS_ENV? | default "") | is-empty)
             and (($env.SSH_TTY? | default "") | is-empty)
             and (($env.SSH_CONNECTION? | default "") | is-empty)
             and (($env.SSH_CLIENT? | default "") | is-empty)
@@ -91,6 +93,7 @@ in
         mkIf autoStart {
           "${key}" = mkBefore ''
             if [[ -z "$TMUX" ]] \
+              && [[ -z "$TUIOS_ENV" ]] \
               && [[ -z "$SSH_TTY" ]] \
               && [[ -z "$SSH_CONNECTION" ]] \
               && [[ -z "$SSH_CLIENT" ]] \

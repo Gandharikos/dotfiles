@@ -144,6 +144,19 @@ Fastfetch builds that lack Chafa support.
 
 Existing padding inside an image is retained, so the visible subject may still vary in size.
 
+## TUIOS
+
+Non-minimal profiles also install `tuios` for manual use; Herdr remains the default. To auto-start
+TUIOS instead, set `my.mux.default = "tuios"` with `my.mux.autoStart = true` (and
+`my.tuios.enable = true`). Shells inside TUIOS, tmux, Herdr, Zellij, Rex, SSH or an editor skip the
+workspace auto-start hook.
+
+The Home Manager config uses TUIOS's tmux preset and lock mode. In terminal mode ordinary keys reach
+the application. Press `Ctrl+A`, then an arrow to focus a pane, `d` to detach, or `[` for copy mode.
+Split right/down with the same layout keys as Herdr: `l`/`j` on QWERTY or `o`/`e` on Colemak. Run
+`tuios keybinds list` to see the effective chords; change managed bindings in
+`users/johnson/home/cli/mux/tuios.nix` rather than the settings UI.
+
 ## Herdr smart quit
 
 `Ctrl+Q` follows the tmux smart-quit behavior: forward the key to foreground Vim/Neovim (including
