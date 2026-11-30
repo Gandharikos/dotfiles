@@ -55,12 +55,34 @@ class AdGuardPrepareTests(unittest.TestCase):
             (cache / "3.txt").touch()
             manifest = root / "seeds.json"
             manifest.write_text(json.dumps(seeds))
-            result = subprocess.run([sys.executable, str(SCRIPT), str(config), str(credential), "--seeds-json", str(manifest)], capture_output=True, text=True)
+            managed_rule = "@@||declared.example^"
+            result = subprocess.run(
+                [sys.executable, str(SCRIPT), str(config), str(credential), "--seeds-json", str(manifest), managed_rule],
+                capture_output=True, text=True,
+            )
             self.assertEqual(result.returncode, 0)
             self.assertEqual((cache / "2.txt").read_text(), "||updated.example^\n")
             self.assertEqual((cache / "3.txt").read_text(), Path(seeds["3"]).read_text())
             self.assertEqual((cache / "3.txt").stat().st_mode & 0o777, 0o600)
-            self.assertEqual(yaml.safe_load(config.read_text())["user_rules"], ["@@||allowed.example^"])
+            self.assertEqual(
+                yaml.safe_load(config.read_text())["user_rules"],
+                ["@@||allowed.example^", module.RULES_BEGIN, managed_rule, module.RULES_END],
+            )
+
+    def test_managed_rules_adopt_existing_update_and_remove_without_touching_ui_rules(self):
+        prior = "@@||reddit.com^"
+        other_rules = ["! UI comment", "||blocked.example^", "@@||allowed.example^"]
+        config = {"user_rules": [prior, *other_rules]}
+        managed = [prior, "@@||redd.it^", prior]
+        expected = [*other_rules, module.RULES_BEGIN, prior, "@@||redd.it^", module.RULES_END]
+        module.merge_user_rules(config, managed)
+        self.assertEqual(config["user_rules"], expected)
+        module.merge_user_rules(config, managed)
+        self.assertEqual(config["user_rules"], expected)
+        module.merge_user_rules(config, managed[1:2])
+        self.assertEqual(config["user_rules"], [*other_rules, module.RULES_BEGIN, "@@||redd.it^", module.RULES_END])
+        module.merge_user_rules(config, [])
+        self.assertEqual(config["user_rules"], other_rules)
 
     def test_invalid_seed_sets_rejected_before_publication(self):
         with tempfile.TemporaryDirectory() as tmp:

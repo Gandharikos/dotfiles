@@ -11,7 +11,33 @@ import tempfile
 import yaml
 
 
-def prepare(config_path, credential_path, seed_path=None, *, seeds=None):
+RULES_BEGIN = "! BEGIN Nix-managed rules"
+RULES_END = "! END Nix-managed rules"
+
+
+def merge_user_rules(config, managed):
+    current = config.get("user_rules")
+    if current is None and not managed:
+        return
+    if current is None:
+        current = []
+    if not isinstance(current, list) or not all(isinstance(rule, str) for rule in current):
+        raise ValueError("Expected a list of user rules")
+    markers = [(i, rule) for i, rule in enumerate(current) if rule in (RULES_BEGIN, RULES_END)]
+    if [rule for _, rule in markers] == [RULES_BEGIN, RULES_END]:
+        start, end = (i for i, _ in markers)
+        current = current[:start] + current[end + 1 :]
+    elif markers:
+        # A UI edit may break the pair. Do not guess which rules to remove.
+        current = [rule for rule in current if rule not in (RULES_BEGIN, RULES_END)]
+    if managed:
+        # Adopt any exact copies previously set in the UI, preserving all other rules.
+        current = [rule for rule in current if rule not in managed]
+        current += [RULES_BEGIN, *dict.fromkeys(managed), RULES_END]
+    config["user_rules"] = current
+
+
+def prepare(config_path, credential_path, seed_path=None, *, seeds=None, managed_rules=()):
     users = json.loads(credential_path.read_text())
     if not isinstance(users, list) or not users:
         raise ValueError("Admin credentials required")
@@ -50,6 +76,7 @@ def prepare(config_path, credential_path, seed_path=None, *, seeds=None):
         if not path.is_file() or path.stat().st_size == 0:
             raise ValueError("Missing or empty pinned seed")
         paths[identifier] = path
+    merge_user_rules(config, managed_rules)
     config["users"] = users
     for identifier, source in paths.items():
         cache = config_path.parent / "data" / "filters" / f"{identifier}.txt"
@@ -85,8 +112,11 @@ if __name__ == "__main__":
     try:
         if len(sys.argv) == 4:
             prepare(*(Path(arg) for arg in sys.argv[1:]))
-        elif len(sys.argv) == 5 and sys.argv[3] == "--seeds-json":
-            prepare(Path(sys.argv[1]), Path(sys.argv[2]), seeds=json.loads(Path(sys.argv[4]).read_text()))
+        elif len(sys.argv) >= 5 and sys.argv[3] == "--seeds-json":
+            prepare(
+                Path(sys.argv[1]), Path(sys.argv[2]),
+                seeds=json.loads(Path(sys.argv[4]).read_text()), managed_rules=sys.argv[5:],
+            )
         else:
             raise ValueError("Expected config, credential and seed paths or --seeds-json manifest")
     except Exception:

@@ -17,6 +17,12 @@ in
     dot.networking.adguardhome = {
       enable = true;
       usersFile = config.sops.secrets.adguardhome_users.path;
+      managedUserRules = [
+        "@@||reddit.com^"
+        "@@||redd.it^"
+        "@@||redditstatic.com^"
+        "@@||redditmedia.com^"
+      ];
       seedFiles = {
         "1" = pkgs.fetchurl {
           name = "stevenblack-${variant}-hosts";

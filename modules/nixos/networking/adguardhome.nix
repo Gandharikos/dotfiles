@@ -31,6 +31,11 @@ in
       default = null;
       description = "Absolute runtime path to a JSON array of admin names/bcrypt hashes; never a Nix-store secret.";
     };
+    managedUserRules = lib.mkOption {
+      type = lib.types.listOf (lib.types.strMatching "[^[:space:]][^\r\n]*");
+      default = [ ];
+      description = "Single-line AdGuard rules reapplied at startup without replacing unrelated UI-managed rules.";
+    };
     seedFile = lib.mkOption {
       type = lib.types.nullOr lib.types.path;
       default = null;
@@ -86,7 +91,7 @@ in
       serviceConfig.LoadCredential = lib.optional (cfg.usersFile != null) "users.json:${cfg.usersFile}";
       preStart = lib.mkAfter ''
         ${lib.getExe python} ${self}/scripts/adguardhome-prepare.py \
-          "$STATE_DIRECTORY/AdGuardHome.yaml" "$CREDENTIALS_DIRECTORY/users.json" --seeds-json ${seedManifest}
+          "$STATE_DIRECTORY/AdGuardHome.yaml" "$CREDENTIALS_DIRECTORY/users.json" --seeds-json ${seedManifest} ${lib.escapeShellArgs cfg.managedUserRules}
       '';
     };
     assertions = [

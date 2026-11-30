@@ -86,7 +86,7 @@ activation.
   to the same asset in AdguardTeam/HostlistsRegistry. Use DNS-compatible lists here: browser
   cosmetic selectors and request-path rules cannot be enforced by a DNS server.
 - OISD NSFW (ID 4): <https://nsfw.oisd.nl/>. The offline seed uses the full `abp_nsfw.txt` list from
-  `sjhgvr/oisd`. Coverage follows upstream; no local domain rules are added.
+  `sjhgvr/oisd`. Coverage follows upstream.
 - AdGuard refreshes every 24 hours. The initial file is pinned to commit
   `81f6c19b6ae322732879d119e5cbdd8f8bf6c52c` with a fixed hash in Nix, so cold startup does not need
   to download its protection list. On first start with sequential IDs, existing caches for IDs in
@@ -112,6 +112,14 @@ activation.
   rewrite list rather than expecting UI-only additions to that list to survive a restart.
   Authentication is injected after the Nix merge from a systemd credential; hashes and plaintext
   passwords never enter the Nix store.
+
+### Reddit DNS exception
+
+Heimdall declares `reddit.com`, `redd.it`, `redditstatic.com` and `redditmedia.com` DNS exceptions
+(including subdomains) in `hosts/heimdall/adguardhome.nix`. The launch helper adopts the exact rules
+previously installed through the API, replaces its marked block on startup, and preserves unrelated
+custom rules. Edit the Nix declaration, not the marked block in the UI. Removing the declaration
+removes the block at the next startup. All four filter subscriptions remain enabled.
 
 ## Chinese filter deployment — generation 26
 

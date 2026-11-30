@@ -90,6 +90,14 @@ in
     assert c.services.adguardhome.settings.dns.cache_size == 0;
     assert !c.services.adguardhome.settings.dns.use_private_ptr_resolvers;
     assert !(c.services.adguardhome.settings ? users);
+    assert
+      c.dot.networking.adguardhome.managedUserRules == [
+        "@@||reddit.com^"
+        "@@||redd.it^"
+        "@@||redditstatic.com^"
+        "@@||redditmedia.com^"
+      ];
+    assert !(c.services.adguardhome.settings ? user_rules);
     assert c.services.adguardhome.settings.filtering.protection_enabled;
     assert c.services.adguardhome.settings.filtering.filtering_enabled;
     assert
