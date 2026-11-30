@@ -62,7 +62,7 @@ class ServiceRecipients(unittest.TestCase):
         user = ROOT / "secrets/johnson"
         paths = [p for p in user.iterdir() if p.is_file()]
         paths += [p for p in (user / "credentials").iterdir() if p.is_file()]
-        whole_files = {"codeium", "github-copilot", "spotify-player", "supermaven", "wakatime"}
+        whole_files = {"github-copilot", "spotify-player", "wakatime"}
         for path in sorted(paths):
             with self.subTest(file=path.name):
                 self.assertEqual(path.suffix, ".yaml")

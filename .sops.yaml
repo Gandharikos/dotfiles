@@ -1,6 +1,4 @@
 keys:
-  # User SSH-derived age key (from id_ed25519)
-  - &johnson_age age1dru9s2hakwc4zjzh64z35nkt7uemgq4xc0vz5v5m8s2juy0edugs5esp5j
   # Host SSH-derived age keys (system-level)
   - &eir age13srgr0k8nkwfh6yuptk9g3ly9aslsatmav4cvje04z58lp8d3d6q0d9g6j
   - &nidhogg age145r5u0hvnd6xnfgrhgxs0ayp205jsrc2h7aakl4dzmhr78ek9fqs9jfwd2
@@ -95,10 +93,6 @@ creation_rules:
   - path_regex: ^(\./)?secrets/johnson/credentials/spotify-player\.yaml$
     key_groups:
       - age: [*hm_eir, *hm_tyr, *hm_ymir, *hm_sigurd]
-        pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/johnson/credentials/(codeium|supermaven)\.yaml$
-    key_groups:
-      - age: [*johnson_age]
         pgp: [*johnson]
   # New personal files require explicit enrollment before granting device access.
   - path_regex: ^(\./)?secrets/johnson/.*

@@ -19,9 +19,9 @@ key. Hosts without Home Manager secrets need no user identity.
 
 The creation rules in `.sops.yaml` and the recipients on each encrypted file must agree.
 
-All application credentials, including inactive ones, are SOPS YAML files under
-`secrets/johnson/credentials/`. Whole-file secrets use a `data` field so Home Manager installs
-exactly the original file contents. Local PAM enrollment stays in `secrets/johnson/u2f.yaml`.
+All application credentials are SOPS YAML files under `secrets/johnson/credentials/`. Whole-file
+secrets use a `data` field so Home Manager installs exactly the original file contents. Local PAM
+enrollment stays in `secrets/johnson/u2f.yaml`.
 
 | Home Manager data                                                                      | Authorized devices (plus OpenPGP recovery) |
 | -------------------------------------------------------------------------------------- | ------------------------------------------ |
@@ -30,11 +30,9 @@ exactly the original file contents. Local PAM enrollment stays in `secrets/johns
 | `credentials/{github-copilot,gmail,google-ai,openrouter,spotify,tavily,wakatime}.yaml` | eir, tyr, ymir, sigurd, nidhogg            |
 | `credentials/spotify-player.yaml`                                                      | eir, tyr, ymir, sigurd                     |
 
-The inactive `credentials/codeium.yaml` and `credentials/supermaven.yaml` still list the legacy
-SSH-derived age recipient. The new configuration no longer authorizes that SSH key for managed login
-or uses it for Home Manager. Check undeclared hosts and external Git accounts separately before
-retiring the key, and revoke or rotate any still-valid credentials that it could decrypt from Git
-history.
+No current SOPS rule uses the legacy user SSH-derived age recipient. Check undeclared hosts and
+external Git accounts separately before retiring the old SSH key, and revoke or rotate any
+still-valid credentials it could decrypt from Git history.
 
 ### System services
 
