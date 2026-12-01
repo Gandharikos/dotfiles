@@ -58,6 +58,26 @@ in
     assert ssh.ymir.data ? RemoteForward && !(ssh.ymir.data ? IdentityAgent);
     assert ymir.home-manager.users.johnson.services.gpg-agent.enableExtraSocket;
     true;
+  athenaDeployPreflight =
+    let
+      c = systems.athena.config;
+      lib = systems.athena.lib;
+      user = c.users.users.deploy;
+      keys = user.openssh.authorizedKeys.keys;
+      allowed = c.services.openssh.settings.AllowUsers;
+    in
+    assert user.isSystemUser && user.group == "deploy" && user.extraGroups == [ ];
+    assert builtins.elem "deploy" allowed && builtins.elem "johnson" allowed;
+    assert builtins.length keys == 1 && user.openssh.authorizedKeys.keyFiles == [ ];
+    assert
+      builtins.match ''restrict,command="/nix/store/[a-z0-9]+-athena-deploy-preflight" ssh-ed25519 [^ ]+ .*'' (
+        lib.trim (builtins.head keys)
+      ) != null;
+    assert !(builtins.elem "deploy" c.nix.settings.trusted-users);
+    assert builtins.all (v: !(v.config.users.users ? deploy)) (
+      builtins.attrValues (builtins.removeAttrs systems [ "athena" ])
+    );
+    true;
   kanidmProvisioning =
     let
       c = systems.freyr.config;

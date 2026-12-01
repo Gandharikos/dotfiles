@@ -1,0 +1,37 @@
+name: Athena SSH preflight
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  preflight:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: production
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Verify deployment identity and running system
+        shell: bash
+        env:
+          PREFLIGHT_KEY: ${{ secrets.ATHENA_DEPLOY_SSH_KEY }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d)
+          trap 'rm -rf "$dir"' EXIT
+          printf '%s\n' "${PREFLIGHT_KEY:?Missing production environment secret}" > "$dir/key"
+          unset PREFLIGHT_KEY
+          awk '{print "athena", $1, $2}' secrets/johnson/core/athena.pub > "$dir/known_hosts"
+          ssh -F /dev/null -T -o BatchMode=yes -o ConnectTimeout=10 -o IdentitiesOnly=yes \
+            -i "$dir/key" -o StrictHostKeyChecking=yes -o HostKeyAlias=athena \
+            -o HostKeyAlgorithms=ssh-ed25519 -o UserKnownHostsFile="$dir/known_hosts" \
+            -o GlobalKnownHostsFile=/dev/null deploy@159.69.182.58 'id -un; readlink -e /run/current-system' > "$dir/result"
+          mapfile -t lines < "$dir/result"
+          [[ ${#lines[@]} == 2 && ${lines[0]} == deploy && ${lines[1]} == /nix/store/*-nixos-system-athena-* ]]
+          printf 'Authenticated as %s; running system: %s\n' "${lines[@]}"

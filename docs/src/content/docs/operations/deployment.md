@@ -134,6 +134,45 @@ just deploy <host>
 The deploy command records the remote system generation before and after the switch, then prints a
 closure diff when the generation changes.
 
+### Athena: recovery gate before separating CI from human SSH access
+
+Before changing `AllowUsers`, authorized keys, or CI credentials, log in through the Hetzner console
+and verify administrative access independently of SSH. Record `readlink -e /run/current-system` and
+`sudo nix-env --list-generations -p /nix/var/nix/profiles/system` so you know which generation to
+restore. Keep the console open for the first test activation.
+
+From the repository root on the management Mac, run this in Bash. Insert only the named key for each
+run. The host key comes from the existing CI pin; no agent, SSH multiplexing, or client forwarding
+is involved. Replace `id_janus` if your chosen spare has another name.
+
+```bash
+(
+  set -eu
+  pin=$(mktemp)
+  trap 'rm -f "$pin"' EXIT
+  awk '{print "athena", $1, $2}' secrets/johnson/core/athena.pub > "$pin"
+  for key in id_aegis id_janus; do
+    read -r -p "Insert $key, then press Enter: " _
+    ssh -F /dev/null -S none -T -o IdentityAgent=none -o IdentitiesOnly=yes \
+      -i "$HOME/.ssh/$key" -o HostKeyAlias=athena -o HostKeyAlgorithms=ssh-ed25519 \
+      -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$pin" -o GlobalKnownHostsFile=/dev/null \
+      johnson@159.69.182.58 'id -un; readlink -e /run/current-system'
+  done
+)
+```
+
+Both runs must report `johnson` and the expected generation. Stop if either login or console
+recovery fails. For the subsequent read-only CI preflight, prepare a **new Athena-only public key**
+and a GitHub `production` environment restricted to the protected deployment branch with required
+approval. Store the matching private key only as the environment secret `ATHENA_DEPLOY_SSH_KEY`, not
+as a repository-wide secret or a replacement for `DEPLOY_SSH_KEY`.
+
+After separately approving and activating the Athena account change, manually run **Athena SSH
+preflight** from `main`. Its key is restricted to a server-side command that prints `deploy` and
+`/run/current-system`'s resolved store path. It does not grant a shell, forwarding or sudo. The
+workflow does not build or switch generations. Leave the existing deployment and human login
+policies unchanged until the preflight succeeds.
+
 ## Checks
 
 ```bash
