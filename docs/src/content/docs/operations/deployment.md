@@ -173,6 +173,48 @@ preflight** from `main`. Its key is restricted to a server-side command that pri
 workflow does not build or switch generations. Leave the existing deployment and human login
 policies unchanged until the preflight succeeds.
 
+### Athena: rehearse a release and return to generation 166
+
+Generation 166 is the 26.11 system with the restricted CI user, **not** the current `main`
+configuration. The
+[read-only CI preflight](https://github.com/Gandharikos/dotfiles/actions/runs/46626380588) validated
+that user on the same closure before it became the default. The rehearsal fixture
+(`tests/fixtures/athena-deploy-rehearsal.nix`) must reproduce that exact baseline or evaluation
+fails. Its only trial change is `/etc/athena-deploy-rehearsal`; no marker is imported by normal host
+builds. Freyr is not a rehearsal target.
+
+1. Dispatch **Prepare Athena rollback rehearsal** on `main`. The Linux build job has no production
+   environment or SSH key. It records the commit, both store paths, and a SHA-256 receipt over the
+   new runtime paths, their NAR hashes and references. It does **not** publish the system closure as
+   a public GitHub artifact.
+2. On a trusted Linux builder at the same commit, build and compare before approving `production`:
+
+   ```bash
+   fixture=tests/fixtures/athena-deploy-rehearsal.nix
+   nix --extra-experimental-features pipe-operators build -f "$fixture" baseline -o rehearsal-base
+   nix --extra-experimental-features pipe-operators build -f "$fixture" candidate -o rehearsal-candidate
+   bash scripts/athena-rehearsal-receipt.sh "$(readlink -e rehearsal-base)" "$(readlink -e rehearsal-candidate)"
+   ```
+
+   Stop on **any** mismatch; a store path alone is not proof of identical build output. Approval
+   authorizes one operator-run test and rollback, not an unattended root command. A green approval
+   job does not mean Athena has changed.
+
+3. Stage the approved closure delta over authenticated transport. On Athena, check that **both**
+   `/run/current-system` and `/nix/var/nix/profiles/system` resolve to the approved baseline. Verify
+   imported objects and recompute the receipt on the target. Keep a console and a separate
+   management session available. Dry-activate the exact trial path; review the service list and arm
+   a bounded rollback to the exact baseline before running
+   `sudo "$trial/bin/switch-to-configuration" test`. Do not set the system profile or dispatch the
+   ordinary Deploy workflow.
+4. Verify `/run/current-system` is the approved trial, the marker contains
+   `athena deployment rehearsal v1`, the default profile is unchanged, a fresh SSH connection
+   succeeds and SMTP answers. **Actually roll back** with
+   `sudo "$base/bin/switch-to-configuration" test`. Verify the running and default paths are both
+   generation 166 again, the marker is absent, and repeat the SSH and mail checks. Clear the
+   fallback timer only after confirming recovery. Record the run URL, receipt, paths and
+   observations; this rehearses system configuration, not data restoration.
+
 ## Checks
 
 ```bash

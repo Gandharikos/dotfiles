@@ -1,0 +1,56 @@
+name: Prepare Athena rollback rehearsal
+
+on: workflow_dispatch
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    outputs:
+      trial: ${{ steps.build.outputs.trial }}
+      receipt: ${{ steps.build.outputs.receipt }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: cachix/install-nix-action@v32
+        with:
+          github_access_token: ${{ secrets.GITHUB_TOKEN }}
+          extra_nix_config: |
+            experimental-features = nix-command flakes pipe-operators
+      - name: Build marker-only trial against generation 166
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          fixture=tests/fixtures/athena-deploy-rehearsal.nix
+          nix build --out-link "$RUNNER_TEMP/baseline" -f "$fixture" baseline
+          nix build --out-link "$RUNNER_TEMP/candidate" -f "$fixture" candidate
+          base=$(readlink -e "$RUNNER_TEMP/baseline")
+          trial=$(readlink -e "$RUNNER_TEMP/candidate")
+          receipt=$(bash scripts/athena-rehearsal-receipt.sh "$base" "$trial")
+          printf 'trial=%s\nreceipt=%s\n' "$trial" "$receipt" >> "$GITHUB_OUTPUT"
+          {
+            printf '### Athena rehearsal, commit %s\n\n' "$GITHUB_SHA"
+            printf 'Baseline: %s\n\nCandidate: %s\n\nDelta SHA-256: %s\n\n' "$base" "$trial" "$receipt"
+            echo '```'
+            nix store diff-closures "$base" "$trial"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  approve:
+    name: Approve manual trial (${{ needs.build.outputs.receipt }})
+    needs: build
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Record authorization (no remote activation)
+        env:
+          TRIAL: ${{ needs.build.outputs.trial }}
+          RECEIPT: ${{ needs.build.outputs.receipt }}
+        run: |
+          printf 'Approved for a manual test and rollback only: %s, receipt %s.\n' "$TRIAL" "$RECEIPT" >> "$GITHUB_STEP_SUMMARY"
