@@ -1,13 +1,21 @@
 {
   lib,
   config,
+  pkgs,
   ...
 }:
 let
   inherit (lib.strings) optionalString;
   persist = config.dot.persistence.enable;
+  graphical = config.dot.profiles.graphical.enable;
 in
 {
+  # Include Wayland desktops even when the X server is disabled.
+  programs.ssh.enableAskPassword = lib.mkIf graphical (lib.mkDefault true);
+  environment.sessionVariables.SSH_ASKPASS_REQUIRE = lib.mkIf (
+    graphical && config.programs.ssh.enableAskPassword
+  ) (lib.mkDefault "prefer");
+
   programs.ssh.knownHosts = {
     "github.com" = {
       # Published at https://api.github.com/meta.
@@ -31,7 +39,9 @@ in
     allowSFTP = true;
 
     settings = {
-      Banner = "/etc/ssh/banner";
+      Banner = pkgs.writeText "ssh-banner" ''
+        Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
+      '';
 
       PermitRootLogin = "no";
 
@@ -101,10 +111,6 @@ in
       }
     ];
   };
-
-  environment.etc."ssh/banner".text = ''
-    Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
-  '';
 
   # yubikey login / sudo
   security.pam = {

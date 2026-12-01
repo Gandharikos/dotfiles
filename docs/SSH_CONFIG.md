@@ -93,6 +93,14 @@ authorized keys. Server-side hardware support is not required to verify a FIDO2 
 
 ## Generate a new FIDO2 key only when replacing hardware
 
+### SSH PIN prompts on NixOS desktops
+
+Graphical NixOS hosts use the configured OpenSSH askpass helper with `SSH_ASKPASS_REQUIRE=prefer`. A
+local terminal with `WAYLAND_DISPLAY` or `DISPLAY` prefers a dialog; an interactive TTY or an SSH
+session without a display still prompts in the terminal. The display environment belongs to the
+client, not the destination host. After switching, start a fresh login session to pick up the
+variables. This does not configure GPG pinentry or change SSH authentication methods.
+
 ### Generate keys for each YubiKey
 
 ```bash
