@@ -48,8 +48,8 @@ Filesystem declarations remain owned by Disko. The verified disk path and manage
 specified directly in `config.nix`; there is no `dot.hardware.heimdall` option layer or confirmation
 flag. Generating this file reads hardware only; it does not install or activate a system.
 
-The opt-in `modules/nixos/profiles/router/default.nix` profile provides a lightweight environment
-for router hardware. Heimdall enables it with `dot.profiles.router.enable = true`: powersave CPU
+The opt-in `modules/nixos/profiles/gateway/default.nix` profile provides a lightweight environment
+for gateway hardware. Heimdall enables it with `dot.profiles.gateway.enable = true`: powersave CPU
 governor, no automatic powertop tuning, one concurrent Nix build with two cores, empty NIX_PATH and
 only the pinned nixpkgs registry entry. It defaults to minimal/headless operation with zram and
 network diagnostic tools, with Plymouth, application hosting, persistence and YubiKey support off.
@@ -65,7 +65,7 @@ trust remain forced policies; link-specific DNS is still configurable.
 Other hosts are unchanged unless they enable the profile. Disk layout, bootloader, Secure Boot,
 interface matching, link settings, IP family selection, addresses, SSH, Tailscale and user
 configuration remain host-owned. In particular, Heimdall's IPv4-only management link is not imposed
-on other router hosts.
+on other gateway hosts.
 
 The host-scoped maintenance module retains fixes for the four-core CPU's kernel parameters and an
 unsupported systemd service setting. The shared Disko helper's optional disk-swap setting is
@@ -116,7 +116,7 @@ with LAN and Tailnet SSH plus direct HTTPS, and switched as generation 8 at 01:3
 
 This is the preferred minimal rollback baseline. A temporary loopback-only SSH download tunnel was
 removed after the repair restored normal direct downloads. A regression assertion now requires
-loopback-only trust for router-profile hosts.
+loopback-only trust for gateway-profile hosts.
 
 `hosts/heimdall/sing-box.nix` is imported and reuses ymir's shared profile and encrypted node seed.
 The first attempt blocked while downloading remote rule sets before opening DNS/proxy listeners, and

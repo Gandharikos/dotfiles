@@ -65,7 +65,7 @@
       cpu = "intel";
       ethernetDevices = [ ];
     };
-    profiles.router.enable = true;
+    profiles.gateway.enable = true;
     boot = {
       loader = "systemd-boot";
       secureBoot = false;

@@ -5,10 +5,10 @@
   ...
 }:
 {
-  options.dot.profiles.router.enable =
-    lib.mkEnableOption "a lightweight base environment for router hardware, without enabling routing";
+  options.dot.profiles.gateway.enable =
+    lib.mkEnableOption "a lightweight base environment for gateway hardware, without enabling routing";
 
-  config = lib.mkIf config.dot.profiles.router.enable {
+  config = lib.mkIf config.dot.profiles.gateway.enable {
     dot = {
       profiles = {
         server.enable = lib.mkDefault true;
