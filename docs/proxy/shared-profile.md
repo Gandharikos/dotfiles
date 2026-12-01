@@ -100,15 +100,16 @@ decrypted values into Nix options, templates, command arguments or Git.
   `127.0.0.1:${profile.ports.controller}` without enabling Funnel. The service is named
   `<backend>-tailnet-webui`; controller authentication remains required. Serve follows
   `proxy.autoStart`; disabling it leaves the unit manual, as with the sing-box refresh timer. The
-  readiness fix waits for native `BackendState=Running` before publishing Serve: at most 30
-  read-only status calls, each limited to two seconds, with one-second gaps. The unit has a
-  120-second startup timeout and retries failures after 30 seconds. The helper never logs status
-  payloads, invokes login/up, resets Serve or changes identities. This fix is deployed on Heimdall
-  in generation 23; the AdGuard guide records the generation-22 failure and guarded deployment. A
-  subsequent [host restart](../heimdall/reboot-validation.md) recovered the proxy panel without
-  manual intervention or automatic retries. Generation 24 separately gated AdGuard on LAN IPv4
-  readiness and passed another normal restart without retries. These bounded tests do not prove
-  arbitrary delayed-network or power-loss recovery.
+  unit runs `tailscale wait --timeout=90s` before publishing Serve. With a native TUN this waits for
+  the system daemon to be Running and its Tailnet IP to be present on an interface. A nonzero exit
+  skips publication; the unit retains its 120-second startup timeout and retries failures after 30
+  seconds. Waiting does not log in, reset Serve or modify the embedded proxy identity. Heimdall
+  generation 23 used an earlier Python check for `BackendState=Running`, not the native wait
+  command; the AdGuard guide records the generation-22 failure and guarded deployment. A subsequent
+  [host restart](../heimdall/reboot-validation.md) recovered the proxy panel without manual
+  intervention or automatic retries. Generation 24 separately gated AdGuard on LAN IPv4 readiness
+  and passed another normal restart without retries. These bounded tests do not prove arbitrary
+  delayed-network or power-loss recovery.
 - Tailnet options, validation and Serve live in
   `modules/nixos/networking/proxy/tailnet-profile.nix`.
 - The proxy uses route table 2022 with policy priorities starting at 9000. System Tailscale owns

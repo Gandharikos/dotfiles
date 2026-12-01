@@ -106,7 +106,10 @@ in
         && builtins.elem "${backend}.service" cfg.systemd.services.${webUIService}.after
         && cfg.systemd.services.${webUIService}.requires == [ "tailscaled.service" ]
         && cfg.systemd.services.${webUIService}.partOf == [ "tailscaled.service" ]
-        && lib.hasInfix "scripts/tailscale-wait-running.py" cfg.systemd.services.${webUIService}.preStart
+        &&
+          cfg.systemd.services.${webUIService}.serviceConfig.ExecStartPre == [
+            "${lib.getExe cfg.services.tailscale.package} wait --timeout=90s"
+          ]
         && cfg.systemd.services.${webUIService}.serviceConfig.TimeoutStartSec == "120s"
         && cfg.systemd.services.${webUIService}.serviceConfig.Restart == "on-failure"
         && cfg.systemd.services.${webUIService}.serviceConfig.RestartSec == "30s"
