@@ -5,10 +5,9 @@
 **STATUS: KEEP `mutable=true` FOR NOW**
 
 `ymir` already runs the NixOS overlay `/etc` implementation, but with a writable upper layer. The
-pinned nixpkgs option defaults to that Stage 1 state, and the repository prepares Userborn to keep
-its account database under persistent `/var/lib/nixos` after the next boot. Do not set
-`mutable = false` until the blockers below have been remediated and a fresh Stage 1 boot has been
-audited.
+pinned nixpkgs option defaults to that Stage 1 state. Moving Userborn's account database to
+persistent `/var/lib/nixos` is proposed, not configured. Do not set `mutable = false` until the
+blockers below have been remediated and a fresh Stage 1 boot has been audited.
 
 Immutable `/etc` is primarily a declarative-state and configuration-drift feature. It is **not a
 complete security boundary against root**. A sufficiently privileged process can still attack the
@@ -65,15 +64,15 @@ system.etc.overlay.enable = true;
 At the pinned nixpkgs revision, `system.etc.overlay.mutable` defaults to `true`; it is intentionally
 left at that default during Stage 1.
 
-For `ymir`, Stage 1 also declares:
+Proposed for `ymir` only (the `users.mutableUsers` setting is already in effect):
 
 ```nix
 services.userborn.passwordFilesLocation = "/var/lib/nixos";
 users.mutableUsers = false;
 ```
 
-The live system will continue using `/etc` as Userborn's backing directory until it boots the new
-configuration. `/var/lib` is already preserved wholesale, so `/var/lib/nixos` is persistent.
+Without an explicit change, another boot still uses `/etc` as Userborn's backing directory.
+`/var/lib` is already preserved wholesale, so `/var/lib/nixos` is persistent.
 
 The system uses Preservation, not Impermanence:
 
@@ -138,7 +137,34 @@ A read-only simulation generated all five account files from the active Userborn
 temporary directory. `passwd`, `group`, `shadow`, `subuid`, and `subgid` were byte-identical to the
 live files, including all UID/GID and subordinate-ID allocations. No account file was modified.
 
-## Live `/etc` audit
+## Stage 1 re-audit — 2026-12-01
+
+The booted and current generations differed. These observations cover one boot, including live
+switches; they are not a clean cold-boot acceptance test. No credential contents were inspected.
+
+- The `/etc` overlay was writable. The running Userborn unit's final argument and the repository's
+  evaluated `passwordFilesLocation` were both `/etc`. Existing files in `/var/lib/nixos` do not
+  establish that they are active. The original audit commit `cdf36779` changed documentation only.
+- `/.rw-etc/upper/{credstore,credstore.encrypted,tpm2_pkcs11}` each had zero descendants in a
+  privileged metadata-only count. The running tmpfiles configuration declares the credential
+  directories `0700 root:root` and the TPM directory `2770 root:tss`. This explains the expected
+  directories, not whether applications will write into them later.
+- `/etc/machine-id`, `/etc/asusd` and NetworkManager's connections directory were separate writable
+  persistent mounts. TuneD and automatic-timezoned were active. Mullvad was disabled in the flake
+  and `mullvad-daemon.service` was not installed; its historical blocker does not apply unless
+  re-enabled. There were no failed system units at inspection time.
+
+**Account-only trial design (not deployed):** keep the overlay writable; change only Userborn's
+backing directory on `ymir`. An evaluation with a temporary module override produced `/etc` links
+for passwd/group/shadow and mounts for subuid/subgid, all pointing to `/var/lib/nixos`. Before any
+boot trial, inventory existing allocations and back up existing backing files privately with
+ownership and permissions intact. Do not overwrite or delete them as preparation. Retain a known
+good boot generation and independent console/LUKS recovery. After an explicitly scheduled boot,
+verify backing paths, UID/GID and subordinate ranges, login, privilege escalation, SSH and failed
+units. Stop on any mismatch and boot the previous generation; rolling back the system does not roll
+back `/persist`. Do not combine this trial with immutable mode or networking changes.
+
+## Historical `/etc` audit (superseded where noted above)
 
 At audit time, `findmnt` showed:
 
@@ -174,7 +200,8 @@ incompatibilities are unresolved. Therefore the readiness criteria for Stage 2 a
 
 - Live before the next boot: account originals are under the writable overlay and individually
   bind-mounted read-only by Userborn.
-- Staged Stage 1: originals are generated under `/var/lib/nixos`, which is backed by `/persist`.
+- Proposed Stage 1 trial: originals are generated under `/var/lib/nixos`, which is backed by
+  `/persist`.
 - `users.mutableUsers = false`; existing UID/GID allocations are unchanged.
 
 ### Machine identity
@@ -207,7 +234,7 @@ Other relevant network state:
 
 - iwd state uses `/var/lib/iwd` and is covered by persistent `/var/lib`;
 - Tailscale uses `/var/lib/tailscale` and `/run/tailscale`;
-- Mullvad remains a blocker because its persistent state is under `/etc/mullvad-vpn`;
+- when enabled, Mullvad expects persistent state under `/etc/mullvad-vpn`;
 - SSH listens through the NixOS OpenSSH socket configuration and uses key-only authentication.
 
 ### SSH and SOPS
@@ -289,7 +316,7 @@ Also verify Bluetooth, Mullvad, Docker, fwupd, Secure Boot and measured boot whe
 1. Complete and validate the Userborn backing-location transition after a real boot.
 2. Migrate NetworkManager profiles without exposing Wi-Fi credentials or losing connectivity.
 3. Resolve asusd's runtime configuration writes.
-4. Resolve Mullvad's hard-coded `/etc` state.
+4. If Mullvad is re-enabled, resolve its hard-coded `/etc` state.
 5. Relocate or replace TuneD runtime state.
 6. Replace automatic timezone mutation with a declarative or runtime-only design.
 7. Verify machine-id is stable and presented read-only.
