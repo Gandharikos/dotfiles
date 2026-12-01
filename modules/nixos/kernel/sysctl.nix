@@ -19,8 +19,8 @@
     # Disable it, since we don't need it, and is a potential security concern.
     "kernel.sysrq" = 0;
 
-    # Restrict ptrace() usage to processes with a pre-defined relationship
-    # (e.g., parent/child)
+    # Yama mode 3 denies ptrace attach and PTRACE_TRACEME, even for root.
+    # Once set, this mode cannot be changed until reboot.
     "kernel.yama.ptrace_scope" = 3;
 
     # Hide kptrs even for processes with CAP_SYSLOG
