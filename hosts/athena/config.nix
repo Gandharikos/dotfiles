@@ -115,6 +115,7 @@ in
           postgresql.enable = true;
           mailserver = {
             enable = true;
+            mtaSts.enable = true;
             delivery = {
               mode = "direct";
               relay = {

@@ -51,6 +51,26 @@ The DKIM private key stays under `/var/lib/mailserver/dkim`, owned by Rspamd. Co
 public key with DNS without printing or copying the private key. Do not regenerate this key as part
 of a delivery-mode change.
 
+## Inbound MTA-STS pilot (testing only)
+
+Athena's Caddy configuration serves a static policy at
+`https://mta-sts.huwenqiang.dev/.well-known/mta-sts.txt`: `mode: testing`, MX `mx.huwenqiang.dev`,
+`max_age: 3600`. This is for **external senders**; it changes neither outbound Postfix policy nor
+inbound DANE. Enabling the vhost does not publish DNS or put the policy into enforcement.
+
+1. In Cloudflare, point `mta-sts.huwenqiang.dev` at the public Caddy endpoint. After activation,
+   verify the HTTPS URL from outside: valid certificate for the policy host, HTTP 200 without a
+   redirect, `text/plain`, and all four policy lines. Verify `dig +short MX huwenqiang.dev` and
+   independently check SMTP STARTTLS on port 25, including the MX certificate name and chain on both
+   address families.
+2. Set up a monitored TLS-RPT recipient before requesting reports via `_smtp._tls` TXT
+   (`v=TLSRPTv1; rua=mailto:<report-address>`). Only after verifying the policy endpoint, publish
+   `_mta-sts.huwenqiang.dev` TXT, e.g. `v=STSv1; id=pilot01`. DNS records are managed separately.
+3. Review reports through normal mail traffic before considering enforcement in a separate change.
+   On any policy change publish a new `id`. To withdraw a published policy, serve `mode: none` with
+   a new ID and keep DNS and HTTPS available until previously cached policies expire; removing the
+   vhost or reverting a generation alone does not invalidate sender caches.
+
 ## Inbound DANE
 
 Cloudflare is both the registrar and authoritative DNS provider for `huwenqiang.dev`. DNSSEC must be

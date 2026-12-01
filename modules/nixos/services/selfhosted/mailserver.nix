@@ -38,6 +38,8 @@ in
         description = "FQDN used by SMTP and IMAP services.";
       };
 
+      mtaSts.enable = lib.mkEnableOption "the inbound MTA-STS testing policy via Caddy";
+
       storagePath = mkOption {
         type = str;
         default = "/var/lib/mailserver/vmail";
@@ -312,6 +314,22 @@ in
           '';
         };
 
+        caddy.virtualHosts."mta-sts.${domain}" = mkIf cfg.mtaSts.enable {
+          extraConfig =
+            let
+              policyRoot = pkgs.writeTextDir ".well-known/mta-sts.txt" ''
+                version: STSv1
+                mode: testing
+                mx: ${cfg.fqdn}
+                max_age: 3600
+              '';
+            in
+            ''
+              root * ${policyRoot}
+              file_server
+            '';
+        };
+
         caddy.virtualHosts."http://${cfg.fqdn}" = mkIf config.dot.selfhosted.services.caddy.enable {
           extraConfig = ''
             root * ${acmeWebroot}
@@ -337,6 +355,10 @@ in
       };
 
       assertions = [
+        {
+          assertion = !cfg.mtaSts.enable || selfhosted.services.caddy.enable;
+          message = "The inbound MTA-STS policy requires dot.selfhosted.services.caddy.enable.";
+        }
         {
           assertion = !relayEnabled || cfg.delivery.relay.host != "";
           message = "dot.selfhosted.services.mailserver.delivery.relay.host must be set when delivery.mode is relay.";
