@@ -167,7 +167,7 @@ selection. `identityfile none` suppresses OpenSSH's default software key files.
 The following host aliases are pre-configured:
 
 ```bash
-ssh heimdall  # → 192.168.8.2:22 (home LAN management)
+ssh heimdall  # → heimdall.local:22 (home LAN management)
 ssh loki      # → localhost:10022 (MicroVM, run on ymir)
 ssh sigurd    # → sigurd.local
 ssh ymir      # → ymir.local
@@ -189,10 +189,10 @@ console (`ssh-keygen -lf /etc/ssh/ssh_host_ed25519_key.pub`), then remove the ol
 `ssh-keygen -R '[localhost]:10022' -f ~/.ssh/known_hosts_loki` and reconnect. Do not accept a key
 change based only on the fingerprint presented over the SSH connection.
 
-The `heimdall` alias pins the home-LAN management address rather than relying on bare-name DNS. It
-does not select a Tailnet exit or establish remote Tailnet SSH access. Outside the home LAN, use a
-separately verified management path; do not bypass host-key verification if another network also
-uses `192.168.8.2`. See the [LAN gateway record](heimdall/lan-gateway.md) for activation scope.
+The `heimdall` alias uses the LAN name `heimdall.local`, not Tailscale SSH. If mDNS is unavailable
+on the home LAN, use `ssh -o HostName=192.168.8.2 -o StrictHostKeyChecking=yes heimdall` with the
+previously verified IP host key. See the [LAN gateway record](heimdall/lan-gateway.md) for
+activation scope.
 
 ## Usage Examples
 

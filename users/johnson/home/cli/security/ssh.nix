@@ -98,9 +98,8 @@ in
             HostName = mkDefault "eir.local";
           };
 
-          # LAN management must not depend on short-name DNS or Tailnet SSH checks.
           "heimdall" = {
-            HostName = mkDefault "192.168.8.2";
+            HostName = mkDefault "heimdall.local";
           };
 
           "tyr" = {
