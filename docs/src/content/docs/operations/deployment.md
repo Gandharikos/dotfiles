@@ -215,6 +215,25 @@ builds. Freyr is not a rehearsal target.
    fallback timer only after confirming recovery. Record the run URL, receipt, paths and
    observations; this rehearses system configuration, not data restoration.
 
+#### Observed rehearsal: 2026-12-01 (UTC)
+
+[Run 46629893682](https://github.com/Gandharikos/dotfiles/actions/runs/46629893682) built commit
+`fd77cb54`; `Gandharikos` approved the `production` job. CI, Ymir and Athena agreed on the delta
+receipt `81dc2c5d125bc2db54bb5eaf82087e6a1f0423900ea0e188897ea573963336fe`. Athena verified all four
+new store objects before activation. The tested endpoints were:
+
+```text
+baseline  /nix/store/ipjqbpwl06hhaxdvpm1572w9d9slxd8d-nixos-system-athena-26.11.20261121.2786a2a
+trial     /nix/store/xvh8yq0xw2vxc0aw4z55pc5463lmiyh2-nixos-system-athena-26.11.20261121.2786a2a
+```
+
+The operator test-activated the trial, observed the expected marker, then explicitly test-activated
+the baseline and verified the marker was gone. The default profile stayed at generation 166. Fresh
+Tailscale SSH sessions succeeded in both states, local SMTP returned `220 mx.huwenqiang.dev`, and
+the invocation IDs of Postfix, Dovecot, Caddy, PostgreSQL and `sshd.socket` matched their pre-trial
+values. The fallback timer was stopped after recovery. No reboot, end-to-end mail delivery, or data
+restore was tested. The CI user remained read-only; Freyr was not involved.
+
 ## Checks
 
 ```bash
