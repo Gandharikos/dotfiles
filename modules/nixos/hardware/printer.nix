@@ -6,12 +6,11 @@
 let
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
-  inherit (config.dot.device) hasPrinter;
 in
 {
-  options.dot.device.hasPrinter = mkEnableOption "Whether has printer support";
+  options.dot.device.capabilities.printer = mkEnableOption "printer support";
 
-  config = mkIf hasPrinter {
+  config = mkIf config.dot.device.capabilities.printer {
     services.printing = {
       enable = true;
       startWhenNeeded = true;

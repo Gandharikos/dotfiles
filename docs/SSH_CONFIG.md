@@ -17,9 +17,9 @@ Home Manager SSH configuration supporting:
 YubiKey names and serial numbers are defined together in `modules/common/dot/yubikey.nix`:
 
 ```nix
-dot.yubikey = {
-  enable = true;
-  devices = {
+dot.device = {
+  capabilities.yubikey = true;
+  yubikeys = {
     aegis.serial = "29642951";
     janus.serial = "30805408";
     mimir.serial = "32226619";
@@ -47,7 +47,7 @@ In a host configuration, set the Home Manager options for the user:
 ```
 
 Inside a Home Manager module under `users/johnson/home/`, use `my.ssh` and `my.security.gpg`
-directly. The `dot.yubikey` label configuration above remains a system option.
+directly. The `dot.device.yubikeys` label configuration above remains a system option.
 
 ### Step 3: Rebuild System
 
@@ -80,16 +80,16 @@ my.ssh.enableFido2 = true;
 
 - ⭐⭐⭐⭐⭐ Maximum security
 - ⚠️ Must have YubiKey to SSH
-- SSH uses `dot.yubikey.devices` to match the inserted card's serial to `~/.ssh/id_<name>`.
+- SSH uses `dot.device.yubikeys` to match the inserted card's serial to `~/.ssh/id_<name>`.
 - It does not try other handles or fall back to a default software SSH key.
 
 ### Clients without local hardware
 
 When managed SSH is enabled and `my.ssh.enableFido2 = false` (the default when
-`dot.yubikey.enable = false`), the client uses `~/.ssh/id_ed25519` as its default identity file.
-Provision that key on the client and authorize its public key only on the destinations that need it.
-This option does not install a private key or change Garden's server-side authorized keys.
-Server-side hardware support is not required to verify a FIDO2 SSH signature.
+`dot.device.capabilities.yubikey = false`), the client uses `~/.ssh/id_ed25519` as its default
+identity file. Provision that key on the client and authorize its public key only on the
+destinations that need it. This option does not install a private key or change Garden's server-side
+authorized keys. Server-side hardware support is not required to verify a FIDO2 SSH signature.
 
 ## Generate a new FIDO2 key only when replacing hardware
 

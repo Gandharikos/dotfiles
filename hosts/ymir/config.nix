@@ -101,9 +101,11 @@
     device = {
       cpu = "amd";
       gpu = "nvidia";
-      hasBluetooth = true;
-      hasPrinter = false;
-      hasTPM = true;
+      capabilities = {
+        bluetooth = true;
+        printer = false;
+        tpm = true;
+      };
       # ethernetDevices = [ "wlp2s0" ]; # ymir wifi device
       monitors = [
         {

@@ -6,12 +6,11 @@
 let
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
-  cfg = config.dot.device;
 in
 {
-  options.dot.device.hasTPM = mkEnableOption "Whether the system has tpm support";
+  options.dot.device.capabilities.tpm = mkEnableOption "TPM 2.0 support";
 
-  config = mkIf cfg.hasTPM {
+  config = mkIf config.dot.device.capabilities.tpm {
     security.tpm2 = {
       # enable Trusted Platform Module 2 support
       enable = true;

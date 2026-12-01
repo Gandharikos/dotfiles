@@ -76,7 +76,6 @@ in
       };
       vpn.enable = false;
     };
-    yubikey.enable = false;
     persistence.enable = false;
     users.johnson.home.my = {
       direnv.enable = lib.mkForce false;

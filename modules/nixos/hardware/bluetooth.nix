@@ -6,12 +6,11 @@
 let
   inherit (lib.modules) mkIf;
   inherit (lib.options) mkEnableOption;
-  cfg = config.dot.device;
 in
 {
-  options.dot.device.hasBluetooth = mkEnableOption "Whether the system has bluetooth support";
+  options.dot.device.capabilities.bluetooth = mkEnableOption "Bluetooth support";
 
-  config = mkIf cfg.hasBluetooth {
+  config = mkIf config.dot.device.capabilities.bluetooth {
     # enable bluetooth & gui paring tools - blueman
     # or you can use cli:
     # $ bluetoothctl

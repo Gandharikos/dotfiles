@@ -22,6 +22,7 @@ in
       }
     ];
 
+    dot.device.capabilities.yubikey = lib.mkDefault false;
     dot.profiles = {
       server.enable = lib.mkDefault true;
       headless.enable = lib.mkDefault true;

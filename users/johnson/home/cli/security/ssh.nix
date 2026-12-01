@@ -26,7 +26,7 @@ let
       value = gpgAgentForwardingSettings;
     })
     |> builtins.listToAttrs;
-  yubikeys = osConfig.dot.yubikey.devices;
+  yubikeys = osConfig.dot.device.yubikeys;
   secretsCore = lib.dot.getFile "secrets/johnson/core";
   hasSecretsCore = builtins.pathExists secretsCore;
   keysDir = secretsCore + "/keys";
@@ -50,7 +50,7 @@ in
     };
 
     enableFido2 = mkEnableOption "YubiKey FIDO2 SSH authentication" // {
-      default = osConfig.dot.yubikey.enable;
+      default = osConfig.dot.device.capabilities.yubikey;
       description = ''
         Enable YubiKey FIDO2 SSH authentication.
         Select the configured security-key handles for outgoing connections.

@@ -35,9 +35,12 @@ in
 
       device = {
         gpu = mkDefault null;
-        hasBluetooth = mkDefault false;
-        hasPrinter = mkDefault false;
-        hasTPM = mkDefault false;
+        capabilities = {
+          bluetooth = mkDefault false;
+          printer = mkDefault false;
+          tpm = mkDefault false;
+          yubikey = mkDefault false;
+        };
       };
 
       keyboard = {

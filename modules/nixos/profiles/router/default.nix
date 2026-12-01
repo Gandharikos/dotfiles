@@ -18,7 +18,7 @@
       };
       boot.plymouth.enable = lib.mkDefault false;
       persistence.enable = lib.mkDefault false;
-      yubikey.enable = lib.mkDefault false;
+      device.capabilities.yubikey = lib.mkDefault false;
       services.zram.enable = lib.mkDefault true;
       networking = {
         proxy.enable = lib.mkDefault false;

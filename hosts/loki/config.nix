@@ -10,8 +10,6 @@
 
     kernel.packages = pkgs.linuxPackages;
 
-    yubikey.enable = false;
-
     networking.fail2ban.enable = false;
     services.zfs.enable = false;
   };

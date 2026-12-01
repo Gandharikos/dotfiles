@@ -7,12 +7,12 @@ let
   inherit (lib.types) attrsOf strMatching submodule;
 in
 {
-  options.dot.yubikey = {
-    enable = mkEnableOption "YubiKey support" // {
+  options.dot.device = {
+    capabilities.yubikey = mkEnableOption "YubiKey support" // {
       default = true;
     };
 
-    devices = mkOption {
+    yubikeys = mkOption {
       type = attrsOf (submodule {
         options.serial = mkOption {
           type = strMatching "[0-9]+";
@@ -34,9 +34,9 @@ in
             builtins.attrNames devices
           )
         then
-          throw "dot.yubikey.devices names must be safe SSH handle names (letters, digits, underscores and hyphens)."
+          throw "dot.device.yubikeys names must be safe SSH handle names (letters, digits, underscores and hyphens)."
         else if builtins.length serials != builtins.length (lib.unique serials) then
-          throw "dot.yubikey.devices serial numbers must be unique."
+          throw "dot.device.yubikeys serial numbers must be unique."
         else
           devices;
       description = "YubiKeys by SSH handle name, with a unique serial number per device.";

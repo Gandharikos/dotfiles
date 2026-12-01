@@ -22,10 +22,9 @@
       wget
       # keep-sorted end
     ]
-    ++ lib.optionals config.dot.yubikey.enable [
+    ++ lib.optionals config.dot.device.capabilities.yubikey [
       yubikey-manager # CLI-based authenticator tool, accessed via `ykman`
       yubikey-personalization
       age-plugin-yubikey
-      pam_u2f # For YubiKey with sudo
     ];
 }

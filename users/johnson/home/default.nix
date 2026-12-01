@@ -168,7 +168,7 @@ in
     ripgrep.enable = true;
 
     ssh.gpgAgentForwarding = {
-      enable = osConfig.dot.yubikey.enable;
+      enable = osConfig.dot.device.capabilities.yubikey;
       hosts = [ "ymir" ];
     };
 

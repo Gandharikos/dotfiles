@@ -33,9 +33,11 @@
     device = {
       cpu = "intel";
       gpu = "nvidia";
-      hasBluetooth = true;
-      hasPrinter = false;
-      hasTPM = true;
+      capabilities = {
+        bluetooth = true;
+        printer = false;
+        tpm = true;
+      };
     };
   };
 }

@@ -22,7 +22,10 @@ in
       device = {
         gpu = null;
         cpu = null;
-        hasTPM = false;
+        capabilities = {
+          tpm = false;
+          yubikey = mkForce false;
+        };
       };
       kernel.tweaks.enable = true;
       boot = {
@@ -47,7 +50,6 @@ in
       services.oomd.enable = mkForce false;
       persistence.enable = mkForce false;
       # TODO: so many things rely on yubikey, so It should enable no WSL too
-      yubikey.enable = mkForce false;
     };
     dot.users.${config.dot.primaryUser}.home.my.fastfetch.startOnLogin = mkDefault false;
     networking = {

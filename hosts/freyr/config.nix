@@ -11,7 +11,6 @@ in
   dot = {
     primaryUser = "johnson";
     # Do not install personal credentials on a public application server.
-    yubikey.enable = false;
     users.johnson.home.my = {
       atuin.enable = lib.mkForce false;
       git.enable = lib.mkForce false;
