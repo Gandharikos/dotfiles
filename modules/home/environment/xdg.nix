@@ -133,10 +133,4 @@ in
       associations.added = associations;
     };
   };
-
-  home.activation.createXdgExtraDirs = mkIf isLinux (
-    lib.hm.dag.entryAfter [ "writeBoundary" ] ''
-      mkdir -p ${lib.escapeShellArg config.xdg.userDirs.extraConfig.RECORDINGS}
-    ''
-  );
 }

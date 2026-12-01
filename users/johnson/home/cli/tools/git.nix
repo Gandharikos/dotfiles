@@ -237,13 +237,6 @@ in
         # gitAndTools.hub
       ];
 
-      # `programs.git` will generate the config file: ~/.config/git/config
-      # to make git use this config file, `~/.gitconfig` should not exist!
-      #
-      #    https://git-scm.com/docs/git-config#Documentation/git-config.txt---global
-      activation.removeExistingGitconfig = lib.hm.dag.entryBefore [ "checkLinkTargets" ] ''
-        rm -f ~/.gitconfig
-      '';
       activation.installForgejoCredential = lib.hm.dag.entryAfter [ "sops-nix" ] ''
         if [ -f ${forgejoSecretPath} ]; then
           forgejo_token="$(${cat'} ${forgejoSecretPath})"

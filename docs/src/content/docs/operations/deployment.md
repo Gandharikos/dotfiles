@@ -27,6 +27,13 @@ default. It can restart services and interrupt networking: it is not a build-onl
 review the changes first, then follow the network recovery gates before a network-related
 activation. Use the Darwin build command above for build-only validation on macOS.
 
+## Home Manager and existing Git settings
+
+Home Manager manages `$XDG_CONFIG_HOME/git/config` and leaves `~/.gitconfig` alone. Git reads both
+global files; for single-valued settings the latter takes precedence. If a managed setting appears
+ineffective, inspect its origin locally (e.g. `git config --show-origin --get core.editor`) and
+reconcile the conflicting entry rather than deleting the file during activation.
+
 ## Darwin Host Profiles
 
 `tyr` uses the desktop profile with GUI configuration, Karabiner keyboard remapping, and the
