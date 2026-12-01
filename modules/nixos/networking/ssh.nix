@@ -39,9 +39,11 @@ in
     allowSFTP = true;
 
     settings = {
-      Banner = pkgs.writeText "ssh-banner" ''
-        Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
-      '';
+      Banner = toString (
+        pkgs.writeText "ssh-banner" ''
+          Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
+        ''
+      );
 
       PermitRootLogin = "no";
 
