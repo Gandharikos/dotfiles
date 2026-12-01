@@ -76,10 +76,11 @@ in
       shellAliases = {
         # `home.shellAliases` contains POSIX expressions that Nushell cannot parse directly.
         n = mkForce "npm exec --";
-        dfh = mkForce "^df -h | ^grep -v tmpfs";
-        dush = mkForce "^du -sh * | ^sort -hr";
-        pscpu = mkForce "^ps aux | ^sort -nr -k 3 | ^head -10";
-        psmem = mkForce "^ps aux | ^sort -nr -k 4 | ^head -10";
+        # Nu aliases expand to a single call; `do` keeps the pipeline inside it.
+        dfh = mkForce "do { ^df -h | ^grep -v tmpfs }";
+        dush = mkForce "do { ^du -sh * | ^sort -hr }";
+        pscpu = mkForce "do { ^ps aux | ^sort -nr -k 3 | ^head -10 }";
+        psmem = mkForce "do { ^ps aux | ^sort -nr -k 4 | ^head -10 }";
       };
     };
   };
