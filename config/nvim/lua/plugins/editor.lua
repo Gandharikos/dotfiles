@@ -300,7 +300,8 @@ return {
     cmd = "CodeDiff",
     dependencies = { "MunifTanjim/nui.nvim" },
     keys = {
-      { "<leader>gD", "<cmd>CodeDiff<cr>", desc = "CodeDiff (working tree)" },
+      { "<leader>gh", "<cmd>CodeDiff<cr>", desc = "CodeDiff (working tree)" },
+      { "<leader>gH", "<cmd>CodeDiff history<cr>", desc = "CodeDiff (history)" },
     },
   },
   -- {
