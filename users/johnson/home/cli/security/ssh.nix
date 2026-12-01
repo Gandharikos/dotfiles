@@ -111,8 +111,7 @@ in
           };
 
           "ymir" = {
-            HostName = mkDefault "ymir";
-            Port = mkDefault 2222;
+            HostName = mkDefault "ymir.local";
           };
 
           "loki" = {

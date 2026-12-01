@@ -10,6 +10,21 @@ Home Manager SSH configuration supporting:
 - Per-host OpenPGP socket forwarding is independent of SSH authentication
 - Pre-configured host aliases
 
+## NixOS server policy
+
+The shared OpenSSH server refuses SSH agent forwarding (`ssh -A`). It allows remote Unix-socket
+forwarding (`RemoteForward`) for OpenPGP, but denies local forwarding to server-side Unix sockets.
+Native sshd listens on port 22. For FIDO keys it requires both user presence and user verification;
+individual authorized keys cannot waive the presence check with `no-touch-required`. This does not
+exclude ordinary public keys or configure Tailscale SSH. Use `ssh ymir` on the LAN (`ymir.local`)
+and `tailscale ssh ymir` on the Tailnet; there is no alternate native SSH port.
+
+Before activating on `ymir`, have a working local console and the previous generation available. Use
+a test activation first. From another device, open fresh, non-multiplexed connections
+(`ssh -S none`): test native LAN login with both primary and spare keys, then test Tailscale SSH
+separately. Port 2222 should no longer listen. Check the OpenPGP forward if used. If any required
+path fails, restore the previous generation from the console rather than switching permanently.
+
 ## Quick Start
 
 ### Step 1: Configure YubiKeys

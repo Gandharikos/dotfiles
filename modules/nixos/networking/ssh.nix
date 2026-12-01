@@ -31,32 +31,24 @@ in
   services.openssh = {
     enable = lib.mkDefault true;
     startWhenNeeded = true;
-    ports = [
-      22
-      2222
-    ];
+    ports = [ 22 ];
 
     allowSFTP = true;
 
     settings = {
-      Banner = toString (
-        pkgs.writeText "ssh-banner" ''
-          Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
-        ''
-      );
-
       PermitRootLogin = "no";
 
       # only allow key based logins and not password
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
+      PubkeyAuthentication = true;
+      PubkeyAuthOptions = "touch-required verify-required";
       AuthenticationMethods = "publickey";
-      AllowStreamLocalForwarding = "yes";
-      PubkeyAuthentication = "yes";
-      ChallengeResponseAuthentication = "no";
+      AllowAgentForwarding = false;
+      AllowStreamLocalForwarding = "remote";
       UsePAM = true;
       UseDns = false;
-      StreamLocalBindUnlink = "yes";
+      StreamLocalBindUnlink = true;
       X11Forwarding = false;
 
       # Use key exchange algorithms recommended by `nixpkgs#ssh-audit`
@@ -98,8 +90,15 @@ in
       ClientAliveInterval = 60;
 
       AllowUsers = config.dot.enabledUsers;
+
+      Banner = toString (
+        pkgs.writeText "ssh-banner" ''
+          Welcome to ${config.networking.hostName} @ ${config.dot.stateVersion}!
+        ''
+      );
+
     };
-    openFirewall = true;
+    openFirewall = lib.mkDefault true;
     hostKeys = [
       {
         bits = 4096;

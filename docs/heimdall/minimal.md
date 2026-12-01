@@ -30,9 +30,9 @@ now advertises exit routes with autoconnect, using the shared SOPS-managed auth 
 routes. It inherits the shared `--ssh` flag, enabling Tailscale SSH. Only the two exit defaults are
 currently advertised; no LAN subnet route is declared. Heimdall explicitly sets `exitNode = ""` to
 clear any saved exit-node selection and use its own default route. The shared default remains `null`
-(unmanaged); other hosts are unchanged. OpenSSH inherits the global ports 22 and 2222; Tailnet
-traffic still passes the host firewall rather than gaining blanket interface trust. With Tailscale
-SSH enabled, use port 2222 for ordinary OpenSSH through the Tailnet address.
+(unmanaged); other hosts are unchanged. The shared OpenSSH configuration now declares only port 22.
+Use `tailscale ssh heimdall` on the Tailnet and native OpenSSH on the LAN. Before activating, verify
+both management paths and sudo; the port 2222 checks below describe an older generation.
 
 Dedicated `.sops.yaml` rules grant Heimdall access to `secrets/services/tailscale.yaml` and
 `secrets/services/proxy.yaml`, not other shared service secrets. Recipients were updated without
@@ -82,7 +82,8 @@ observations below are historical, superseded by the bring-up notes:
 The frozen deployment source is `/nix/store/vzbphbvjjn4p0fx39m021f2yl9z130vy-source`.
 
 - Fresh, host-key-pinned ordinary SSH connections through `100.76.84.51:2222` passed after test,
-  switch and removal of the temporary SSH socket override. Native sockets listen on 22 and 2222.
+  switch and removal of the temporary SSH socket override. Native sockets listened on 22 and 2222 in
+  that generation.
 - Tailscale is running with the same node ID and IP. Tailscale SSH is enabled; DNS/routes are not
   accepted, no subnet advertisements or exit node are selected. Autoconnect and SOPS completed
   successfully; the secret is root-owned mode 0400.
