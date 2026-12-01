@@ -266,6 +266,14 @@ repl-host host=`hostname -s`:
 dev name="default":
     nix develop {{ flake }}#{{ name }}
 
+# Enter a nix-community/nix-environments shell in the current directory.
+[group('dev')]
+[no-cd]
+[no-exit-message]
+[positional-arguments]
+env name *args:
+    nix develop --no-write-lock-file "github:nix-community/nix-environments#$1" "${@:2}"
+
 [group('dev')]
 [no-exit-message]
 fmt:
