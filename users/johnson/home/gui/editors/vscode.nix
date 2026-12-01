@@ -121,10 +121,5 @@ in
         };
       };
     };
-
-    # Remove the generated extension directory before Home Manager links it again.
-    home.activation.resetVSCodium = lib.hm.dag.entryBefore [ "linkGeneration" ] ''
-      $DRY_RUN_CMD rm -rf $VERBOSE_ARG "$HOME/.vscode-oss/extensions"
-    '';
   };
 }

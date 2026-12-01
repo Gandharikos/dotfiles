@@ -5,6 +5,14 @@ description: Desktop stack and visual configuration.
 
 The desktop layer is Wayland-first and centered around reusable Home Manager and NixOS modules.
 
+## VSCodium extensions
+
+Home Manager links `~/.vscode-oss/extensions` to the extensions declared in
+`users/johnson/home/gui/editors/vscode.nix`. Leave an existing managed symlink in place during
+rebuilds. If the first activation reports that a local extensions directory already exists, close
+VSCodium, move that directory to an unused backup path, and retry. Add any extensions you want to
+keep to the Nix list; do not copy them into the read-only link target.
+
 ## Window Managers
 
 - Hyprland
