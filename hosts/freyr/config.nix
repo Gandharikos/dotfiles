@@ -41,10 +41,10 @@ in
     networking = {
       enableIPv6 = true;
       vpn.enable = false;
-      # Application host, not a gateway. Enroll once; tailscaled persists the node identity.
+      # Offer Freyr's own public uplink, not a home subnet. Keep its enrolled identity.
       tailscale = {
         enable = true;
-        role = "client";
+        role = "exit-node";
         autoConnect = false;
         acceptDns = false;
         acceptRoutes = false;

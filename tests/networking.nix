@@ -183,6 +183,25 @@ in
       assert !networkdOverride.networking.useNetworkd;
       assert !managerOverride.networking.networkmanager.enable;
       true;
+    publicExitNodes =
+      assert lib.all
+        (
+          name:
+          let
+            c = systems.${name}.config;
+          in
+          c.dot.networking.tailscale.role == "exit-node"
+          && c.dot.networking.tailscale.advertiseRoutes == [ ]
+          && lib.all (builtins.elem "--advertise-exit-node=true") [
+            c.services.tailscale.extraSetFlags
+            c.services.tailscale.extraUpFlags
+          ]
+        )
+        [
+          "athena"
+          "freyr"
+        ];
+      true;
     hostOwnershipPreserved =
       assert lib.all (
         name:

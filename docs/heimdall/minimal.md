@@ -1,5 +1,11 @@
 # Heimdall: minimal base and sing-box bring-up
 
+**Role update (2026-12-02):** Heimdall remains the home IPv4 gateway, but no longer advertises a
+Tailscale exit. See [exit withdrawal and deployment gates](exit-node.md). The generation notes below
+describe the earlier configuration, not the current exit role.
+
+## Bring-up record
+
 The host retains the verified N150 hardware, Disko ext4/EFI layout (no disk swap), systemd-boot,
 zram, the johnson user, shared SSH settings, and networkd management at `192.168.8.2/24`. Its
 default route points to Flint `192.168.8.1`. The sing-box host proxy is enabled; since **generation

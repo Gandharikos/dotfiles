@@ -1,4 +1,4 @@
-# LAN/host filtering precedes sing-box Fake-IP; native ExitDNS remains separate.
+# LAN/host filtering precedes sing-box Fake-IP.
 {
   config,
   lib,

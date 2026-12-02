@@ -1,18 +1,31 @@
-# Heimdall: ordinary native Tailscale exit
+# Heimdall: retired native Tailscale exit
 
-## Status
+## Current role (2026-12-02)
 
-The user requested shelving the forced sing-box exit experiment on 2026-11-24. The declaration now
-keeps native Heimdall as an ordinary Internet exit, independent of the LAN proxy gateway. This was
-first installed and retained as **generation 19**, at 22:54:32 UTC on 2026-11-24, after explicit
-deployment approval:
+Native `heimdall` neither offers nor selects an exit. It remains reachable for Tailnet management.
+The IPv4 [LAN gateway](lan-gateway.md), LAN-to-Tailnet table 2023, AdGuard and the separate sing-box
+identity are unchanged. Tyr advertises `192.168.8.0/24`; Freyr and Athena advertise Internet exits,
+not the home subnet. Route approval and client selection are separate steps.
+
+The live withdrawal on Heimdall changed only Tailscale preferences. The Nix cleanup also removes
+server forwarding for Tailscale, the `tailscale0` → uplink firewall exception and the ExitDNS-only
+resolver bind. It has **not** been activated: the old generation can advertise the exit again.
+Removing the bind can restart tailscaled. Before a separately approved activation, establish both
+LAN and Tailnet management and arm an independent rollback; check household DNS/HTTPS and the LAN
+guard as well as native SSH, Serve and the absence of advertised defaults afterward.
+
+## Historical status (before withdrawal)
+
+After the forced sing-box exit experiment was shelved on 2026-11-24, native Heimdall was kept as an
+ordinary Internet exit, independent of the LAN proxy gateway. This was first installed and retained
+as **generation 19**, at 22:54:32 UTC on 2026-11-24, after explicit deployment approval:
 
 `/nix/store/187dx07s94xx3l9i082nkn9zcwhdl047-nixos-system-heimdall-26.11.20261111.d4f25a3`.
 
-**The current system is generation 26**, retaining this ordinary exit, generation 20's full-LAN
-admission and [AdGuard Home filtering](adguardhome.md) for host/LAN DNS. Native ExitDNS is unchanged
-and does not use the Fake-IP/filtering path; see [full-LAN cutover](lan-gateway.md). Once DHCP
-clients migrate, do not restore a two-client generation without coordinating client/lease recovery.
+**Generation 26** retained this ordinary exit, generation 20's full-LAN admission and
+[AdGuard Home filtering](adguardhome.md) for host/LAN DNS. Native ExitDNS is unchanged and does not
+use the Fake-IP/filtering path; see [full-LAN cutover](lan-gateway.md). Once DHCP clients migrate,
+do not restore a two-client generation without coordinating client/lease recovery.
 
 Generation 18 (generation 16's closure) was the rollback baseline for the initial exit switch:
 `/nix/store/jsmk7lr6pgd6hm3my703x7j1chip8xvx-nixos-system-heimdall-26.11.20261111.d4f25a3`.
@@ -23,7 +36,7 @@ in stash `a360cfe9be1cac679930611b1b4095de1e8bf15b`, labeled
 `/private/tmp/heimdall-exit-stash.f6Ey63Js/before`. Applying the stash is not a deployment; review
 conflicts and lifecycle cleanup before reintroducing the experiment.
 
-## Deployed ownership
+## Ownership while the exit was deployed
 
 - Native `heimdall` continues advertising IPv4/IPv6 exit capability, with no upstream exit selected
   and no LAN subnet advertised. Do not select or re-enroll the separate `heimdall-singbox` identity.
@@ -79,7 +92,7 @@ outstanding. The later [generation-23/24 restarts](reboot-validation.md) verifie
 answers and identity preservation, not full exit forwarding after reboot. Clients that cached old
 Fake-IP answers may need DNS-cache refresh before using the ordinary exit.
 
-## Activation gates
+## Historical activation gates for enabling the exit
 
 Use the network ownership/rollback procedure in [networking](../networking.md). Before activation:
 

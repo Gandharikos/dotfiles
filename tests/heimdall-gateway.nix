@@ -22,16 +22,18 @@ in
     assert lib.all (a: a.assertion) c.assertions;
     assert c.boot.kernel.sysctl."net.ipv4.ip_forward" == 1;
     assert c.systemd.network.networks."10-management".networkConfig.IPv4Forwarding;
-    assert c.boot.kernel.sysctl."net.ipv6.conf.all.forwarding";
-    assert c.services.tailscale.useRoutingFeatures == "both";
+    assert c.boot.kernel.sysctl."net.ipv6.conf.all.forwarding" == 0;
+    assert c.services.tailscale.useRoutingFeatures == "client";
     assert c.networking.firewall.checkReversePath == "loose";
-    assert c.boot.kernel.sysctl."net.ipv6.conf.default.forwarding" == 1;
-    assert c.boot.kernel.sysctl."net.ipv6.conf.enp2s0.forwarding" == 0;
+    assert (c.boot.kernel.sysctl."net.ipv6.conf.default.forwarding" or 0) == 0;
     assert !c.systemd.network.networks."10-management".networkConfig.IPv6Forwarding;
-    assert c.dot.networking.tailscale.role == "exit-node";
+    assert c.dot.networking.tailscale.role == "client";
     assert !c.dot.networking.proxy.profile.singBox.ipv4OnlyUplink;
     assert c.dot.networking.tailscale.exitNode == "";
-    assert builtins.elem "--advertise-exit-node=true" c.services.tailscale.extraSetFlags;
+    assert lib.all (flags: builtins.elem "--advertise-exit-node=false" flags) [
+      c.services.tailscale.extraSetFlags
+      c.services.tailscale.extraUpFlags
+    ];
     assert c.dot.networking.tailscale.advertiseRoutes == [ ];
     assert !(c.systemd.services ? heimdall-exit-route);
     assert !(c.networking.nftables.tables ? heimdall-exit);
@@ -41,12 +43,11 @@ in
     assert lib.all (
       rule: (rule.Table or null) != 2024
     ) c.systemd.network.networks."10-management".routingPolicyRules;
-    assert lib.hasInfix ''iifname "tailscale0" oifname "enp2s0" ip saddr 100.64.0.0/10''
-      c.networking.firewall.extraForwardRules;
-    assert lib.hasInfix "ip daddr != { 0.0.0.0/8, 10.0.0.0/8" c.networking.firewall.extraForwardRules;
-    assert lib.any (
-      path: lib.hasSuffix ":/etc/resolv.conf" path
-    ) c.systemd.services.tailscaled.serviceConfig.BindReadOnlyPaths;
+    assert !(lib.hasInfix ''iifname "tailscale0"'' c.networking.firewall.extraForwardRules);
+    assert
+      !(lib.any (lib.hasSuffix ":/etc/resolv.conf") (
+        c.systemd.services.tailscaled.serviceConfig.BindReadOnlyPaths or [ ]
+      ));
     assert !c.networking.nat.enable && !c.services.dnsmasq.enable;
     assert c.networking.firewall.filterForward;
     assert c.networking.firewall.trustedInterfaces == [ "lo" ];
@@ -173,11 +174,11 @@ in
       && rule.Table == 2023
     ) c.systemd.network.networks."10-management".routingPolicyRules;
     assert builtins.length c.systemd.network.networks."10-management".routingPolicyRules == 1;
-    assert dae.boot.kernel.sysctl."net.ipv4.ip_forward" == 1;
-    assert dae.systemd.network.networks."10-management".networkConfig.IPv4Forwarding;
+    assert dae.boot.kernel.sysctl."net.ipv4.ip_forward" == 0;
+    assert !(dae.systemd.network.networks."10-management".networkConfig.IPv4Forwarding or false);
     assert dae.systemd.network.networks."10-management".routingPolicyRules == [ ];
-    assert dae.dot.networking.tailscale.role == "exit-node";
-    assert dae.boot.kernel.sysctl."net.ipv6.conf.all.forwarding";
+    assert dae.dot.networking.tailscale.role == "client";
+    assert dae.boot.kernel.sysctl."net.ipv6.conf.all.forwarding" == 0;
     assert !(dae.systemd.services ? heimdall-exit-route);
     assert !(dae.networking.nftables.tables ? heimdall-exit);
     assert !dae.dot.networking.adguardhome.enable;
@@ -194,7 +195,7 @@ in
     assert flake.darwinConfigurations.tyr.config.dot.networking.tailscale.role == "subnet-router";
     assert
       flake.darwinConfigurations.tyr.config.dot.networking.tailscale.advertiseRoutes
-      == [ "192.168.1.0/24" ];
+      == [ "192.168.8.0/24" ];
     assert !flake.darwinConfigurations.tyr.config.dot.networking.tailscale.acceptDns;
     assert flake.darwinConfigurations.tyr.config.networking.knownNetworkServices == [ ];
     assert !flake.darwinConfigurations.eir.config.dot.networking.tailscale.acceptDns;

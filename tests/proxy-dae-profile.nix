@@ -42,9 +42,9 @@ in
     assert !(cfg.systemd.services ? dae-tailnet-webui);
     assert !cfg.services.dae.openFirewall.enable;
     assert !cfg.services.dnsmasq.enable;
-    # Native exit forwarding is host-owned, not enabled by the dae backend.
-    assert cfg.dot.networking.tailscale.role == "exit-node";
-    assert cfg.boot.kernel.sysctl."net.ipv4.ip_forward" == 1;
+    # Neither the native exit nor the sing-box LAN gateway belongs to the dae backend.
+    assert cfg.dot.networking.tailscale.role == "client";
+    assert cfg.boot.kernel.sysctl."net.ipv4.ip_forward" == 0;
     assert builtins.all (a: a.assertion) cfg.assertions;
     assert builtins.any (
       a: !a.assertion && lib.hasInfix "dae has no Clash controller" a.message

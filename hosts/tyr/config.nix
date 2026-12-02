@@ -8,7 +8,7 @@
       role = "subnet-router";
       # Heimdall owns general DNS during the scoped IPv4 gateway trial.
       acceptDns = false;
-      advertiseRoutes = [ "192.168.1.0/24" ];
+      advertiseRoutes = [ "192.168.8.0/24" ];
     };
     keyboard = {
       layout = "qwerty";

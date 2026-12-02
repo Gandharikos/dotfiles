@@ -248,8 +248,10 @@ tested. Record any DNS readiness gap rather than treating a successful retry as 
   gambling A/AAAA blocking, domestic real addresses, foreign Fake-IP and native Tailnet names.
 - Routed external port-53 interception, domestic/foreign HTTPS and both Tailnet panels from another
   machine. Confirm unauthenticated API rejection and privately check authenticated access.
-- Native table 52 and LAN priority 5100/table 2023; check native ExitDNS separately for non-Fake-IP
-  A answers. Do not confuse this with cellular exit or physical IPv6 connectivity acceptance.
+- Native table 52 and LAN priority 5100/table 2023. For the
+  [client-only configuration](exit-node.md), verify that Heimdall advertises no exit and native
+  management still works. Real-IP ExitDNS was an acceptance check for older exit-enabled generations
+  only.
 - Compare proxy-config hash, manual selectors/mode and both identities with the private baseline.
   Daemon PIDs are expected to change across reboot; do not assert PID equality.
 
