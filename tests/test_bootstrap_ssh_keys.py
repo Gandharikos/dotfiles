@@ -150,6 +150,15 @@ with open(os.environ['TEST_CALLS'], 'a') as log:
         self.assert_preserved(self.run_bootstrap("id_ed25519"))
         self.assertFalse(self.calls.exists())
 
+    def test_invalid_remote_never_falls_back_to_local_install(self):
+        self.env["TEST_DECRYPT_FAIL"] = "1"
+        for target in ("", "johnson@", "-oProxyCommand=bad"):
+            with self.subTest(target=target):
+                result = self.run_bootstrap("test-host", target)
+                self.assertEqual(result.returncode, 2)
+                self.assert_preserved(result)
+                self.assertFalse(self.calls.exists())
+
     def test_remote_transfers_only_the_validated_host_pair(self):
         (self.core / "id_ed25519.yaml").unlink()
         result = self.run_bootstrap("test-host", "johnson@example.test")

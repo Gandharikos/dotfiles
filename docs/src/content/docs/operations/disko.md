@@ -22,10 +22,17 @@ Run Disko through the development shell command:
 disko --mode disko --flake .#<host>
 ```
 
-Install through nixos-anywhere:
+The first argument selects the host configuration. **Without an SSH target, installation runs on
+this machine.** Both forms can erase disks: verify the target machine and disk IDs before running.
 
 ```bash
-just install <host> <target>
+nix run .#install -- <host>               # on the target Linux installer
+nix run .#install -- <host> <ssh-target>  # from a management machine
 ```
+
+Local installation runs the flake-pinned `disko-install` with sudo and writes EFI boot entries. Put
+`--` after `<host>` to pass local Disko options. Remote installation runs pinned `nixos-anywhere`
+with `--copy-host-keys --build-on auto`; pass its options after `<ssh-target>`. Both select
+`${FLAKE:-.}#<host>`. `just disko <host>` and `just install <host> <ssh-target>` remain shortcuts.
 
 For older step-by-step notes, see `docs/DISKO.md`.

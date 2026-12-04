@@ -8,8 +8,15 @@ if [[ $# -lt 2 || $# -gt 3 || ! $2 =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ || $2 == id_e
 fi
 core=$1
 host=$2
-work=$(mktemp -d)
 remote=${3:-}
+if (($# == 3)); then
+  target_pattern='^[a-zA-Z0-9_][a-zA-Z0-9._-]*@([a-zA-Z0-9][a-zA-Z0-9._-]*|\[[0-9a-fA-F:]+\])$'
+  if [[ ! $remote =~ $target_pattern ]]; then
+    echo "Invalid SSH destination" >&2
+    exit 2
+  fi
+fi
+work=$(mktemp -d)
 remote_staged=
 host_staged=
 cleanup() {
@@ -45,11 +52,6 @@ validate_key() {
 sops -d --extract '["data"]' "$core/$host.yaml" >"$work/host-key"
 validate_key "$work/host-key" "$core/$host.pub" host
 if [[ -n $remote ]]; then
-  target_pattern='^[a-zA-Z0-9_][a-zA-Z0-9._-]*@([a-zA-Z0-9][a-zA-Z0-9._-]*|\[[0-9a-fA-F:]+\])$'
-  if [[ ! $remote =~ $target_pattern ]]; then
-    echo "Invalid SSH destination" >&2
-    exit 2
-  fi
   candidate=$(ssh -- "$remote" 'mktemp -d /tmp/garden-hostkey.XXXXXXXX')
   [[ $candidate =~ ^/tmp/garden-hostkey\.[a-zA-Z0-9]{8}$ ]] || exit 1
   remote_staged=$candidate

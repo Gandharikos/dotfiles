@@ -74,21 +74,16 @@ windows-status:
 
 [group('install')]
 [no-exit-message]
+[positional-arguments]
 install host target *args:
-    nixos-anywhere \
-        --flake {{ flake }}#{{ host }} \
-        --copy-host-keys \
-        --build-on auto \
-        {{ args }} \
-        {{ target }}
+    [[ -n "$2" && "$2" != -* ]] || { echo 'Expected an SSH target' >&2; exit 2; }
+    nix run .#install -- "$@"
 
 [group('install')]
 [no-exit-message]
+[positional-arguments]
 disko host *args:
-    sudo nix --extra-experimental-features "nix-command flakes" run github:nix-community/disko/latest#disko-install -- \
-        --write-efi-boot-entries \
-        --flake {{ flake }}#{{ host }} \
-        {{ args }}
+    nix run .#install -- "$1" -- "${@:2}"
 
 # ------------------------------------------------------------------------------
 # dev
@@ -182,13 +177,13 @@ add program:
 
 [group('secret')]
 [positional-arguments]
-bootstrap host=`hostname -s`:
-    bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "$1"
+bootstrap *args:
+    nix run .#bootstrap -- "$@"
 
 [group('secret')]
 [positional-arguments]
 bootstrap-remote host ip:
-    bash "{{ flake }}/scripts/bootstrap-ssh-keys.sh" "{{ flake }}/secrets/{{ user }}/core" "$1" "{{ user }}@$2"
+    nix run .#bootstrap -- "$@"
 
 # Recover an enrolled FIDO2 SSH handle from the inserted YubiKey.
 [group('secret')]

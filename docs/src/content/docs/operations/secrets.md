@@ -8,8 +8,8 @@ native age identity for Johnson at `/run/secrets/johnson-home-age` (0400). The d
 only user files addressed to that age recipient. Operator OpenPGP provides recovery. Service-secret
 recipients are defined separately in `.sops.yaml`.
 
-`just bootstrap <host>` restores an escrowed machine identity locally.
-`just bootstrap-remote <host> <target>` restores it over an authenticated connection. Both validate
-the host key before installation. Johnson logs in with an independently authorized YubiKey. See the
-repository guide `docs/SOPS.md` for the recipient matrix, new-device enrollment, validation and
-rollback.
+`nix run .#bootstrap -- <host>` restores an escrowed machine identity locally. Add a second
+argument, `<user@target>`, to restore it remotely over an authenticated SSH connection. Both
+validate the host key before installation. Johnson logs in with an independently authorized YubiKey.
+See the repository guide `docs/SOPS.md` for the recipient matrix, new-device enrollment, validation
+and rollback.

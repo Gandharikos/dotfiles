@@ -84,10 +84,15 @@ and a subsequent switch forward, repeat the rotation. See the
 
 ## Bootstrap a host
 
-`just bootstrap <host>` restores the named host key from its encrypted escrow after checking it
-against the tracked public key. `just bootstrap-remote <host> <target>` does the same over an
-already authenticated SSH connection to a Linux target. Confirm its existing host fingerprint out of
-band before sending an escrowed host key. Both flows leave the user's SSH directory alone. On a
+From the dotfiles checkout, `nix run .#bootstrap -- <host>` validates the escrowed key against the
+tracked public key and installs it **locally**. Omitting `<host>` selects the local short hostname.
+To install on a remote Linux machine instead, use `nix run .#bootstrap -- <host> <user@target>`. A
+bare target uses the current username for SSH. In both modes the escrow directory is
+`secrets/<local-user>/core` under the checkout (override the checkout directory with `FLAKE`).
+`just bootstrap` and `just bootstrap-remote <host> <target>` remain shortcuts.
+
+Use an already authenticated SSH connection to the target. Confirm its existing host fingerprint out
+of band before sending an escrowed host key. Both flows leave the user's SSH directory alone. On a
 fresh installation use the installer/console or an explicitly authorized operator key for the
 initial connection.
 
