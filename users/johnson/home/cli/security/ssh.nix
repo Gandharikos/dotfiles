@@ -90,6 +90,8 @@ in
 
             # Suppress OpenSSH's fallback to software keys in FIDO2 mode.
             IdentityFile = mkDefault (if cfg.enableFido2 then "none" else "${homeDirectory}/.ssh/id_ed25519");
+            PreferredAuthentications = mkIf cfg.enableFido2 (mkDefault "publickey");
+            PubkeyAcceptedAlgorithms = mkIf cfg.enableFido2 (mkDefault "sk-ssh-ed25519@openssh.com");
             IdentitiesOnly = mkIf cfg.enableFido2 (mkDefault true);
             AddKeysToAgent = mkIf cfg.enableFido2 (mkDefault "no");
           };

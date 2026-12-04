@@ -30,12 +30,6 @@ boot *args:
 test *args:
     nix run .#rebuild -- test "$@"
 
-[group('virtualization')]
-[no-exit-message]
-vm host="loki":
-    sudo systemctl start "install-microvm-{{ host }}.service"
-    sudo systemctl start "microvm@{{ host }}.service"
-
 [group('rebuild')]
 [no-exit-message]
 [positional-arguments]
@@ -51,6 +45,12 @@ deploy host action="switch" *args:
 # ------------------------------------------------------------------------------
 # virtualization
 # ------------------------------------------------------------------------------
+
+[group('virtualization')]
+[no-exit-message]
+vm host="loki":
+    sudo systemctl start "install-microvm-{{ host }}.service"
+    sudo systemctl start "microvm@{{ host }}.service"
 
 [group('virtualization')]
 [no-exit-message]
