@@ -12,6 +12,17 @@ let
     modules = [ { dot.security.auditd.autoPrune.enable = lib.mkForce false; } ];
   };
 in
+assert lib.all
+  (
+    arg:
+    builtins.elem arg flake.nixosConfigurations.ymir.config.disko.devices.disk.main.content.partitions.luks.content.extraFormatArgs
+  )
+  [
+    "--type luks2"
+    "--cipher aes-xts-plain64"
+    "--key-size 512"
+    "--pbkdf argon2id"
+  ];
 assert cfg.security.auditd.settings.max_log_file == 64;
 assert cfg.security.auditd.settings.num_logs == 8;
 assert cfg.security.auditd.settings.max_log_file_action == "rotate";
