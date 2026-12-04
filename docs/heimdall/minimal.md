@@ -853,6 +853,23 @@ IPv6 experiment did not establish a fix and must not be automatically reapplied.
 MagicSock/data-plane stall reports and a maintainer-provided TestFlight fix candidate are recorded
 in [exit-node diagnostics](exit-node.md). No mobile release-channel change was made.
 
+## Polymarket public-market routing — generation 29
+
+The encrypted `singbox_policy` in `secrets/services/proxy.yaml` matches `polymarket.com` and its
+subdomains, including the market-data API and WebSocket endpoints. It sends them to a restricted
+Malaysia URL-test group with no general proxy fallback. Other routes and AdGuard rules are
+unchanged.
+
+A temporary loopback proxy on Heimdall reached the public Gamma API over verified TLS through the
+Malaysia node. The running core validated the candidate with both the tracked subscription seed and
+Heimdall's active cache. This does not verify the deployed routing or grant trading eligibility.
+Heimdall retained generation 29 on 2026-12-04 after a guarded test. The scoped build reproduced
+running generation 28 and overrode only the encrypted policy source in its SOPS manifest; no pending
+repository security changes were included. The controller confirmed `Polymarket-MY`, Eir retrieved
+public market data and observed a Malaysia exit, and ordinary LAN DNS/HTTPS and Tailnet management
+checks passed. The rollback timer was disarmed; generation 28 remains the baseline. Build and test
+records: `/var/tmp/heimdall-polymarket-only/` on Heimdall.
+
 ## Archived work
 
 All removed Heimdall work remains in Git stash `1290daee42dd7e15b09b9e56cbbd23aa7bf4ffce` (including
