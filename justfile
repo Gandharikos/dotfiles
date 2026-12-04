@@ -3,10 +3,6 @@ export NIX_CONFIG := "extra-experimental-features = nix-command flakes pipe-oper
 
 flake := env('FLAKE', justfile_directory())
 user := `whoami`
-rebuild := if os() == "macos" { "sudo --preserve-env=NIX_CONFIG darwin-rebuild" } else { "nixos-rebuild" }
-system-args := if os() == "macos" { "" } else { "--elevate run0 --no-reexec" }
-libvirt-uri := "qemu:///system"
-windows-domain := "windows11"
 
 [private]
 default:
@@ -18,26 +14,21 @@ default:
 
 [group('rebuild')]
 [no-exit-message]
-[private]
-builder goal host=`hostname -s` *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-    {{ rebuild }} {{ goal }} \
-      --flake {{ flake }}#{{ host }} \
-      {{ system-args }} \
-      {{ args }}
+[positional-arguments]
+switch *args:
+    nix run .#rebuild -- switch "$@"
 
 [group('rebuild')]
 [no-exit-message]
-switch host=`hostname -s` *args: (builder "switch" host args)
+[positional-arguments]
+boot *args:
+    nix run .#rebuild -- boot "$@"
 
 [group('rebuild')]
 [no-exit-message]
-boot host=`hostname -s` *args: (builder "boot" host args)
-
-[group('rebuild')]
-[no-exit-message]
-test host=`hostname -s` *args: (builder "test" host args)
+[positional-arguments]
+test *args:
+    nix run .#rebuild -- test "$@"
 
 [group('virtualization')]
 [no-exit-message]
@@ -47,38 +38,15 @@ vm host="loki":
 
 [group('rebuild')]
 [no-exit-message]
+[positional-arguments]
 rollback *args:
-    {{ rebuild }} switch --rollback \
-        {{ system-args }} \
-        {{ args }}
+    nix run .#rebuild -- rollback "$@"
 
 [group('rebuild')]
 [no-exit-message]
+[positional-arguments]
 deploy host action="switch" *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    build_host_args=()
-    if [[ -n "${BUILD_HOST:-}" ]]; then
-        build_host_args=(--build-host "$BUILD_HOST")
-    fi
-    before="$(ssh -q {{ host }} 'readlink -e /run/current-system || true')"
-
-    nixos-rebuild "{{ action }}" \
-        --flake {{ flake }}#{{ host }} \
-        --target-host {{ host }} \
-        "${build_host_args[@]}" \
-        --use-substitutes \
-        --use-remote-sudo \
-        --log-format internal-json \
-        {{ args }}
-
-    after="$(ssh -q {{ host }} 'readlink -e /run/current-system || true')"
-    if [[ -n "$before" && -n "$after" && "$before" != "$after" ]]; then
-        echo
-        echo "===== {{ host }} ({{ action }}) ====="
-        ssh {{ host }} TERM=xterm-256color nix store diff-closures "$before" "$after" || true
-    fi
+    nix run .#deploy -- "$@"
 
 # ------------------------------------------------------------------------------
 # virtualization
@@ -87,96 +55,18 @@ deploy host action="switch" *args:
 [group('virtualization')]
 [no-exit-message]
 windows:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    uri="{{ libvirt-uri }}"
-    domain="{{ windows-domain }}"
-    state="$(virsh --connect "$uri" domstate "$domain")"
-
-    case "$state" in
-      running)
-        ;;
-      paused)
-        virsh --connect "$uri" resume "$domain"
-        ;;
-      "shut off" | crashed)
-        virsh --connect "$uri" start "$domain"
-        ;;
-      *)
-        echo "Cannot open $domain while it is $state" >&2
-        exit 1
-        ;;
-    esac
-
-    exec virt-viewer \
-      --connect "$uri" \
-      --attach \
-      --reconnect \
-      --full-screen \
-      --auto-resize=always \
-      --hotkeys=toggle-fullscreen=shift+f11,release-cursor=ctrl+alt \
-      --domain-name \
-      "$domain"
+    nix run .#windows -- open
 
 [group('virtualization')]
 [no-exit-message]
+[positional-arguments]
 windows-stop timeout="60":
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    uri="{{ libvirt-uri }}"
-    domain="{{ windows-domain }}"
-    timeout="{{ timeout }}"
-    state="$(virsh --connect "$uri" domstate "$domain")"
-
-    if [[ "$state" == "shut off" ]]; then
-      echo "$domain is already shut off"
-      exit 0
-    fi
-
-    if [[ "$state" == "paused" ]]; then
-      virsh --connect "$uri" resume "$domain"
-    elif [[ "$state" != "running" ]]; then
-      echo "Cannot gracefully stop $domain while it is $state" >&2
-      exit 1
-    fi
-
-    if virsh --connect "$uri" qemu-agent-command "$domain" '{"execute":"guest-ping"}' >/dev/null 2>&1; then
-      virsh --connect "$uri" shutdown "$domain" --mode agent
-    else
-      virsh --connect "$uri" shutdown "$domain" --mode acpi
-    fi
-
-    for ((seconds = 0; seconds < timeout; seconds++)); do
-      if [[ "$(virsh --connect "$uri" domstate "$domain")" == "shut off" ]]; then
-        echo "$domain shut down cleanly"
-        exit 0
-      fi
-      sleep 1
-    done
-
-    echo "$domain did not shut down within ${timeout}s; it was not force-stopped" >&2
-    exit 1
+    nix run .#windows -- stop "$1"
 
 [group('virtualization')]
 [no-exit-message]
 windows-status:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    uri="{{ libvirt-uri }}"
-    domain="{{ windows-domain }}"
-    state="$(virsh --connect "$uri" domstate "$domain")"
-
-    virsh --connect "$uri" dominfo "$domain"
-    echo
-    virsh --connect "$uri" domblkinfo "$domain" --all --human
-
-    if [[ "$state" == "running" ]]; then
-      echo
-      virsh --connect "$uri" domifaddr "$domain" --source lease --full
-    fi
+    nix run .#windows -- status
 
 # ------------------------------------------------------------------------------
 # install
@@ -206,22 +96,15 @@ disko host *args:
 
 [group('dev')]
 [no-exit-message]
+[positional-arguments]
 check *args:
-    #!/usr/bin/env bash
-    set -euo pipefail
-
-    nix flake check --option allow-import-from-derivation false {{ args }} {{ flake }}
-
-    if command -v statix >/dev/null 2>&1; then
-        statix check .
-    fi
-
-    just --justfile "{{ flake }}/justfile" regression
+    nix run .#check -- "$@"
 
 [group('dev')]
 [no-exit-message]
+[positional-arguments]
 regression mode="unit":
-    nix develop "{{ flake }}#tests" --command bash "{{ flake }}/tests/run-tests.sh" "{{ mode }}"
+    nix run .#regression -- "$@"
 
 [group('dev')]
 [no-exit-message]

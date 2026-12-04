@@ -21,7 +21,10 @@
     in
     flake-parts.lib.mkFlake { inherit inputs specialArgs; } {
       systems = import systems;
-      imports = [ ./flake ];
+      imports = [
+        ./flake
+        ./apps
+      ];
     };
 
   inputs = {

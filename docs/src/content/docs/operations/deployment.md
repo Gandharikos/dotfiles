@@ -3,7 +3,8 @@ title: Deployment
 description: Build, switch, and remote deployment commands.
 ---
 
-Deployments are handled with `just` wrappers around NixOS, nix-darwin, and remote rebuild commands.
+Run the project apps from the dotfiles checkout. Direct `nix run` commands need `nix-command`,
+`flakes`, and `pipe-operators` enabled; the `just` shortcuts set these features for you.
 
 ## Build Without Activation
 
@@ -17,10 +18,15 @@ nix build --no-link .#darwinConfigurations.<host>.system
 ## Local Rebuilds
 
 ```bash
-just switch <host>
-just boot <host>
-just test <host>
+nix run .#rebuild -- switch <host>
+nix run .#rebuild -- boot <host>   # NixOS only
+nix run .#rebuild -- test <host>   # NixOS only
+nix run .#rebuild -- rollback
 ```
+
+`switch`, `boot`, and `test` default to the local short hostname; set `FLAKE` to override the flake
+reference. `rollback` uses the local system profile instead. Existing `just switch`, `just boot`,
+`just test`, and `just rollback` shortcuts forward additional rebuild arguments unchanged.
 
 On NixOS, `just test` builds and activates the configuration temporarily without making it the boot
 default. It can restart services and interrupt networking: it is not a build-only check. Build and
@@ -128,11 +134,15 @@ unchanged.
 ## Remote Deployment
 
 ```bash
+nix run .#deploy -- <host> [action] [nixos-rebuild arguments...]
+# Equivalent shortcut:
 just deploy <host>
 ```
 
-The deploy command records the remote system generation before and after the switch, then prints a
-closure diff when the generation changes.
+`host` is both the NixOS configuration name and the SSH destination. The default action is `switch`;
+use `test` for temporary activation. Set `BUILD_HOST` to build on a different machine, or `FLAKE` to
+deploy a different flake reference (default: `.`). The app compares `/run/current-system` on the
+remote before and after the rebuild and prints a closure diff if it changed.
 
 ### Athena: recovery gate before separating CI from human SSH access
 
@@ -237,16 +247,20 @@ restore was tested. The CI user remained read-only; Freyr was not involved.
 ## Checks
 
 ```bash
+nix run .#check
+# Equivalent shortcut:
 just check
 ```
 
-This runs `nix flake check`, optional `statix check .`, and the default regression suite.
+This runs `nix flake check` with import-from-derivation disabled, `statix check .` if Statix is on
+`PATH`, then the default regression suite in the pinned test shell. Extra arguments are passed only
+to `nix flake check`. To check a different local checkout, set `FLAKE` to its directory.
 `nix flake check` also includes the Python script regressions as a sandboxed check.
 
 Run regressions separately:
 
 ```bash
-just regression
+nix run .#regression  # defaults to unit; equivalent to just regression
 ```
 
 The pinned `tests` development shell supplies Python with PyYAML, Bash, jq, OpenSSH and Nix. The
@@ -258,7 +272,7 @@ fetch locked inputs or tools.
 For the real-core/converter tests, isolated routing checks and backup preparation fixtures:
 
 ```bash
-just regression integration
+nix run .#regression -- integration
 ```
 
 Integration mode currently requires x86_64 Linux. It builds the pinned binaries and backup fixture,

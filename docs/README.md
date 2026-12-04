@@ -32,12 +32,28 @@ Encrypted secrets are required for most real deployments. Read the docs before r
 Run commands from the repository root.
 
 ```bash
-just switch <host>
-just test <host>
-just deploy <host>
-just check
+nix run .#rebuild -- switch <host>
+nix run .#rebuild -- test <host>  # NixOS only
+nix run .#deploy -- <host>
+nix run .#check
 just fmt
 ```
+
+Each project CLI lives in its own flake-parts module under `apps/` (e.g. `apps/deploy.nix`).
+`apps/default.nix` discovers the modules; `apps/util.nix` provides their shared `mkApp` helper.
+Reusable scripts stay under `scripts/`. The existing `just` commands remain shortcuts for these
+apps. See the [deployment guide](src/content/docs/operations/deployment.md) for arguments and
+required Nix features.
+
+On the Linux host with the `windows11` domain in `qemu:///system`:
+
+```bash
+nix run .#windows             # open the viewer, starting or resuming the VM if needed
+nix run .#windows -- status
+nix run .#windows -- stop 60  # graceful shutdown; never forces power off on timeout
+```
+
+`just windows`, `just windows-status`, and `just windows-stop [seconds]` remain available.
 
 ## Tests
 
@@ -45,8 +61,8 @@ Python tests, shell regression scripts and Nix fixtures live in `tests/`. The en
 `tests/run-tests.sh`; `flake/tests.nix` provides the pinned test shell and sandboxed flake check.
 
 ```bash
-just regression unit
-just regression integration
+nix run .#regression
+nix run .#regression -- integration
 ```
 
 Integration mode requires an x86_64-linux builder with VM support for the Pingvin Quadlet test. It
