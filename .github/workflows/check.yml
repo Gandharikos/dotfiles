@@ -6,6 +6,14 @@ on:
     branches:
       - main
     paths:
+      - ".cursorrules"
+      - "**.md"
+      - "**.mdx"
+      - "**.mdc"
+      - "**.markdown"
+      - "**.rst"
+      - "**.adoc"
+      - "secrets/**"
       - "**.nix"
       - "**.lock"
       - "**.py"
@@ -17,6 +25,14 @@ on:
       - ".github/actions/**/*"
   pull_request:
     paths:
+      - ".cursorrules"
+      - "**.md"
+      - "**.mdx"
+      - "**.mdc"
+      - "**.markdown"
+      - "**.rst"
+      - "**.adoc"
+      - "secrets/**"
       - "**.nix"
       - "**.lock"
       - "**.py"

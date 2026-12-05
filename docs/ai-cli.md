@@ -1,8 +1,7 @@
 # AI CLI configuration ownership
 
-Codex, Pi, Claude Code, agy and OpenCode use their native, writable user configuration. Nix installs
-the programs and supplies integrations; it no longer generates shared instructions, agents or
-commands. There is no replacement for the removed `modules/common/ai` rendering layer.
+Edit AI tools through their native settings, rather than a generated shared agent context.
+`tests/ai-cli.nix` checks the Home Manager ownership boundaries and optional integrations.
 
 ## Ownership
 
@@ -22,22 +21,10 @@ Edit models, UI preferences, permissions, hooks and resource lists locally, or u
 settings commands. No rebuild is needed. Reload or restart the tool as required; Pi supports
 `/settings` and `/reload`. Keep credentials and sessions outside this repository.
 
-Nix still owns:
-
-- Package installation and enable flags in `users/johnson/home/cli/ai/`.
-- Shared MCP integration for Codex, Claude Code, agy and OpenCode via `my.mcp`. Pi's MCP setup is
-  local.
-- OpenCode's launcher reads the OpenRouter key from its SOPS file at runtime, not into the Nix
-  store.
-- Headroom routing for Claude Code when `my.headroom.enable` is true, and for Codex when
-  `my.codex.useHeadroom` is true. Codex currently opts out in `users/johnson/home/default.nix`.
-- Z-Library plugin installation when `my.zlib.enable` is true.
-
-All five modules enable `mutableSettings`. For Codex, Pi, Claude Code and agy, **declared
-integration values still win on activation**. Other local settings survive. A future Nix declaration
-of a model or preference would make that value managed again. Managed plugins and generated MCP
-resources may still be read-only; install other plugins/resources through each tool's native
-workflow.
+For Codex, Pi, Claude Code and agy, **declared integration values still win on activation**. Other
+local settings survive. A future Nix declaration of a model or preference would make that value
+managed again. Managed plugins and generated MCP resources may still be read-only; install other
+plugins/resources through each tool's native workflow.
 
 OpenCode instead loads a separate read-only `~/.config/opencode/home-manager.json` MCP layer through
 `OPENCODE_CONFIG`. It does not merge Nix values into the writable user files. The layer overrides

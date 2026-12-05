@@ -103,11 +103,6 @@ repository guides, including:
 - [ymir sing-box deployment](proxy/ymir-sing-box.md)
 - [ymir Mihomo alternative](proxy/ymir-mihomo.md)
 
-Keep new and updated human-facing documentation under `docs/`, including this README. Do not add
-separate guides to the repository root, `hosts/`, `modules/`, or `config/`. Existing agent
-instruction files, template READMEs, and Markdown consumed as runtime configuration retain their
-required locations.
-
 ## License
 
 See [`LICENSE`](../LICENSE).
