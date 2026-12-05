@@ -105,10 +105,16 @@ jobs:
           echo "should-deploy=$should_deploy" >> "$GITHUB_OUTPUT"
           echo "Deploy targets: $hosts"
 
-  deploy:
-    name: "Deploy ${{ matrix.host }}"
+  validate:
+    name: Validate deployment revision
     needs: plan
     if: needs.plan.outputs.should-deploy == 'true'
+    uses: ./.github/workflows/check.yml
+
+  deploy:
+    name: "Deploy ${{ matrix.host }}"
+    needs: [plan, validate]
+    if: needs.plan.outputs.should-deploy == 'true' && needs.validate.result == 'success'
     runs-on: ubuntu-latest
     env:
       TMPDIR: /tmp
@@ -176,20 +182,6 @@ jobs:
 
       - name: Deploy
         shell: bash
-        run: |
-          set -euo pipefail
-
-          before="$(ssh -q "${{ matrix.host }}" 'readlink -e /run/current-system || true')"
-
-          nix run nixpkgs#nixos-rebuild -- switch \
-            --flake ".#${{ matrix.host }}" \
-            --target-host "${{ matrix.host }}" \
-            --use-substitutes \
-            --use-remote-sudo \
-            --log-format internal-json
-
-          after="$(ssh -q "${{ matrix.host }}" 'readlink -e /run/current-system || true')"
-          if [[ -n "$before" && -n "$after" && "$before" != "$after" ]]; then
-            # shellcheck disable=SC2029
-            ssh "${{ matrix.host }}" TERM=xterm-256color nix store diff-closures "$before" "$after" || true
-          fi
+        env:
+          DEPLOY_HOST: ${{ matrix.host }}
+        run: nix run .#deploy -- "$DEPLOY_HOST" switch

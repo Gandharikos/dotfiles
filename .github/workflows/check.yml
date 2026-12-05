@@ -1,6 +1,7 @@
 name: "Check Flake"
 on:
   workflow_dispatch:
+  workflow_call:
   push:
     branches:
       - main
@@ -10,6 +11,7 @@ on:
       - "**.py"
       - "**.sh"
       - "config/**"
+      - "wrappers/**"
       - "justfile"
       - ".github/workflows/check.yml"
       - ".github/actions/**/*"
@@ -20,6 +22,7 @@ on:
       - "**.py"
       - "**.sh"
       - "config/**"
+      - "wrappers/**"
       - "justfile"
       - ".github/workflows/check.yml"
       - ".github/actions/**/*"
@@ -53,5 +56,5 @@ jobs:
       - name: Check Flake
         run: nix flake check --option allow-import-from-derivation false
 
-      - name: Regression tests
-        run: nix develop .#tests --command bash tests/run-tests.sh
+      - name: Nix configuration assertions
+        run: nix develop .#tests --command bash tests/run-tests.sh config

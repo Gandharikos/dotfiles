@@ -2,8 +2,8 @@
 set -euo pipefail
 
 mode=${1:-unit}
-if [[ $# -gt 1 || ($mode != unit && $mode != integration) ]]; then
-  echo "Usage: run-tests.sh [unit|integration]" >&2
+if [[ $# -gt 1 || ($mode != unit && $mode != config && $mode != integration) ]]; then
+  echo "Usage: run-tests.sh [unit|config|integration]" >&2
   exit 2
 fi
 root=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -22,7 +22,9 @@ if [[ $mode == integration ]]; then
   export SUB2SINGBOX SING_BOX
 fi
 
-python3 -m unittest discover -s tests -v
+if [[ $mode != config ]]; then
+  python3 -m unittest discover -s tests -v
+fi
 nix --extra-experimental-features pipe-operators eval --impure --json --file tests/networking.nix checks
 nix --extra-experimental-features pipe-operators eval --impure --json --file tests/heimdall-gateway.nix checks
 nix --extra-experimental-features pipe-operators eval --impure --json --file tests/adguardhome.nix checks

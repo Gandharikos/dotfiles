@@ -15,7 +15,10 @@ class DeployTests(unittest.TestCase):
             for name, body in {
                 "nixos-rebuild": 'printf "%s\\n" "$@" > rebuild; exit "${REBUILD_EXIT:-0}"',
                 "ssh": """if [[ $1 == -q ]]; then
-                  if [[ -e rebuild ]]; then echo "$AFTER"; else echo old; fi
+                  if [[ -e rebuild ]]; then
+                    [[ ${AFTER_EXIT:-0} == 0 ]] || exit "$AFTER_EXIT"
+                    echo "$AFTER"
+                  else echo old; fi
                 else printf "%s\\n" "$@" > diff; fi""",
             }.items():
                 tool = root / name
@@ -86,6 +89,15 @@ class DeployTests(unittest.TestCase):
                 "new",
             ],
         )
+
+    def test_completed_rebuild_with_unverified_closure(self):
+        for settings in ({"AFTER_EXIT": "255"}, {"AFTER": ""}):
+            with self.subTest(settings=settings):
+                result, rebuild, diff = self.deploy(**settings)
+                self.assertEqual(result.returncode, 4)
+                self.assertIn("test completed, but the active closure could not be verified", result.stderr)
+                self.assertEqual(rebuild[0], "test")
+                self.assertEqual(diff, [])
 
     def test_unchanged_or_failed_rebuild_skips_diff(self):
         for status in (0, 3):

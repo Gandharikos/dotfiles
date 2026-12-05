@@ -142,7 +142,10 @@ just deploy <host>
 `host` is both the NixOS configuration name and the SSH destination. The default action is `switch`;
 use `test` for temporary activation. Set `BUILD_HOST` to build on a different machine, or `FLAKE` to
 deploy a different flake reference (default: `.`). The app compares `/run/current-system` on the
-remote before and after the rebuild and prints a closure diff if it changed.
+remote before and after the rebuild and prints a closure diff if it changed. Exit `4` with a
+completion warning means `nixos-rebuild` succeeded but the post-deployment SSH query could not
+verify the active closure. Reconnect and check before retrying. GitHub's Deploy workflow runs the
+checks on the same revision before invoking this app.
 
 ### Athena: recovery gate before separating CI from human SSH access
 

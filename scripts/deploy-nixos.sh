@@ -18,9 +18,13 @@ current_system() {
 before=$(current_system)
 nixos-rebuild "$action" --flake "$flake" --target-host "$target" \
   "${build_host_args[@]}" --use-substitutes --use-remote-sudo --log-format internal-json "$@"
-after=$(current_system)
+if ! after=$(current_system) || [[ -z $after ]]; then
+  printf '%s: %s completed, but the active closure could not be verified; reconnect and check before retrying.\n' \
+    "$target" "$action" >&2
+  exit 4
+fi
 
-if [[ -n $before && -n $after && $before != "$after" ]]; then
+if [[ -n $before && $before != "$after" ]]; then
   printf '\n===== %s (%s) =====\n' "$target" "$action"
   ssh -- "$target" TERM=xterm-256color nix store diff-closures "$before" "$after" || true
 fi
