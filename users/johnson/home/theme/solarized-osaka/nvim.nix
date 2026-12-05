@@ -7,10 +7,7 @@
 let
   inherit (lib.modules) mkIf;
   cfg = config.nixporn.colorschemes.solarized-osaka;
-  enable =
-    config.nixporn.colorscheme == "solarized-osaka"
-    && config.my.neovim.enable
-    && config.my.neovim.distro == "lazyvim";
+  enable = config.nixporn.colorscheme == "solarized-osaka" && config.programs.lazyvim.enable;
 in
 {
   config = mkIf enable {

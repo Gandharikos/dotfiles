@@ -24,6 +24,7 @@
       imports = [
         ./flake
         ./apps
+        ./wrappers
       ];
     };
 

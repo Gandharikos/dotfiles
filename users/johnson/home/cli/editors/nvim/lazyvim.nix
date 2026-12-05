@@ -24,7 +24,11 @@ in
 {
   imports = [ inputs.nix4lazyvim.homeModules.default ];
 
-  config = mkIf (cfg.enable && cfg.distro == "lazyvim") {
+  options.my.neovim.distros.lazyvim.enable = lib.mkEnableOption "LazyVim configuration" // {
+    default = true;
+  };
+
+  config = mkIf (cfg.enable && cfg.distros.lazyvim.enable) {
     sops.secrets.github-copilot = {
       sopsFile = "${self}/secrets/${config.my.name}/credentials/github-copilot.yaml";
       path = "${config.home.homeDirectory}/.config/github-copilot/apps.json";
@@ -34,6 +38,7 @@ in
 
     programs.lazyvim = {
       enable = true;
+      appName = if cfg.distros.default == "lazyvim" then "nvim" else "lazyvim";
       neovim = inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default;
       configDir = relativeToConfig "nvim";
       enableDependencies = true;

@@ -7,10 +7,7 @@
 let
   inherit (lib.modules) mkIf;
   cfg = config.nixporn.colorschemes.rose-pine;
-  enable =
-    config.nixporn.colorscheme == "rose-pine"
-    && config.my.neovim.enable
-    && config.my.neovim.distro == "lazyvim";
+  enable = config.nixporn.colorscheme == "rose-pine" && config.programs.lazyvim.enable;
 in
 {
   config = mkIf enable {

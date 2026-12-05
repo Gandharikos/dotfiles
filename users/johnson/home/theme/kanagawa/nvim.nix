@@ -7,10 +7,7 @@
 let
   inherit (lib.modules) mkIf;
   cfg = config.nixporn.colorschemes.kanagawa;
-  enable =
-    config.nixporn.colorscheme == "kanagawa"
-    && config.my.neovim.enable
-    && config.my.neovim.distro == "lazyvim";
+  enable = config.nixporn.colorscheme == "kanagawa" && config.programs.lazyvim.enable;
 in
 {
   config = mkIf enable {

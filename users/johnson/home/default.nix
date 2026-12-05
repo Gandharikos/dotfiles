@@ -144,7 +144,11 @@ in
 
     neovim = {
       enable = true;
-      distro = if isMinimal then null else "lazyvim";
+      distros = {
+        default = lib.mkDefault (if isMinimal then "dotvim" else "lazyvim");
+        dotvim.enable = lib.mkDefault true;
+        lazyvim.enable = lib.mkDefault (!isMinimal);
+      };
     };
 
     nix-index.enable = !isMinimal;
