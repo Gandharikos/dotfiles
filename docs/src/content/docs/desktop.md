@@ -152,6 +152,17 @@ Fastfetch builds that lack Chafa support.
 
 Existing padding inside an image is retained, so the visible subject may still vary in size.
 
+## Multiplexer Copy Mode
+
+Press `Ctrl+A`, then `v`, to enter Copy Mode in Rex, Herdr, tmux or TUIOS. Rex uses its native Copy
+Mode, not a Neovim popup. Reload the running Rex configuration with `rex config reload` after
+activating a new Home Manager generation.
+
+The Rex flake input tracks the upstream snapshot channel. Scheduled lock updates check that channel
+daily (on its own or with the other inputs). This keeps builds reproducible until an update is
+merged and applied; it does not update the separate macOS Rex app. To refresh only Rex locally, run
+`nix flake update rex`.
+
 ## TUIOS
 
 Non-minimal profiles also install `tuios` for manual use; Herdr remains the default. To auto-start
@@ -160,10 +171,11 @@ TUIOS instead, set `my.mux.default = "tuios"` with `my.mux.autoStart = true` (an
 workspace auto-start hook.
 
 The Home Manager config uses TUIOS's tmux preset and lock mode. In terminal mode ordinary keys reach
-the application. Press `Ctrl+A`, then an arrow to focus a pane, `d` to detach, or `[` for copy mode.
-Split right/down with the same layout keys as Herdr: `l`/`j` on QWERTY or `o`/`e` on Colemak. Run
-`tuios keybinds list` to see the effective chords; change managed bindings in
-`users/johnson/home/cli/mux/tuios.nix` rather than the settings UI.
+the application. Press `Ctrl+A`, then an arrow to focus a pane, `d` to detach, or `v` for copy mode.
+Review moves from `Ctrl+A`, `v` to `Ctrl+A`, `[`. Split right/down with the same layout keys as
+Herdr: `l`/`j` on QWERTY or `o`/`e` on Colemak. Run `tuios keybinds list` to see the effective
+chords; change managed bindings in `users/johnson/home/cli/mux/tuios.nix` rather than the settings
+UI.
 
 ## Herdr smart quit
 

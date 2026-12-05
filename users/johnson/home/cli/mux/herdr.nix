@@ -59,7 +59,7 @@ in
             next_tab = "prefix+]";
             move_tab_previous = "prefix+shift+[";
             move_tab_next = "prefix+shift+]";
-            copy_mode = "prefix+esc";
+            copy_mode = "prefix+v";
             cycle_pane_previous = "prefix+minus";
             cycle_pane_next = [
               "prefix+p"

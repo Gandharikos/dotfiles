@@ -15,6 +15,9 @@ let
       # Outside prefix mode, leave editor and shell shortcuts alone.
       lock = true;
       prefix_mode = {
+        prefix_selection = [ "v" ];
+        # The tmux preset uses v for Review; keep it on Copy Mode's former key.
+        prefix_review = [ "[" ];
         split_horizontal = [ j ];
         split_vertical = [ l ];
       };

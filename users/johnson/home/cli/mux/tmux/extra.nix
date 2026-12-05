@@ -144,8 +144,9 @@ in
     bind ${n} next-layout
     bind ${N} previous-layout
 
-    # copy-mode-vi
-    bind Escape copy-mode
+    # Enter copy mode with the same prefix chord as the other multiplexers.
+    unbind -q -T prefix Escape
+    bind v copy-mode
     bind -T copy-mode-vi Escape send-keys -X cancel
     bind -T copy-mode-vi v send-keys -X begin-selection
     bind -T copy-mode-vi ${h} send-keys -X cursor-left
