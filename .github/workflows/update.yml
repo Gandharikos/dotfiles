@@ -3,7 +3,9 @@ on:
   repository_dispatch:
   workflow_dispatch:
   schedule:
+    # All inputs on Sunday and Thursday, Rex only on the remaining days.
     - cron: "38 0 * * 0,4"
+    - cron: "38 0 * * 1,2,3,5,6"
 permissions:
   pull-requests: write
   contents: write
@@ -18,8 +20,24 @@ jobs:
           github_access_token: ${{ secrets.GITHUB_TOKEN }}
           extra_nix_config: |
             experimental-features = nix-command flakes pipe-operators
+      - name: Select update scope
+        id: scope
+        env:
+          SCHEDULE: ${{ github.event.schedule }}
+        run: |
+          if [[ "$SCHEDULE" == '38 0 * * 1,2,3,5,6' ]]; then
+            printf '%s\n' 'inputs=rex' 'branch=update/rex-snapshot' \
+              'title=chore(rex): update snapshot'
+          else
+            printf '%s\n' 'inputs=' 'branch=update_flake_lock_action' \
+              'title=chore(deps): update flake inputs'
+          fi >> "$GITHUB_OUTPUT"
       - name: Update flake.lock
         uses: DeterminateSystems/update-flake-lock@v29
         with:
-          pr-labels: | # Labels to be set on the PR
+          inputs: ${{ steps.scope.outputs.inputs }}
+          branch: ${{ steps.scope.outputs.branch }}
+          commit-msg: ${{ steps.scope.outputs.title }}
+          pr-title: ${{ steps.scope.outputs.title }}
+          pr-labels: |
             merge-queue
