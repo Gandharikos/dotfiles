@@ -4,26 +4,30 @@ local servers = {
   bashls = "bash-language-server",
   clangd = "clangd",
   cmake = "cmake-language-server",
-  cssls = "vscode-css-language-server",
   dockerls = "docker-langserver",
-  eslint = "vscode-eslint-language-server",
   gopls = "gopls",
-  html = "vscode-html-language-server",
   jdtls = "jdtls",
-  jsonls = "vscode-json-language-server",
   lua_ls = "lua-language-server",
   marksman = "marksman",
   nixd = "nixd",
   pyright = "pyright-langserver",
   ruff = "ruff",
   rust_analyzer = "rust-analyzer",
-  tailwindcss = "tailwindcss-language-server",
   taplo = "taplo",
   texlab = "texlab",
   tinymist = "tinymist",
+  zls = "zls",
+}
+
+-- These upstream definitions already prefer the workspace's node_modules/.bin.
+local project_servers = {
+  cssls = "vscode-css-language-server",
+  eslint = "vscode-eslint-language-server",
+  html = "vscode-html-language-server",
+  jsonls = "vscode-json-language-server",
+  tailwindcss = "tailwindcss-language-server",
   ts_ls = "typescript-language-server",
   yamlls = "yaml-language-server",
-  zls = "zls",
 }
 
 vim.lsp.config("nixd", { root_markers = { "flake.nix", ".git" } })
@@ -32,6 +36,24 @@ for name, cmd in pairs(servers) do
   if vim.fn.executable(cmd) == 1 then
     enabled[#enabled + 1] = name
   end
+end
+for name, cmd in pairs(project_servers) do
+  local server = vim.lsp.config[name]
+  vim.lsp.config(name, {
+    root_dir = function(buf, on_dir)
+      local function available(root)
+        if vim.fn.executable(cmd) == 1 or (root and vim.fn.executable(root .. "/node_modules/.bin/" .. cmd) == 1) then
+          on_dir(root)
+        end
+      end
+      if type(server.root_dir) == "function" then
+        server.root_dir(buf, available)
+      else
+        available(server.root_dir or (server.root_markers and vim.fs.root(buf, server.root_markers)))
+      end
+    end,
+  })
+  enabled[#enabled + 1] = name
 end
 vim.lsp.enable(enabled)
 

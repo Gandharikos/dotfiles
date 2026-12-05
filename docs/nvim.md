@@ -39,10 +39,11 @@ diagnostics. Short messages float and expire; listings go to the pager. Use `:me
 | Debug                    | `<F5>` starts/continues, `<F10>` steps over, `<F11>` steps in and `<S-F11>` steps out. `<leader>db` toggles a breakpoint, `<leader>dr` opens the REPL and `<leader>dq` terminates.                       |
 
 Search starts from `:pwd`, not an inferred project root. Use `:lcd {repo}` to scope it. The native
-`:find` and `:grep` include dotfiles but skip `.git` and ignored files. `:find` scans on demand with
-a two-second limit. Quote `:grep` patterns containing whitespace or shell metacharacters. Use
-`:edit {path}` to create a file. Tree-sitter highlighting and folds skip buffers larger than 1 MiB
-or 20,000 lines, leaving ordinary ftplugins available.
+`:find` and `:grep` include dotfiles but skip `.git` and ignored files. They do not read
+`RIPGREP_CONFIG_PATH`. `:find` scans on demand with a two-second limit. Quote `:grep` patterns
+containing whitespace or shell metacharacters. Use `:edit {path}` to create a file. Tree-sitter
+highlighting and folds skip buffers larger than 1 MiB or 20,000 lines, leaving ordinary ftplugins
+available.
 
 ## Language tools and optional features
 
@@ -50,12 +51,14 @@ or 20,000 lines, leaving ordinary ftplugins available.
   parser binaries and queries. Highlighting, folds, syntax-node selection, LSP, diagnostics and
   snippets are native. Only the server definitions/helpers from `nvim-lspconfig` are on the runtime
   path; its plugin script is not sourced.
-- **From the project environment:** Servers such as `clangd`, `rust-analyzer`, `gopls`, `ruff`,
-  `pyright-langserver`, `typescript-language-server` and `yaml-language-server` are enabled if
-  present on `PATH` when Neovim starts. The complete list is in
-  [`lsp.lua`](../wrappers/nvim/config/lua/dot/config/lsp.lua). Use `:checkhealth vim.lsp` to see
-  which clients are active. Conform uses available formatters (e.g. project Prettier or Ruff) and
-  falls back to native LSP formatting when an external formatter is unavailable.
+- **From the project environment:** Servers such as `clangd`, `rust-analyzer`, `gopls`, `ruff`, and
+  `pyright-langserver` are enabled if present on `PATH` when Neovim starts. Node-based servers such
+  as `typescript-language-server` can also use executables in the workspace's `node_modules/.bin`.
+  Use this with trusted workspaces, since the editor can launch their installed tooling. The
+  complete list is in [`lsp.lua`](../wrappers/nvim/config/lua/dot/config/lsp.lua). Use
+  `:checkhealth vim.lsp` to see which clients are active. Conform uses available formatters (e.g.
+  project Prettier or Ruff) and falls back to native LSP formatting when an external formatter is
+  unavailable.
 - **Plugins kept for gaps in nightly:** fzf-lua for interactive fuzzy search and previews, gitsigns
   for live hunks and staging, mini.ai/surround/pairs for editing, Conform for external formatters,
   and nvim-dap for adapter-based debugging. The picker, formatter and debugger load on use. Gitsigns
@@ -79,7 +82,7 @@ On the aarch64-darwin host with the same nightly (`7fea6d0`), median `--startupt
 
 | Startup                                       | Previous wrapper | Current wrapper | Installed LazyVim |
 | --------------------------------------------- | ---------------: | --------------: | ----------------: |
-| No arguments                                  |          14.1 ms |         17.2 ms |           37.8 ms |
-| Open a small Lua file in a temporary Git repo |          22.4 ms |         32.2 ms |           90.3 ms |
+| No arguments                                  |          15.4 ms |         19.3 ms |           40.9 ms |
+| Open a small Lua file in a temporary Git repo |          22.3 ms |         34.4 ms |           87.9 ms |
 
 This measures startup, not time for background LSP indexing or the first use of optional tools.

@@ -1,5 +1,6 @@
 local group = vim.api.nvim_create_augroup("dotvim-editor", {})
 local map = vim.keymap.set
+local foldexpr = "v:lua.vim.treesitter.foldexpr()"
 
 vim.treesitter.language.register("bash", "sh")
 vim.treesitter.language.register("javascript", "javascriptreact")
@@ -11,6 +12,17 @@ vim.api.nvim_create_autocmd("FileType", {
   group = group,
   callback = function(ev)
     local buf = ev.buf
+    local windows = vim.fn.win_findbuf(buf)
+    vim.treesitter.stop(buf)
+    for _, win in ipairs(windows) do
+      local opts = vim.wo[win][0]
+      if opts.foldexpr == foldexpr then
+        opts.foldexpr = "0"
+        if opts.foldmethod == "expr" then
+          opts.foldmethod = "manual"
+        end
+      end
+    end
     if vim.bo[buf].buftype ~= "" then
       return
     end
@@ -24,10 +36,15 @@ vim.api.nvim_create_autocmd("FileType", {
       return
     end
     vim.treesitter.start(buf, lang)
-    if vim.treesitter.query.get(lang, "folds") and not vim.wo.diff then
-      vim.wo[0][0].foldmethod = "expr"
-      vim.wo[0][0].foldexpr = "v:lua.vim.treesitter.foldexpr()"
-      vim.wo[0][0].foldlevel = 99
+    if vim.treesitter.query.get(lang, "folds") then
+      for _, win in ipairs(windows) do
+        local opts = vim.wo[win][0]
+        if not opts.diff then
+          opts.foldexpr = foldexpr
+          opts.foldmethod = "expr"
+          opts.foldlevel = 99
+        end
+      end
     end
   end,
 })

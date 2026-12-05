@@ -3,7 +3,7 @@ return function(query, completing)
   if not completing and vim.fn.filereadable(query) == 1 then
     return { query }
   end
-  local args = { "rg", "--files", "--null", "--hidden", "--glob", "!.git" }
+  local args = { "rg", "--no-config", "--files", "--null", "--hidden", "--glob", "!.git" }
   local result = vim.system(args, { cwd = vim.fn.getcwd() }):wait(2000)
   if result.code == 124 then
     vim.notify("File search timed out; :lcd to a smaller directory", vim.log.levels.WARN)

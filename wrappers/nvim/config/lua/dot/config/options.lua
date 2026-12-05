@@ -21,6 +21,6 @@ vim.opt.completeopt = { "menuone", "noselect", "popup", "fuzzy" }
 vim.opt.complete = { ".^20", "w^10", "b^10" } -- Words from loaded buffers; LSP is enabled on attach.
 
 -- Search from :pwd, including dotfiles but respecting the project's ignore rules.
-vim.opt.grepprg = "rg --vimgrep --smart-case --hidden --glob '!.git'"
+vim.opt.grepprg = "rg --no-config --vimgrep --smart-case --hidden --glob '!.git'"
 vim.opt.grepformat = "%f:%l:%c:%m"
 vim.o.findfunc = require("dot.util.find")
