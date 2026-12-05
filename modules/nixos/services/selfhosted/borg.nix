@@ -7,7 +7,7 @@
 let
   cfg = config.dot.selfhosted;
   borg = cfg.backups.borg;
-  exportPackage = lib.dot.mkSelfhostedExportPackage pkgs;
+  exportPackage = lib.dot.mkSelfhostedExportPackage pkgs config;
   taildropPackage = lib.dot.mkSelfhostedTaildropPackage pkgs config;
   inherit (lib.modules) mkIf;
 in

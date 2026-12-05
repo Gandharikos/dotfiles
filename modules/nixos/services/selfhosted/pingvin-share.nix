@@ -138,6 +138,7 @@ in
           }
         ];
         backups.paths = [ stateBackupDir ];
+        backups.portablePaths = [ "${stateBackupDir}/pingvin-share.db" ];
       };
     };
 
@@ -297,16 +298,21 @@ in
         '';
       };
 
+      restic-backups-selfhosted = mkIf (config.dot.selfhosted.backup == "restic") {
+        requires = [ "pingvin-share-state-backup.service" ];
+        after = [ "pingvin-share-state-backup.service" ];
+      };
+
       pingvin-share-state-backup = {
         description = "Back up Pingvin Share X SQLite state";
-        unitConfig.ConditionPathExists = "${dataDir}/data/pingvin-share.db";
+        unitConfig.AssertPathExists = "${dataDir}/data/pingvin-share.db";
         serviceConfig = {
           Type = "oneshot";
           UMask = "0077";
         };
         script = ''
-          snapshot="${stateBackupDir}/pingvin-share.db"
-          ${lib.getExe pkgs.sqlite} ${dataDir}/data/pingvin-share.db ".timeout 30000" ".backup '$snapshot.tmp'"
+          snapshot=${lib.escapeShellArg "${stateBackupDir}/pingvin-share.db"}
+          ${lib.getExe pkgs.sqlite} -readonly ${lib.escapeShellArg "${dataDir}/data/pingvin-share.db"} ".timeout 30000" ".backup '$snapshot.tmp'"
           ${lib.getExe' pkgs.coreutils "mv"} "$snapshot.tmp" "$snapshot"
         '';
       };

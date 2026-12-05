@@ -9,7 +9,7 @@ let
   cfg = config.dot.selfhosted;
   restic = cfg.backups.restic;
   secretsFile = "${self}/secrets/services/restic.yaml";
-  exportPackage = lib.dot.mkSelfhostedExportPackage pkgs;
+  exportPackage = lib.dot.mkSelfhostedExportPackage pkgs config;
   taildropPackage = lib.dot.mkSelfhostedTaildropPackage pkgs config;
   backupPathsFile = pkgs.writeText "selfhosted-backup-paths" (lib.concatLines cfg.backups.paths);
   markSuccessPackage = pkgs.writeShellApplication {
@@ -64,7 +64,7 @@ in
         ${lib.getExe' pkgs.zstd "zstd"} -q -t "$dump_tmp"
         mv -- "$dump_tmp" "$dump_file"
         trap - EXIT
-        ${lib.getExe' exportPackage "selfhosted-export"} ${lib.escapeShellArg "${cfg.backups.exportDir}/selfhosted-latest.tar.zst"}
+        ${lib.getExe' exportPackage "selfhosted-export"} ${lib.escapeShellArg "${cfg.backups.exportDir}/selfhosted-latest.tar.zst"} "$dump_file"
       '';
     };
 

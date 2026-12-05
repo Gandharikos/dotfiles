@@ -128,30 +128,33 @@ let
     dumps. The command checks the compressed archive before replacing its output.
 
     # Arguments
-    - [pkgs] Linux package set supplying the runtime tools.
+    - [pkgs, config] Linux package set and host configuration supplying the runtime tools and export paths.
 
     # Type
-    `mkSelfhostedExportPackage :: Pkgs -> Package`
+    `mkSelfhostedExportPackage :: Pkgs -> AttrSet -> Package`
 
     # Example
     ```nix
-    lib.getExe (mkSelfhostedExportPackage pkgs)
+    lib.getExe (mkSelfhostedExportPackage pkgs config)
     => "…/bin/selfhosted-export"
     ```
   */
   mkSelfhostedExportPackage =
-    pkgs:
+    pkgs: config:
     pkgs.writeShellApplication {
       name = "selfhosted-export";
       runtimeInputs = with pkgs; [
         coreutils
         gnugrep
         gnutar
-        postgresql
+        config.services.postgresql.package
         systemd
         util-linux
         zstd
       ];
+      runtimeEnv.SELFHOSTED_PORTABLE_PATHS = pkgs.writeText "selfhosted-portable-paths" (
+        lib.concatLines (map (lib.removePrefix "/") config.dot.selfhosted.backups.portablePaths)
+      );
       text = builtins.readFile ../scripts/selfhosted-export.sh;
     };
 

@@ -51,6 +51,14 @@ needs a corresponding portable-export adjustment; Restic separately uses the con
 path. Local backups share the data volume with applications, so they are **not** protection against
 loss of that volume. Keep the off-host copy and periodically test restoration.
 
+Freyr's Restic job requires a fresh Pingvin Share SQLite snapshot before exporting. The portable
+archive contains a `portable.tar` member with the configured `state-backup/pingvin-share.db` path.
+To rehearse restoration, extract `portable.tar` into an empty directory and run
+`sqlite3 -readonly <extracted-db> 'PRAGMA quick_check;'`; expect `ok`. This verifies the state
+database, not share payloads. The export fails if the declared snapshot is missing, and leaves the
+last good archive in place. The full PostgreSQL dump in the export is the same dump that Restic
+prepares and Taildrop sends separately.
+
 ## Monitoring
 
 The backup health endpoint checks `/`, `/nix`, and `/var/lib` on Athena. It fails when:

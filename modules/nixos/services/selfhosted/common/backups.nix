@@ -16,7 +16,7 @@ let
     str
     ;
 
-  selfhostedExport = lib.dot.mkSelfhostedExportPackage pkgs;
+  selfhostedExport = lib.dot.mkSelfhostedExportPackage pkgs config;
   selfhostedTaildrop = lib.dot.mkSelfhostedTaildropPackage pkgs config;
   backupHealthScript = pkgs.writeText "selfhosted-backup-health.py" (
     builtins.readFile ./backup-health.py
@@ -55,6 +55,14 @@ in
       type = listOf str;
       default = [ ];
       description = "Filesystem paths contributed by self-hosted services for backups.";
+    };
+
+    portablePaths = mkOption {
+      type = listOf (
+        lib.types.addCheck str (path: lib.hasPrefix "/" path && path != "/" && !lib.hasInfix "\n" path)
+      );
+      default = [ ];
+      description = "Required absolute service-data paths for the portable export, independent of Restic paths.";
     };
 
     exportDir = mkOption {

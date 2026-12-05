@@ -13,9 +13,18 @@ trap 'rm -rf -- "$workdir"; if [ -n "$output_tmp" ]; then rm -f -- "$output_tmp"
 mkdir -p "$(dirname "$output")" "$workdir/postgresql" "$workdir/var/lib"
 output_tmp="$(mktemp "$output.XXXXXX")"
 
+# Scheduled Restic backups already made and validated the full dump.
+dump=${2:-}
+if [ -n "$dump" ]; then
+  zstd -q -t -- "$dump"
+  cp -- "$dump" "$workdir/postgresql/all.sql.zst"
+fi
+
 if systemctl is-active --quiet postgresql.service; then
-  runuser -u postgres -- pg_dumpall |
-    zstd -T0 -19 -o "$workdir/postgresql/all.sql.zst" >/dev/null
+  if [ -z "$dump" ]; then
+    runuser -u postgres -- pg_dumpall |
+      zstd -T0 -19 -o "$workdir/postgresql/all.sql.zst" >/dev/null
+  fi
   runuser -u postgres -- pg_dumpall --globals-only | tee "$workdir/postgresql/globals.sql" >/dev/null
   runuser -u postgres -- psql -Atqc "SELECT datname FROM pg_database WHERE datname IN ('miniflux', 'vaultwarden', 'wakapi', 'linkwarden', 'roundcube', 'paperless', 'dawarich', 'immich', 'outline')" |
     while IFS= read -r database; do
@@ -35,6 +44,10 @@ done
 # host include its logical DB dump and files, never the live MariaDB tree.
 if [ -s /var/lib/seafile/backup/seafile.sql.zst ]; then
   tar -C /var/lib --exclude=seafile/mysql -cpf "$workdir/var/lib/seafile.tar" seafile
+fi
+
+if [ -s "$SELFHOSTED_PORTABLE_PATHS" ]; then
+  tar -C / -cpf "$workdir/portable.tar" --verbatim-files-from --files-from "$SELFHOSTED_PORTABLE_PATHS"
 fi
 
 tar -C "$workdir" --zstd -cpf "$output_tmp" .
