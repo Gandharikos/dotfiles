@@ -22,6 +22,7 @@ in
         "@@||redd.it^"
         "@@||redditstatic.com^"
         "@@||redditmedia.com^"
+        "@@||x.com^"
       ];
       seedFiles = {
         "1" = pkgs.fetchurl {

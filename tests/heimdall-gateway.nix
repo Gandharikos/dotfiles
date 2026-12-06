@@ -97,6 +97,7 @@ in
         "@@||redd.it^"
         "@@||redditstatic.com^"
         "@@||redditmedia.com^"
+        "@@||x.com^"
       ];
     assert !(c.services.adguardhome.settings ? user_rules);
     assert c.services.adguardhome.settings.filtering.protection_enabled;

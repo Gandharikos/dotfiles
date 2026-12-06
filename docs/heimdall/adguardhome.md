@@ -113,13 +113,14 @@ activation.
   Authentication is injected after the Nix merge from a systemd credential; hashes and plaintext
   passwords never enter the Nix store.
 
-### Reddit DNS exception
+### Reddit and X DNS exceptions
 
-Heimdall declares `reddit.com`, `redd.it`, `redditstatic.com` and `redditmedia.com` DNS exceptions
-(including subdomains) in `hosts/heimdall/adguardhome.nix`. The launch helper adopts the exact rules
-previously installed through the API, replaces its marked block on startup, and preserves unrelated
-custom rules. Edit the Nix declaration, not the marked block in the UI. Removing the declaration
-removes the block at the next startup. All four filter subscriptions remain enabled.
+Heimdall declares `reddit.com`, `redd.it`, `redditstatic.com`, `redditmedia.com` and `x.com` DNS
+exceptions (including subdomains) in `hosts/heimdall/adguardhome.nix`. The launch helper adopts
+matching rules previously installed through the API, replaces its marked block on startup, and
+preserves unrelated custom rules. Edit the Nix declaration, not the marked block in the UI. Removing
+an exception from the declaration removes its rule at the next startup. All four filter
+subscriptions remain enabled.
 
 ## Chinese filter deployment — generation 26
 
