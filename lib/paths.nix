@@ -72,6 +72,47 @@ in
     |> builtins.map (f: (path + "/${f}"));
 
   /*
+    Load and call a directory of package definitions recursively with fixed-point
+    self-references, supporting both `<name>.nix` files and `<name>/default.nix`
+    subdirectories.
+
+    # Arguments
+    - [directory] Root directory containing package definitions.
+    - [callPackage] Package caller (e.g. `pkgs.callPackage` or `final.callPackage`).
+    - [extraArgs] Additional arguments merged into each package call.
+
+    # Type
+    `callPackagesFromDir :: { directory :: Path, callPackage :: Function, extraArgs ? AttrSet } -> AttrSet`
+
+    # Example
+    ```nix
+    callPackagesFromDir { directory = ../packages; inherit (pkgs) callPackage; extraArgs = { inherit inputs; }; }
+    ```
+  */
+  callPackagesFromDir =
+    {
+      directory,
+      callPackage,
+      extraArgs ? { },
+    }:
+    let
+      packageFunctions = lib.filesystem.packagesFromDirectoryRecursive {
+        inherit directory;
+        callPackage = file: _args: import file;
+      };
+    in
+    lib.fix (
+      self:
+      lib.mapAttrs (
+        _name: packageData:
+        let
+          packageFn = packageData.default or packageData;
+        in
+        callPackage packageFn (self // extraArgs)
+      ) packageFunctions
+    );
+
+  /*
     Expose an extras plugin under its basename in Neovim's plugin directory.
 
     # Arguments

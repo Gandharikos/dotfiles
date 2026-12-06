@@ -70,6 +70,7 @@ def download(extension_id, chromium_major):
             if attempt == 2:
                 raise
             time.sleep(2 ** (attempt + 1))
+    raise RuntimeError("Unreachable: download retry loop exited without returning or raising")
 
 
 def update(source, chromium_major, fetch=download):

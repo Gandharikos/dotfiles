@@ -25,23 +25,13 @@ let
     else
       { };
 
-  dotPackagesOverlay =
-    final: prev:
-    let
+  dotPackagesOverlay = final: _prev: {
+    dot = lib.dot.callPackagesFromDir {
       directory = ../packages;
-      packageFunctions = prev.lib.filesystem.packagesFromDirectoryRecursive {
-        inherit directory;
-        callPackage = file: _args: import file;
-      };
-    in
-    {
-      dot = prev.lib.fix (
-        self:
-        prev.lib.mapAttrs (
-          _name: func: final.callPackage func (self // { inherit inputs; })
-        ) packageFunctions
-      );
+      inherit (final) callPackage;
+      extraArgs = { inherit inputs; };
     };
+  };
 in
 {
   flake = {

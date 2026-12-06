@@ -56,14 +56,19 @@ def compile_rules(rules, targets):
             # Host processes only: no attempt to infer a forwarded LAN client's process.
             terms.append(("pname", target, literal(value)))
         else:
-            prefix = {"DOMAIN": "full", "DOMAIN-SUFFIX": "suffix", "DOMAIN-KEYWORD": "keyword"}.get(kind)
+            prefix = {"DOMAIN": "full", "DOMAIN-SUFFIX": "suffix", "DOMAIN-KEYWORD": "keyword"}.get(
+                kind
+            )
             require(prefix is not None)
             if prefix != "keyword":
                 if not value.isascii():
                     encoded = value.encode("idna").decode("ascii")
                     require(encoded.encode("ascii").decode("idna").lower() == value.lower())
                     value = encoded
-                require(len(value) <= 253 and all(re.fullmatch(r"[A-Za-z0-9-]{1,63}", p) for p in value.split(".")))
+                require(
+                    len(value) <= 253
+                    and all(re.fullmatch(r"[A-Za-z0-9-]{1,63}", p) for p in value.split("."))
+                )
             else:
                 require(re.fullmatch(r"[A-Za-z0-9._-]+", value) is not None)
             terms.append(("domain", target, prefix + ":" + literal(value.lower())))
@@ -73,15 +78,23 @@ def compile_rules(rules, targets):
         values = (x[2] for x in entries)
         while batch := list(itertools.islice(values, 128)):
             lines.append(f"{function}({', '.join(batch)}) -> {target}")
-    return "\n".join([*lines, f"fallback: {fallback}"]), {token: name for name, token in aliases.items()}
+    return "\n".join([*lines, f"fallback: {fallback}"]), {
+        token: name for name, token in aliases.items()
+    }
 
 
 def render_nodes(document):
-    require(isinstance(document, dict) and isinstance(document.get("proxies"), list) and document["proxies"])
+    require(
+        isinstance(document, dict)
+        and isinstance(document.get("proxies"), list)
+        and document["proxies"]
+    )
     names, nodes, groups = {}, [], []
     allowed = {"name", "type", "server", "port", "password", "sni", "udp", "skip-cert-verify"}
     for i, node in enumerate(document["proxies"]):
-        require(isinstance(node, dict) and not (node.keys() - allowed) and node.get("type") == "trojan")
+        require(
+            isinstance(node, dict) and not (node.keys() - allowed) and node.get("type") == "trojan"
+        )
         for key in ("name", "server", "password"):
             require(isinstance(node.get(key), str) and node[key])
         require(node["name"] not in names and node["name"] not in ("DIRECT", "REJECT"))
@@ -137,7 +150,9 @@ def render(template, policy, group_data, parameters, document):
     interfaces = {}
     for side in ("wan", "lan"):
         values = parameters[side]
-        require(isinstance(values, list) and all(re.fullmatch(r"[A-Za-z0-9_.:-]+", x) for x in values))
+        require(
+            isinstance(values, list) and all(re.fullmatch(r"[A-Za-z0-9_.:-]+", x) for x in values)
+        )
         interfaces[side] = f"{side}_interface: {', '.join(values)}" if values else ""
     require(parameters["wan"] or parameters["lan"])
     domain = parameters["tailnetDomain"]
@@ -167,14 +182,19 @@ def main():
     args = parser.parse_args()
     os.umask(0o077)
     text = render(
-        args.template.read_text(), args.policy.read_text(), json.loads(args.groups.read_text()),
-        json.loads(args.parameters.read_text()), yaml.safe_load(args.nodes.read_text()),
+        args.template.read_text(),
+        args.policy.read_text(),
+        json.loads(args.groups.read_text()),
+        json.loads(args.parameters.read_text()),
+        yaml.safe_load(args.nodes.read_text()),
     )
     fd, temporary = tempfile.mkstemp(prefix=".config-", suffix=".dae", dir=args.output.parent)
     try:
         with os.fdopen(fd, "w") as stream:
             stream.write(text)
-        result = subprocess.run([args.core, "validate", "-c", temporary], capture_output=True, timeout=60)
+        result = subprocess.run(
+            [args.core, "validate", "-c", temporary], capture_output=True, timeout=60
+        )
         require(result.returncode == 0)
         os.replace(temporary, args.output)
     finally:
@@ -186,4 +206,6 @@ if __name__ == "__main__":
         main()
     except (OSError, ValueError, KeyError, TypeError, yaml.YAMLError, subprocess.SubprocessError):
         # Core and parser errors may contain node URIs. Never forward their diagnostics.
-        raise SystemExit("dae profile generation failed; no replacement configuration was published") from None
+        raise SystemExit(
+            "dae profile generation failed; no replacement configuration was published"
+        ) from None

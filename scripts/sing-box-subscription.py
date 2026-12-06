@@ -45,9 +45,7 @@ def convert_nodes(text, reserved, converter=None):
                 "This profile only supports Trojan nodes; refusing a partial conversion"
             )
         if set(node) - allowed:
-            raise ConfigError(
-                "Unsupported Trojan options; refusing to silently discard settings"
-            )
+            raise ConfigError("Unsupported Trojan options; refusing to silently discard settings")
         for field in ("name", "server", "password"):
             if not isinstance(node.get(field), str) or not node[field]:
                 raise ConfigError("Missing or invalid Trojan field")
@@ -70,9 +68,7 @@ def convert_nodes(text, reserved, converter=None):
 
     result = run_converter(nodes, converter)
     if not isinstance(result, list) or len(result) != len(nodes):
-        raise ConfigError(
-            "sub2singbox dropped or added nodes; refusing a partial conversion"
-        )
+        raise ConfigError("sub2singbox dropped or added nodes; refusing a partial conversion")
     fields = {
         "type": "type",
         "tag": "name",
@@ -84,8 +80,7 @@ def convert_nodes(text, reserved, converter=None):
         if not isinstance(outbound, dict) or set(outbound) - (set(fields) | {"tls"}):
             raise ConfigError("Unexpected sub2singbox outbound options")
         if any(
-            type(outbound.get(key)) is not type(node[source])
-            or outbound.get(key) != node[source]
+            type(outbound.get(key)) is not type(node[source]) or outbound.get(key) != node[source]
             for key, source in fields.items()
         ):
             raise ConfigError("sub2singbox changed node identity or credentials")
@@ -134,21 +129,15 @@ def run_converter(nodes, converter):
                 umask=0o077,
             )
             if result.returncode or not output.is_file():
-                raise ConfigError(
-                    "sub2singbox failed; existing files were not replaced"
-                )
+                raise ConfigError("sub2singbox failed; existing files were not replaced")
             return json.loads(output.read_text())
         except (OSError, subprocess.SubprocessError, ValueError):
             # Never propagate converter diagnostics or JSON containing credentials.
-            raise ConfigError(
-                "sub2singbox failed; existing files were not replaced"
-            ) from None
+            raise ConfigError("sub2singbox failed; existing files were not replaced") from None
 
 
 AI_GROUPS = ("🤖 ChatGPT", "🤖 Claude", "🤖 Gemini", "🤖 Copilot")
-HONG_KONG = re.compile(
-    r"🇭🇰|香港|hong[\s._-]*kong|(?<![a-z])hkg?(?![a-z])", re.IGNORECASE
-)
+HONG_KONG = re.compile(r"🇭🇰|香港|hong[\s._-]*kong|(?<![a-z])hkg?(?![a-z])", re.IGNORECASE)
 
 
 def is_hong_kong(name):
@@ -223,30 +212,27 @@ def apply_ipv4_only_uplink(config):
     anchor = {"rule_set": ["cn-domain", "cn-ip"], "outbound": "direct"}
     if anchor not in rules:
         raise ConfigError("IPv4-only uplink requires the domestic fallback anchor")
-    rules.insert(rules.index(anchor), {
-        "type": "logical",
-        "mode": "and",
-        "rules": [
-            {"ip_cidr": ["2000::/3"]},
-            {"ip_cidr": ["2001:2::/48"], "invert": True},
-            {"domain_regex": [".+"], "invert": True},
-        ],
-        "outbound": "Proxy",
-    })
+    rules.insert(
+        rules.index(anchor),
+        {
+            "type": "logical",
+            "mode": "and",
+            "rules": [
+                {"ip_cidr": ["2000::/3"]},
+                {"ip_cidr": ["2001:2::/48"], "invert": True},
+                {"domain_regex": [".+"], "invert": True},
+            ],
+            "outbound": "Proxy",
+        },
+    )
     return config
 
 
 def make_config(base, text, secret, policy=None, converter=None, ipv4_only_uplink=False):
-    config = (
-        apply_service_policy(base, policy)
-        if policy is not None
-        else copy.deepcopy(base)
-    )
+    config = apply_service_policy(base, policy) if policy is not None else copy.deepcopy(base)
     if ipv4_only_uplink:
         config = apply_ipv4_only_uplink(config)
-    reserved = {
-        item["tag"] for item in config["outbounds"] + config.get("endpoints", [])
-    }
+    reserved = {item["tag"] for item in config["outbounds"] + config.get("endpoints", [])}
     nodes = convert_nodes(text, reserved, converter)
     tags = [node["tag"] for node in nodes]
     auto_tags = [tag for tag in tags if not is_hong_kong(tag)]
@@ -298,19 +284,11 @@ def download_direct(url):
     if not url.startswith("https://") or any(c in url for c in "\r\n"):
         raise ConfigError("Subscription must use HTTPS")
     routes = json.loads(
-        subprocess.check_output(
-            ["ip", "-j", "-4", "route", "show", "table", "main", "default"]
-        )
+        subprocess.check_output(["ip", "-j", "-4", "route", "show", "table", "main", "default"])
     )
-    routes = [
-        r
-        for r in routes
-        if r.get("dev") not in (None, "tailscale0", "sb-tun", "mihomo")
-    ]
+    routes = [r for r in routes if r.get("dev") not in (None, "tailscale0", "sb-tun", "mihomo")]
     if not routes:
-        raise ConfigError(
-            "No physical IPv4 default route for direct subscription refresh"
-        )
+        raise ConfigError("No physical IPv4 default route for direct subscription refresh")
     interface = min(routes, key=lambda r: r.get("metric", 0))["dev"]
     result = subprocess.run(
         [
@@ -384,26 +362,22 @@ def main():
         cache = args.state / "subscription.yaml"
         marker = args.state / "subscription.seed-sha256"
         if args.action == "update":
-            text = download_direct(
-                (args.credentials / "subscription-url").read_text().strip()
-            )
-        elif (
-            cache.is_file()
-            and marker.is_file()
-            and marker.read_text().strip() == digest
-        ):
+            text = download_direct((args.credentials / "subscription-url").read_text().strip())
+        elif cache.is_file() and marker.is_file() and marker.read_text().strip() == digest:
             text = cache.read_text()
         else:
             text = seed
         config = make_config(
-            base, text, secret, policy, args.converter,
+            base,
+            text,
+            secret,
+            policy,
+            args.converter,
             ipv4_only_uplink=args.ipv4_only_uplink,
         )
         check_config(args.core, args.state, config)
         if args.action == "generate":
-            atomic_write(
-                args.output, json.dumps(config, indent=2, ensure_ascii=False) + "\n"
-            )
+            atomic_write(args.output, json.dumps(config, indent=2, ensure_ascii=False) + "\n")
         # Publish only a fully converted and core-validated subscription.
         atomic_write(cache, text)
         atomic_write(marker, digest + "\n")

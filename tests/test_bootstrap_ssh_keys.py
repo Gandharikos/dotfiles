@@ -10,7 +10,9 @@ from pathlib import Path
 SCRIPT = Path(__file__).resolve().parents[1] / "scripts/bootstrap-ssh-keys.sh"
 
 
-@unittest.skipUnless(shutil.which("bash") and shutil.which("ssh-keygen"), "requires bash and ssh-keygen")
+@unittest.skipUnless(
+    shutil.which("bash") and shutil.which("ssh-keygen"), "requires bash and ssh-keygen"
+)
 class BootstrapTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
@@ -54,15 +56,15 @@ class BootstrapTests(unittest.TestCase):
             "TEST_CALLS": str(self.calls),
         }
         for name, body in {
-            "sops": '''
+            "sops": """
 args = sys.argv[1:]
 assert args[:3] == ['-d', '--extract', '["data"]']
 assert Path(args[3]).name == 'test-host.yaml'
 sys.stdout.write((root / 'host').read_text())
 if os.environ.get('TEST_DECRYPT_FAIL'):
     sys.exit(1)
-''',
-            "sudo": '''
+""",
+            "sudo": """
 args = sys.argv[1:]
 with open(os.environ['TEST_CALLS'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
@@ -72,23 +74,23 @@ if args[0] == 'install' and '-m' in args and '600' in args and os.environ.get('T
     sys.exit(1)
 args = [str(root / 'etc-ssh') + arg[len('/etc/ssh'):] if arg.startswith('/etc/ssh') else arg for arg in args]
 sys.exit(subprocess.run(args, check=False).returncode)
-''',
-            "ssh": '''
+""",
+            "ssh": """
 args = sys.argv[1:]
 with open(os.environ['TEST_CALLS'], 'a') as log:
     log.write(json.dumps(args) + '\\n')
 assert 'johnson@example.test' in args
 if args[-1].startswith('mktemp '):
     print('/tmp/garden-hostkey.abc12345')
-''',
-            "scp": '''
+""",
+            "scp": """
 args = sys.argv[1:]
 assert args[-1] == 'johnson@example.test:/tmp/garden-hostkey.abc12345/'
 assert [Path(p).name for p in args[1:-1]] == ['host-key', 'host-key.pub']
 assert Path(args[1]).read_bytes() == (root / 'host').read_bytes()
 with open(os.environ['TEST_CALLS'], 'a') as log:
     log.write(json.dumps(['scp', *args]) + '\\n')
-''',
+""",
         }.items():
             wrapper = self.bin / name
             wrapper.write_text(
@@ -181,7 +183,9 @@ with open(os.environ['TEST_CALLS'], 'a') as log:
             self.keys["host"].read_bytes(),
             (self.core / "test-host.pub").read_bytes(),
         ]
-        for path, content, descriptor, mode in zip(self.destinations, expected, descriptors, (0o600, 0o644)):
+        for path, content, descriptor, mode in zip(
+            self.destinations, expected, descriptors, (0o600, 0o644), strict=True
+        ):
             self.assertEqual(path.read_bytes(), content)
             self.assertEqual(descriptor.read(), self.previous[path])
             self.assertEqual(path.stat().st_mode & 0o777, mode)

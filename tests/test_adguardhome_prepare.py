@@ -1,10 +1,10 @@
 import importlib.util
 import json
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 import yaml
 
@@ -18,8 +18,18 @@ class AdGuardPrepareTests(unittest.TestCase):
     def test_credentials_and_seed_preserve_user_exceptions_and_updates(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            config, credential, seed = (root / name for name in ("config.yaml", "users.json", "seed"))
-            config.write_text(yaml.safe_dump({"user_rules": ["@@||allowed.example^"], "dns": {"port": 53}, "filters": [{"id": 2}]}))
+            config, credential, seed = (
+                root / name for name in ("config.yaml", "users.json", "seed")
+            )
+            config.write_text(
+                yaml.safe_dump(
+                    {
+                        "user_rules": ["@@||allowed.example^"],
+                        "dns": {"port": 53},
+                        "filters": [{"id": 2}],
+                    }
+                )
+            )
             users = [{"name": "johnson", "password": "$2b$12$" + "a" * 53}]
             credential.write_text(json.dumps(users))
             seed.write_text("0.0.0.0 blocked.example\n")
@@ -42,7 +52,11 @@ class AdGuardPrepareTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             config, credential = root / "config.yaml", root / "users.json"
-            config.write_text(yaml.safe_dump({"filters": [{"id": 2}, {"id": 3}], "user_rules": ["@@||allowed.example^"]}))
+            config.write_text(
+                yaml.safe_dump(
+                    {"filters": [{"id": 2}, {"id": 3}], "user_rules": ["@@||allowed.example^"]}
+                )
+            )
             credential.write_text(json.dumps([{"name": "admin", "password": "$2b$12$" + "a" * 53}]))
             seeds = {}
             for identifier in (2, 3):
@@ -57,8 +71,17 @@ class AdGuardPrepareTests(unittest.TestCase):
             manifest.write_text(json.dumps(seeds))
             managed_rule = "@@||declared.example^"
             result = subprocess.run(
-                [sys.executable, str(SCRIPT), str(config), str(credential), "--seeds-json", str(manifest), managed_rule],
-                capture_output=True, text=True,
+                [
+                    sys.executable,
+                    str(SCRIPT),
+                    str(config),
+                    str(credential),
+                    "--seeds-json",
+                    str(manifest),
+                    managed_rule,
+                ],
+                capture_output=True,
+                text=True,
             )
             self.assertEqual(result.returncode, 0)
             self.assertEqual((cache / "2.txt").read_text(), "||updated.example^\n")
@@ -80,7 +103,10 @@ class AdGuardPrepareTests(unittest.TestCase):
         module.merge_user_rules(config, managed)
         self.assertEqual(config["user_rules"], expected)
         module.merge_user_rules(config, managed[1:2])
-        self.assertEqual(config["user_rules"], [*other_rules, module.RULES_BEGIN, "@@||redd.it^", module.RULES_END])
+        self.assertEqual(
+            config["user_rules"],
+            [*other_rules, module.RULES_BEGIN, "@@||redd.it^", module.RULES_END],
+        )
         module.merge_user_rules(config, [])
         self.assertEqual(config["user_rules"], other_rules)
 
@@ -119,21 +145,37 @@ class AdGuardPrepareTests(unittest.TestCase):
             self.assertTrue(document[field].startswith("ENC[AES256_GCM,"))
         groups = document["sops"].get("key_groups", [document["sops"]])
         self.assertEqual(len(groups), 1)
-        self.assertEqual({item["recipient"] for item in groups[0]["age"]}, {
-            "age14wxne5fglt8x7rhxey4jx3uvjvawwrlckjwaal8tmf474gtv4vks7nm0ws",
-        })
-        self.assertEqual([item["fp"] for item in groups[0]["pgp"]], ["E23E274D412D4C761A871B1E776C7FC245E58F55"])
+        self.assertEqual(
+            {item["recipient"] for item in groups[0]["age"]},
+            {
+                "age14wxne5fglt8x7rhxey4jx3uvjvawwrlckjwaal8tmf474gtv4vks7nm0ws",
+            },
+        )
+        self.assertEqual(
+            [item["fp"] for item in groups[0]["pgp"]], ["E23E274D412D4C761A871B1E776C7FC245E58F55"]
+        )
 
     def test_invalid_credentials_fail_closed_without_leaking_or_publishing(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
-            config, credential, seed = (root / name for name in ("config.yaml", "users.json", "seed"))
+            config, credential, seed = (
+                root / name for name in ("config.yaml", "users.json", "seed")
+            )
             original = "dns: {port: 53}\n"
             config.write_text(original)
             seed.write_text("0.0.0.0 blocked.example\n")
-            for invalid in ([], {}, [{"name": "johnson", "password": "private-sensitive-value"}], "invalid-private-sensitive-value"):
+            for invalid in (
+                [],
+                {},
+                [{"name": "johnson", "password": "private-sensitive-value"}],
+                "invalid-private-sensitive-value",
+            ):
                 credential.write_text(json.dumps(invalid))
-                result = subprocess.run([sys.executable, str(SCRIPT), str(config), str(credential), str(seed)], capture_output=True, text=True)
+                result = subprocess.run(
+                    [sys.executable, str(SCRIPT), str(config), str(credential), str(seed)],
+                    capture_output=True,
+                    text=True,
+                )
                 self.assertNotEqual(result.returncode, 0)
                 self.assertNotIn("private-sensitive-value", result.stdout + result.stderr)
                 self.assertEqual(config.read_text(), original)

@@ -8,7 +8,7 @@ max_line_length = 120
 sort_requires = true
 
 # man shfmt
-[[shell]]
+[*.{sh,bash}]
 indent_style = space
 indent_size = 2
 max_line_length = 120

@@ -15,6 +15,8 @@
           keep-sorted.enable = true;
           nixfmt.enable = true;
           prettier.enable = true;
+          ruff-check.enable = true;
+          ruff-format.enable = true;
           shellcheck.enable = true;
           shfmt.enable = true;
           statix.enable = true;
@@ -31,7 +33,7 @@
           global.excludes = [
             "LICENSE"
             # unsupported extensions
-            "*.{gif,png,jpg,svg,tape,mts,lock,mod,sum,toml,env,envrc,gitignore,age,pub}"
+            "*.{gif,png,jpg,svg,tape,mts,lock,mod,sum,env,gitignore,age,pub}"
             "secrets/*"
           ];
           formatter = {
@@ -60,7 +62,15 @@
                 write = true; # Automatically format files
                 configPath = "../.prettierrc.yaml"; # relative to the flake root
               };
-              includes = [ "*.{css,html,js,json,jsx,md,mdx,scss,ts,yaml}" ];
+              includes = [ "*.{css,html,js,json,jsx,md,mdx,scss,ts}" ];
+            };
+
+            ruff-check = {
+              priority = 1;
+            };
+
+            ruff-format = {
+              priority = 2;
             };
 
             shellcheck = {
@@ -69,6 +79,7 @@
                 "--source-path=SCRIPTDIR"
               ];
               excludes = [
+                "*.envrc"
                 "gdb/*"
                 "zsh/*"
               ];

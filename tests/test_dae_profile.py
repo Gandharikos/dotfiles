@@ -1,11 +1,11 @@
 import importlib.util
 import json
 import os
-from pathlib import Path
 import subprocess
 import sys
 import tempfile
 import unittest
+from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("dae_profile", ROOT / "scripts/dae-profile.py")
@@ -15,22 +15,46 @@ SPEC.loader.exec_module(DAE)
 
 def fixture():
     groups = json.loads((ROOT / "config/dae/groups.json").read_text())
-    names = sorted({n for members in groups["groups"].values() for n in members} - groups["groups"].keys() - {"DIRECT", "REJECT"})
-    document = {"proxies": [
-        {"name": n, "type": "trojan", "server": "192.0.2.1", "port": 443,
-         "password": "fixture:@ /?#", "sni": "fixture.example", "udp": True}
-        for n in names
-    ]}
-    parameters = {"selections": {}, "wan": ["auto"], "lan": [], "dnsPort": 21053,
-                  "tproxyPort": 12345, "tailnetDomain": "fixture.ts.net"}
+    names = sorted(
+        {n for members in groups["groups"].values() for n in members}
+        - groups["groups"].keys()
+        - {"DIRECT", "REJECT"}
+    )
+    document = {
+        "proxies": [
+            {
+                "name": n,
+                "type": "trojan",
+                "server": "192.0.2.1",
+                "port": 443,
+                "password": "fixture:@ /?#",
+                "sni": "fixture.example",
+                "udp": True,
+            }
+            for n in names
+        ]
+    }
+    parameters = {
+        "selections": {},
+        "wan": ["auto"],
+        "lan": [],
+        "dnsPort": 21053,
+        "tproxyPort": 12345,
+        "tailnetDomain": "fixture.ts.net",
+    }
     return groups, parameters, document
 
 
 class DaeProfileTests(unittest.TestCase):
     def test_full_policy_and_saved_selections(self):
         groups, params, nodes = fixture()
-        text = DAE.render((ROOT / "config/dae/config.dae").read_text(),
-                          (ROOT / "config/dae/policy.dae").read_text(), groups, params, nodes)
+        text = DAE.render(
+            (ROOT / "config/dae/config.dae").read_text(),
+            (ROOT / "config/dae/policy.dae").read_text(),
+            groups,
+            params,
+            nodes,
+        )
         self.assertNotIn("__POLICY_", text)
         self.assertNotIn("__NODES__", text)
         self.assertIn("tcp+udp://127.0.0.1:21053", text)
@@ -46,21 +70,34 @@ class DaeProfileTests(unittest.TestCase):
     def test_password_placeholders_are_not_interpolated(self):
         groups, params, nodes = fixture()
         nodes["proxies"][0]["password"] = "__RULES__"
-        text = DAE.render((ROOT / "config/dae/config.dae").read_text(),
-                          (ROOT / "config/dae/policy.dae").read_text(), groups, params, nodes)
+        text = DAE.render(
+            (ROOT / "config/dae/config.dae").read_text(),
+            (ROOT / "config/dae/policy.dae").read_text(),
+            groups,
+            params,
+            nodes,
+        )
         self.assertIn("trojan://__RULES__@", text)
 
     def test_order_and_process_rules(self):
-        text, _ = DAE.compile_rules([
-            "DOMAIN-SUFFIX,example.com,REJECT", "DOMAIN,ok.example.com,DIRECT",
-            "PROCESS-NAME,client.exe,DIRECT", "IP-CIDR,192.0.2.0/24,DIRECT,no-resolve",
-            "MATCH,DIRECT",
-        ], [])
+        text, _ = DAE.compile_rules(
+            [
+                "DOMAIN-SUFFIX,example.com,REJECT",
+                "DOMAIN,ok.example.com,DIRECT",
+                "PROCESS-NAME,client.exe,DIRECT",
+                "IP-CIDR,192.0.2.0/24,DIRECT,no-resolve",
+                "MATCH,DIRECT",
+            ],
+            [],
+        )
         self.assertLess(text.index("suffix:"), text.index("full:"))
         self.assertIn("pname('client.exe') -> direct", text)
         self.assertIn("dip('192.0.2.0/24') -> direct", text)
         self.assertTrue(text.endswith("fallback: direct"))
-        for bad in (["RULE-SET,remote,DIRECT", "MATCH,DIRECT"], ["MATCH,DIRECT", "DOMAIN,x,DIRECT"]):
+        for bad in (
+            ["RULE-SET,remote,DIRECT", "MATCH,DIRECT"],
+            ["MATCH,DIRECT", "DOMAIN,x,DIRECT"],
+        ):
             with self.assertRaises(ValueError):
                 DAE.compile_rules(bad, [])
 
@@ -87,7 +124,7 @@ class DaeProfileTests(unittest.TestCase):
             DAE.render("__RULES__", "", groups, params, nodes)
 
     def test_validation_failure_is_private_and_atomic(self):
-        groups, params, nodes = fixture()
+        _groups, params, nodes = fixture()
         with tempfile.TemporaryDirectory() as directory:
             path = Path(directory)
             (path / "parameters.json").write_text(json.dumps(params))
@@ -96,15 +133,29 @@ class DaeProfileTests(unittest.TestCase):
             core = path / "dae"
             core.write_text("#!/bin/sh\necho 'fixture:@ /?#' >&2\nexit 1\n")
             core.chmod(0o700)
-            result = subprocess.run([
-                sys.executable, str(ROOT / "scripts/dae-profile.py"),
-                "--template", str(ROOT / "config/dae/config.dae"),
-                "--policy", str(ROOT / "config/dae/policy.dae"),
-                "--groups", str(ROOT / "config/dae/groups.json"),
-                "--parameters", str(path / "parameters.json"),
-                "--nodes", str(path / "nodes.json"), "--output", str(path / "config.dae"),
-                "--core", str(core),
-            ], capture_output=True, text=True, env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"})
+            result = subprocess.run(
+                [
+                    sys.executable,
+                    str(ROOT / "scripts/dae-profile.py"),
+                    "--template",
+                    str(ROOT / "config/dae/config.dae"),
+                    "--policy",
+                    str(ROOT / "config/dae/policy.dae"),
+                    "--groups",
+                    str(ROOT / "config/dae/groups.json"),
+                    "--parameters",
+                    str(path / "parameters.json"),
+                    "--nodes",
+                    str(path / "nodes.json"),
+                    "--output",
+                    str(path / "config.dae"),
+                    "--core",
+                    str(core),
+                ],
+                capture_output=True,
+                text=True,
+                env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+            )
             self.assertNotEqual(result.returncode, 0)
             self.assertNotIn("fixture:@", result.stdout + result.stderr)
             self.assertEqual((path / "config.dae").read_text(), "previous valid config")

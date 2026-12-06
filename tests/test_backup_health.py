@@ -1,21 +1,31 @@
 import importlib.util
 import os
-from pathlib import Path
 import tempfile
-from types import SimpleNamespace
 import unittest
+from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
-
-MODULE = Path(__file__).resolve().parents[1] / "modules/nixos/services/selfhosted/common/backup-health.py"
+MODULE = (
+    Path(__file__).resolve().parents[1]
+    / "modules/nixos/services/selfhosted/common/backup-health.py"
+)
 spec = importlib.util.spec_from_file_location("backup_health", MODULE)
 health = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(health)
 
 
 def usage(**overrides):
-    values = dict(f_blocks=1000, f_bfree=800, f_bavail=750, f_frsize=4096,
-                  f_files=1000, f_ffree=900, f_favail=900, f_flag=0)
+    values = {
+        "f_blocks": 1000,
+        "f_bfree": 800,
+        "f_bavail": 750,
+        "f_frsize": 4096,
+        "f_files": 1000,
+        "f_ffree": 900,
+        "f_favail": 900,
+        "f_flag": 0,
+    }
     values.update(overrides)
     return SimpleNamespace(**values)
 

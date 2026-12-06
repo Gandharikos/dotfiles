@@ -3,18 +3,20 @@
 import ipaddress
 import json
 import os
-from pathlib import Path
-import socket
 import shutil
+import socket
 import struct
 import subprocess
 import tempfile
 import threading
 import time
 import unittest
+from pathlib import Path
 
 
-@unittest.skipUnless(os.environ.get("ADGUARDHOME_TEST_BINARY"), "requires isolated real AdGuard core")
+@unittest.skipUnless(
+    os.environ.get("ADGUARDHOME_TEST_BINARY"), "requires isolated real AdGuard core"
+)
 class AdGuardShortNameTests(unittest.TestCase):
     def test_exact_lan_rewrite(self):
         # Fail closed before binding anything in a production network namespace.
@@ -29,7 +31,7 @@ class AdGuardShortNameTests(unittest.TestCase):
             while not stop.is_set():
                 try:
                     packet, peer = upstream.recvfrom(4096)
-                except socket.timeout:
+                except TimeoutError:
                     continue
                 pos, labels = 12, []
                 while packet[pos]:
@@ -51,8 +53,17 @@ class AdGuardShortNameTests(unittest.TestCase):
         worker.start()
 
         def query(name, qtype, tcp=False):
-            qname = b"".join(bytes([len(label)]) + label.encode() for label in name.rstrip(".").split(".")) + b"\0"
-            question = struct.pack("!HHHHHH", 1234, 0x100, 1, 0, 0, 0) + qname + struct.pack("!HH", qtype, 1)
+            qname = (
+                b"".join(
+                    bytes([len(label)]) + label.encode() for label in name.rstrip(".").split(".")
+                )
+                + b"\0"
+            )
+            question = (
+                struct.pack("!HHHHHH", 1234, 0x100, 1, 0, 0, 0)
+                + qname
+                + struct.pack("!HH", qtype, 1)
+            )
             kind = socket.SOCK_STREAM if tcp else socket.SOCK_DGRAM
             with socket.socket(socket.AF_INET, kind) as sock:
                 sock.settimeout(1)
@@ -104,14 +115,19 @@ class AdGuardShortNameTests(unittest.TestCase):
                     "schema_version": 34,
                     "http": {"address": "127.0.0.1:19055"},
                     "dns": {
-                        "bind_hosts": ["127.0.0.1"], "port": 19054,
+                        "bind_hosts": ["127.0.0.1"],
+                        "port": 19054,
                         "upstream_dns": ["127.0.0.1:19053"],
-                        "hostsfile_enabled": False, "cache_enabled": False,
+                        "hostsfile_enabled": False,
+                        "cache_enabled": False,
                         "ratelimit": 0,
                     },
                     "filtering": {
-                        "protection_enabled": True, "rewrites_enabled": True,
-                        "rewrites": [{"domain": "heimdall", "answer": "192.168.8.2", "enabled": True}],
+                        "protection_enabled": True,
+                        "rewrites_enabled": True,
+                        "rewrites": [
+                            {"domain": "heimdall", "answer": "192.168.8.2", "enabled": True}
+                        ],
                     },
                     "filters": [],
                 }
@@ -121,18 +137,38 @@ class AdGuardShortNameTests(unittest.TestCase):
                     cache.mkdir(parents=True)
                     for identifier, source in seeds.items():
                         shutil.copyfile(source, cache / f"{int(identifier)}.txt")
-                    config["filters"] = [{"id": int(identifier), "enabled": True, "name": f"fixture-{identifier}", "url": f"https://example.invalid/{identifier}.txt"} for identifier in seeds]
-                    config["filtering"].update({"filtering_enabled": True, "blocking_mode": "null_ip"})
+                    config["filters"] = [
+                        {
+                            "id": int(identifier),
+                            "enabled": True,
+                            "name": f"fixture-{identifier}",
+                            "url": f"https://example.invalid/{identifier}.txt",
+                        }
+                        for identifier in seeds
+                    ]
+                    config["filtering"].update(
+                        {"filtering_enabled": True, "blocking_mode": "null_ip"}
+                    )
                 path = Path(directory) / "config.yaml"
                 path.write_text(json.dumps(config))  # JSON is valid YAML.
                 with open(Path(directory) / "core.log", "wb") as log:
                     process = subprocess.Popen(
-                        [os.environ["ADGUARDHOME_TEST_BINARY"], "--no-check-update", "-c", str(path), "-w", directory],
-                        stdout=log, stderr=subprocess.STDOUT,
+                        [
+                            os.environ["ADGUARDHOME_TEST_BINARY"],
+                            "--no-check-update",
+                            "-c",
+                            str(path),
+                            "-w",
+                            directory,
+                        ],
+                        stdout=log,
+                        stderr=subprocess.STDOUT,
                     )
                     try:
                         for _ in range(100):
-                            self.assertIsNone(process.poll(), "AdGuard exited during isolated startup")
+                            self.assertIsNone(
+                                process.poll(), "AdGuard exited during isolated startup"
+                            )
                             try:
                                 query("heimdall", 1)
                                 break
@@ -154,15 +190,36 @@ class AdGuardShortNameTests(unittest.TestCase):
                                 ("heimdall.example", "198.18.0.99"),
                                 ("notheimdall", "198.18.0.99"),
                             ):
-                                self.assertIn(ipaddress.ip_address(expected).packed, query(name, 1, tcp))
+                                self.assertIn(
+                                    ipaddress.ip_address(expected).packed, query(name, 1, tcp)
+                                )
                         if seeds:
                             for tcp in (False, True):
-                                for name in ("doubleclick.net", "pornhub.com", "infowars.com", "bet365.com", "adash.m.taobao.com", "applog.uc.cn"):
+                                for name in (
+                                    "doubleclick.net",
+                                    "pornhub.com",
+                                    "infowars.com",
+                                    "bet365.com",
+                                    "adash.m.taobao.com",
+                                    "applog.uc.cn",
+                                ):
                                     for qtype, expected in ((1, "0.0.0.0"), (28, "::")):
                                         response = query(name, qtype, tcp)
-                                        self.assertEqual(answers(response), [(qtype, expected)], name)
-                                for name in ("www.baidu.com", "www.bilibili.com", "www.taobao.com", "www.jd.com", "weixin.qq.com", "www.alipay.com", "store.steampowered.com"):
-                                    self.assertEqual(answers(query(name, 1, tcp)), [(1, "198.18.0.99")], name)
+                                        self.assertEqual(
+                                            answers(response), [(qtype, expected)], name
+                                        )
+                                for name in (
+                                    "www.baidu.com",
+                                    "www.bilibili.com",
+                                    "www.taobao.com",
+                                    "www.jd.com",
+                                    "weixin.qq.com",
+                                    "www.alipay.com",
+                                    "store.steampowered.com",
+                                ):
+                                    self.assertEqual(
+                                        answers(query(name, 1, tcp)), [(1, "198.18.0.99")], name
+                                    )
                     finally:
                         process.terminate()
                         process.wait(timeout=10)

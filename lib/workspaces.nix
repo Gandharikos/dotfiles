@@ -85,7 +85,7 @@ let
   mkOmniwmWorkspaces =
     modKey: n:
     let
-      count = if n > 9 then 9 else n;
+      count = lib.min 9 (lib.max 0 n);
     in
     builtins.concatLists (
       builtins.genList (i: [

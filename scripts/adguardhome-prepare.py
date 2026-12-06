@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Inject runtime-only admin hashes and seed an absent filter cache without network I/O."""
+
 import json
 import os
-from pathlib import Path
 import re
 import shutil
 import sys
 import tempfile
+from pathlib import Path
 
 import yaml
-
 
 RULES_BEGIN = "! BEGIN Nix-managed rules"
 RULES_END = "! END Nix-managed rules"
@@ -58,7 +58,9 @@ def prepare(config_path, credential_path, seed_path=None, *, seeds=None, managed
     if (
         not isinstance(filters, list)
         or not filters
-        or any(not isinstance(f, dict) or type(f.get("id")) is not int or f["id"] <= 0 for f in filters)
+        or any(
+            not isinstance(f, dict) or type(f.get("id")) is not int or f["id"] <= 0 for f in filters
+        )
         or len({f["id"] for f in filters}) != len(filters)
     ):
         raise ValueError("Expected unique positive filter IDs")
@@ -114,12 +116,17 @@ if __name__ == "__main__":
             prepare(*(Path(arg) for arg in sys.argv[1:]))
         elif len(sys.argv) >= 5 and sys.argv[3] == "--seeds-json":
             prepare(
-                Path(sys.argv[1]), Path(sys.argv[2]),
-                seeds=json.loads(Path(sys.argv[4]).read_text()), managed_rules=sys.argv[5:],
+                Path(sys.argv[1]),
+                Path(sys.argv[2]),
+                seeds=json.loads(Path(sys.argv[4]).read_text()),
+                managed_rules=sys.argv[5:],
             )
         else:
             raise ValueError("Expected config, credential and seed paths or --seeds-json manifest")
     except Exception:
         # Do not put YAML contents, password hashes or credential values in journals.
-        print("AdGuard preparation failed; refusing to start without validated credentials/cache.", file=sys.stderr)
+        print(
+            "AdGuard preparation failed; refusing to start without validated credentials/cache.",
+            file=sys.stderr,
+        )
         sys.exit(1)

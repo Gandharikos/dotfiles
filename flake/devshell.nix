@@ -57,6 +57,11 @@
             category = "nix";
           }
           {
+            package = pkgs.ruff;
+            help = "Lint and format Python scripts and tests";
+            category = "dev";
+          }
+          {
             package = pkgs.cachix;
             help = "Manage Cachix binary caches";
             category = "nix";

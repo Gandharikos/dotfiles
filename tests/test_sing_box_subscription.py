@@ -101,17 +101,37 @@ class SubscriptionTests(unittest.TestCase):
 
     def test_private_policy_precedence_and_restricted_group(self):
         private = {section: [] for section in subscription.POLICY_SECTIONS}
-        private["groups"] = [{"type": "urltest", "tag": "private-group", "outbounds": ["test-node"]}]
-        private["rule_sets"] = [{"type": "inline", "tag": "private-domains", "rules": [{"domain_suffix": ["game.example"]}]}]
+        private["groups"] = [
+            {"type": "urltest", "tag": "private-group", "outbounds": ["test-node"]}
+        ]
+        private["rule_sets"] = [
+            {
+                "type": "inline",
+                "tag": "private-domains",
+                "rules": [{"domain_suffix": ["game.example"]}],
+            }
+        ]
         private["domain_rules"] = [{"rule_set": ["private-domains"], "outbound": "private-group"}]
         original = copy.deepcopy(self.policy)
         combined = subscription.merge_service_policy(self.policy, private)
-        config = subscription.make_config(self.base, self.payload([self.node, dict(self.node, name="other-node")]), "secret", combined)
+        config = subscription.make_config(
+            self.base,
+            self.payload([self.node, dict(self.node, name="other-node")]),
+            "secret",
+            combined,
+        )
         group = next(item for item in config["outbounds"] if item["tag"] == "private-group")
         self.assertEqual(group["outbounds"], ["test-node"])
         rules = config["route"]["rules"]
-        self.assertLess(rules.index(private["domain_rules"][0]), rules.index(self.policy["domain_rules"][0]))
-        self.assertTrue(any("private-domains" in rule.get("rule_set", []) and rule.get("server") == "fakeip" for rule in config["dns"]["rules"]))
+        self.assertLess(
+            rules.index(private["domain_rules"][0]), rules.index(self.policy["domain_rules"][0])
+        )
+        self.assertTrue(
+            any(
+                "private-domains" in rule.get("rule_set", []) and rule.get("server") == "fakeip"
+                for rule in config["dns"]["rules"]
+            )
+        )
         self.assertEqual(self.policy, original)
         self.assertEqual(private["groups"][0]["outbounds"], ["test-node"])
 
@@ -126,7 +146,10 @@ class SubscriptionTests(unittest.TestCase):
         )
         direct = next(o for o in config["outbounds"] if o["tag"] == "direct")
         self.assertEqual(direct["domain_resolver"], {"server": "localdns", "strategy": "ipv4_only"})
-        self.assertEqual(next(o for o in ordinary["outbounds"] if o["tag"] == "direct")["domain_resolver"], "localdns")
+        self.assertEqual(
+            next(o for o in ordinary["outbounds"] if o["tag"] == "direct")["domain_resolver"],
+            "localdns",
+        )
         rules = config["route"]["rules"]
         anchor = {"rule_set": ["cn-domain", "cn-ip"], "outbound": "direct"}
         fallback = rules[rules.index(anchor) - 1]
@@ -138,14 +161,21 @@ class SubscriptionTests(unittest.TestCase):
         rules.remove(fallback)
         direct["domain_resolver"] = "localdns"
         self.assertEqual(config, ordinary)
-        self.assertEqual(next(o for o in self.base["outbounds"] if o["tag"] == "direct")["domain_resolver"], "localdns")
+        self.assertEqual(
+            next(o for o in self.base["outbounds"] if o["tag"] == "direct")["domain_resolver"],
+            "localdns",
+        )
 
     def test_ipv4_only_uplink_validates_template_and_preserves_resolver_options(self):
         base = copy.deepcopy(self.base)
         direct = next(o for o in base["outbounds"] if o["tag"] == "direct")
         direct["domain_resolver"] = {"server": "localdns", "disable_cache": True}
         config = subscription.apply_ipv4_only_uplink(base)
-        self.assertTrue(next(o for o in config["outbounds"] if o["tag"] == "direct")["domain_resolver"]["disable_cache"])
+        self.assertTrue(
+            next(o for o in config["outbounds"] if o["tag"] == "direct")["domain_resolver"][
+                "disable_cache"
+            ]
+        )
         del direct["domain_resolver"]
         with self.assertRaises(subscription.ConfigError):
             subscription.apply_ipv4_only_uplink(base)
@@ -173,8 +203,19 @@ class SubscriptionTests(unittest.TestCase):
         }.items():
             with self.subTest(address=address):
                 result = subprocess.run(
-                    [os.environ["SING_BOX"], "--disable-color", "rule-set", "match", "/dev/stdin", address],
-                    input=payload, text=True, capture_output=True, check=True, timeout=10,
+                    [
+                        os.environ["SING_BOX"],
+                        "--disable-color",
+                        "rule-set",
+                        "match",
+                        "/dev/stdin",
+                        address,
+                    ],
+                    input=payload,
+                    text=True,
+                    capture_output=True,
+                    check=True,
+                    timeout=10,
                 )
                 self.assertEqual("match rules.[0]" in result.stderr, expected)
 
@@ -196,11 +237,15 @@ class SubscriptionTests(unittest.TestCase):
         self.assertTrue(networks.issubset(tun["route_exclude_address"]))
         self.assertEqual(tun["iproute2_rule_index"], 9000)
         routes = self.base["route"]["rules"]
-        self.assertTrue(any(
-            networks.issubset(rule.get("ip_cidr", [])) and rule.get("outbound") == "Tailnet"
-            for rule in routes
-        ))
-        endpoint = next(endpoint for endpoint in self.base["endpoints"] if endpoint["tag"] == "Tailnet")
+        self.assertTrue(
+            any(
+                networks.issubset(rule.get("ip_cidr", [])) and rule.get("outbound") == "Tailnet"
+                for rule in routes
+            )
+        )
+        endpoint = next(
+            endpoint for endpoint in self.base["endpoints"] if endpoint["tag"] == "Tailnet"
+        )
         self.assertEqual(endpoint["hostname"], "fixture-singbox")
 
     def test_cn_rule_set_paths(self):
@@ -236,7 +281,7 @@ class SubscriptionTests(unittest.TestCase):
             "Hong_Kong",
             "Hong.Kong",
             "HongKong",
-            "ＨＫ 04",
+            "ＨＫ 04",  # noqa: RUF001
             "🇭🇰 套餐到期日期",
         ):
             with self.subTest(name=name):
@@ -276,14 +321,10 @@ class SubscriptionTests(unittest.TestCase):
             self.assertEqual(sets[tag]["type"], "inline")
             for condition in sets[tag]["rules"]:
                 self.assertEqual(len(condition), 1)
-                self.assertTrue(
-                    set(condition) <= {"domain", "domain_suffix", "domain_keyword"}
-                )
+                self.assertTrue(set(condition) <= {"domain", "domain_suffix", "domain_keyword"})
             ai_indices.append(rules.index({"rule_set": [tag], "outbound": group}))
         self.assertEqual(ai_indices, sorted(ai_indices))
-        self.assertLess(
-            rules.index({"clash_mode": "Global", "outbound": "Proxy"}), ai_indices[0]
-        )
+        self.assertLess(rules.index({"clash_mode": "Global", "outbound": "Proxy"}), ai_indices[0])
         self.assertLess(
             ai_indices[-1],
             rules.index({"rule_set": ["cn-domain", "cn-ip"], "outbound": "direct"}),
@@ -296,12 +337,8 @@ class SubscriptionTests(unittest.TestCase):
                 "server": "fakeip",
             }
         )
-        self.assertLess(
-            dns.index({"clash_mode": "Direct", "server": "localdns"}), ai_dns
-        )
-        self.assertLess(
-            ai_dns, dns.index({"rule_set": ["cn-domain"], "server": "localdns"})
-        )
+        self.assertLess(dns.index({"clash_mode": "Direct", "server": "localdns"}), ai_dns)
+        self.assertLess(ai_dns, dns.index({"rule_set": ["cn-domain"], "server": "localdns"}))
 
     def test_clash_ai_domain_coverage(self):
         sets = {rule["tag"]: rule for rule in self.base["route"]["rule_set"]}
@@ -313,13 +350,9 @@ class SubscriptionTests(unittest.TestCase):
             "ai-copilot": ("domain", "copilot.microsoft.com"),
         }
         for tag, (field, domain) in expected.items():
-            self.assertTrue(
-                any(domain in rule.get(field, []) for rule in sets[tag]["rules"])
-            )
+            self.assertTrue(any(domain in rule.get(field, []) for rule in sets[tag]["rules"]))
 
-    @unittest.skipUnless(
-        os.environ.get("SING_BOX"), "Set SING_BOX to test the real core"
-    )
+    @unittest.skipUnless(os.environ.get("SING_BOX"), "Set SING_BOX to test the real core")
     def test_ai_rule_sets_with_real_core(self):
         sets = {rule["tag"]: rule for rule in self.base["route"]["rule_set"]}
         examples = {
@@ -355,15 +388,11 @@ class SubscriptionTests(unittest.TestCase):
                         check=True,
                         timeout=10,
                     )
-                    self.assertEqual(
-                        "match rules." in result.stderr, domain != "example.invalid"
-                    )
+                    self.assertEqual("match rules." in result.stderr, domain != "example.invalid")
 
     def test_service_selectors_keep_defaults_and_have_no_cycles(self):
         before = copy.deepcopy(self.policy)
-        config = subscription.make_config(
-            self.base, self.payload(), "secret", self.policy
-        )
+        config = subscription.make_config(self.base, self.payload(), "secret", self.policy)
         groups = {entry["tag"]: entry for entry in config["outbounds"]}
         self.assertEqual(len(self.policy["groups"]), 20)
         self.assertNotIn("🛑 广告拦截", groups)
@@ -417,15 +446,9 @@ class SubscriptionTests(unittest.TestCase):
         config = subscription.apply_service_policy(self.base, self.policy)
         rules = config["route"]["rules"]
         ai = rules.index({"rule_set": ["ai-copilot"], "outbound": "🤖 Copilot"})
-        cloudflare = rules.index(
-            {"rule_set": ["service-cloudflare"], "outbound": "☁️ CloudFlare"}
-        )
-        youtube = rules.index(
-            {"rule_set": ["service-youtube"], "outbound": "📹 油管视频"}
-        )
-        google = rules.index(
-            {"rule_set": ["ai-gemini-platform"], "outbound": "🤖 Gemini"}
-        )
+        cloudflare = rules.index({"rule_set": ["service-cloudflare"], "outbound": "☁️ CloudFlare"})
+        youtube = rules.index({"rule_set": ["service-youtube"], "outbound": "📹 油管视频"})
+        google = rules.index({"rule_set": ["ai-gemini-platform"], "outbound": "🤖 Gemini"})
         cn = rules.index({"rule_set": ["cn-domain", "cn-ip"], "outbound": "direct"})
         self.assertLess(ai, cloudflare)
         self.assertLess(youtube, google)
@@ -451,9 +474,7 @@ class SubscriptionTests(unittest.TestCase):
                 )
             )
 
-    @unittest.skipUnless(
-        os.environ.get("SING_BOX"), "Set SING_BOX to test the real core"
-    )
+    @unittest.skipUnless(os.environ.get("SING_BOX"), "Set SING_BOX to test the real core")
     def test_service_domain_and_ip_routing_with_real_core(self):
         config = subscription.apply_service_policy(self.base, self.policy)
         sets = {
@@ -532,8 +553,7 @@ class SubscriptionTests(unittest.TestCase):
                     timeout=10,
                 )
                 matches = [
-                    int(index)
-                    for index in re.findall(r"match rules\.\[(\d+)\]", result.stderr)
+                    int(index) for index in re.findall(r"match rules\.\[(\d+)\]", result.stderr)
                 ]
                 actual = targets[min(matches)] if matches else "Proxy"
                 self.assertEqual(actual, expected)
@@ -651,9 +671,7 @@ class SubscriptionTests(unittest.TestCase):
                         udp=False,
                         tfo=True,
                     )
-                    converted = subscription.convert_nodes(self.payload([node]), set())[
-                        0
-                    ]
+                    converted = subscription.convert_nodes(self.payload([node]), set())[0]
                     self.assertEqual(converted["tag"], node["name"])
                     self.assertEqual(converted["password"], password)
                     self.assertEqual(converted["tls"]["alpn"], alpn)
@@ -662,9 +680,7 @@ class SubscriptionTests(unittest.TestCase):
                     self.assertTrue(converted["tcp_fast_open"])
 
         with self.subTest(case="IPv6 without explicit SNI"):
-            node = dict(
-                self.node, server="2001:db8::1", tfo=False, **{"skip-cert-verify": True}
-            )
+            node = dict(self.node, server="2001:db8::1", tfo=False, **{"skip-cert-verify": True})
             del node["sni"]
             converted = subscription.convert_nodes(self.payload([node]), set())[0]
             self.assertEqual(converted["server"], node["server"])
@@ -709,9 +725,7 @@ class SubscriptionTests(unittest.TestCase):
             credentials.mkdir()
             (credentials / "nodes.yaml").write_text(self.payload())
             (credentials / "controller-secret").write_text("test-secret")
-            (credentials / "subscription-url").write_text(
-                "https://example.invalid/subscription"
-            )
+            (credentials / "subscription-url").write_text("https://example.invalid/subscription")
             base = root / "base.json"
             base.write_text(json.dumps(self.base))
             state = root / "state"
@@ -772,9 +786,7 @@ class SubscriptionTests(unittest.TestCase):
             cache_before = (state / "subscription.yaml").read_text()
             output_before = output.read_text()
             with (
-                patch.object(
-                    subscription, "download_direct", return_value=self.payload([])
-                ),
+                patch.object(subscription, "download_direct", return_value=self.payload([])),
                 self.assertRaises(subscription.ConfigError),
             ):
                 run("update")

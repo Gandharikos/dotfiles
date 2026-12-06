@@ -54,7 +54,12 @@ class ServiceRecipients(unittest.TestCase):
                     self.assertCountEqual(groups[0].get("age", []), expected_age)
                     self.assertEqual(groups[0]["pgp"], expected_pgp)
                 meta = yaml.safe_load(path.read_bytes())["sops"]
-                self.assertFalse(any(meta.get(k) for k in ("key_groups", "kms", "gcp_kms", "azure_kv", "hc_vault")))
+                self.assertFalse(
+                    any(
+                        meta.get(k)
+                        for k in ("key_groups", "kms", "gcp_kms", "azure_kv", "hc_vault")
+                    )
+                )
                 self.assertCountEqual([k["recipient"] for k in meta.get("age", [])], expected_age)
                 self.assertEqual([k["fp"] for k in meta["pgp"]], expected_pgp)
 
@@ -86,11 +91,16 @@ class ServiceRecipients(unittest.TestCase):
         self.assertIn("oauth2-forgejo", fields.keys())
 
     def test_new_services_default_to_operator_recovery(self):
-        rule = next(r for r in self.rules if re.search(r["path_regex"], "secrets/services/new.yaml"))
+        rule = next(
+            r for r in self.rules if re.search(r["path_regex"], "secrets/services/new.yaml")
+        )
         self.assertEqual(rule["key_groups"], [{"pgp": [self.keys["johnson"]]}])
 
     def test_enrollment_and_admin_credentials_are_separate(self):
-        for name, field in (("tailscale", "tailscale_authKey"), ("tailscale-admin", "tailscale_apiToken")):
+        for name, field in (
+            ("tailscale", "tailscale_authKey"),
+            ("tailscale-admin", "tailscale_apiToken"),
+        ):
             doc = yaml.safe_load((SERVICES / f"{name}.yaml").read_bytes())
             self.assertEqual(set(doc), {field, "sops"})
             self.assertTrue(doc[field].startswith("ENC[AES256_GCM,"))

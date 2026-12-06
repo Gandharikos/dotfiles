@@ -34,7 +34,9 @@ def disk_status(path, warning_percent):
         return {"ok": False, "error": str(error)}
 
 
-def collect_health(last_success_path, pg_dump_path, max_age_seconds, warning_percent, disk_paths, now=None):
+def collect_health(
+    last_success_path, pg_dump_path, max_age_seconds, warning_percent, disk_paths, now=None
+):
     now = int(time.time()) if now is None else now
     checks = {}
     try:
@@ -74,7 +76,9 @@ def main():
     if not 1 <= config["warning_percent"] <= 100 or config["max_age_seconds"] <= 0:
         raise ValueError("Invalid backup health thresholds")
     paths = config["disk_paths"]
-    if not isinstance(paths, list) or any(not isinstance(path, str) or not os.path.isabs(path) for path in paths):
+    if not isinstance(paths, list) or any(
+        not isinstance(path, str) or not os.path.isabs(path) for path in paths
+    ):
         raise ValueError("Backup health disk paths must be a JSON list of absolute paths")
 
     class Handler(BaseHTTPRequestHandler):

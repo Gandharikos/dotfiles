@@ -95,7 +95,9 @@ class DeployTests(unittest.TestCase):
             with self.subTest(settings=settings):
                 result, rebuild, diff = self.deploy(**settings)
                 self.assertEqual(result.returncode, 4)
-                self.assertIn("test completed, but the active closure could not be verified", result.stderr)
+                self.assertIn(
+                    "test completed, but the active closure could not be verified", result.stderr
+                )
                 self.assertEqual(rebuild[0], "test")
                 self.assertEqual(diff, [])
 

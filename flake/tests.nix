@@ -1,4 +1,4 @@
-{ self, ... }:
+{ self, lib, ... }:
 {
   perSystem =
     { pkgs, ... }:
@@ -11,16 +11,42 @@
         jq
         openssh
       ];
+      libTests = import ../tests/lib.nix { inherit lib; };
     in
     {
-      checks.script-regressions =
-        pkgs.runCommand "script-regressions" { nativeBuildInputs = testTools; }
-          ''
-            export PYTHONDONTWRITEBYTECODE=1
-            unset SING_BOX SUB2SINGBOX
-            python3 -m unittest discover -s ${self}/tests -v
-            touch "$out"
-          '';
+      checks = {
+        lib-tests = pkgs.runCommand "lib-tests" { } ''
+          echo '${builtins.toJSON libTests}' >/dev/null
+          touch "$out"
+        '';
+
+        statix =
+          pkgs.runCommand "statix-check"
+            {
+              nativeBuildInputs = [ pkgs.statix ];
+            }
+            ''
+              statix check -c ${self}/statix.toml ${self}
+              touch "$out"
+            '';
+
+        deadnix =
+          pkgs.runCommand "deadnix-check"
+            {
+              nativeBuildInputs = [ pkgs.deadnix ];
+            }
+            ''
+              deadnix --fail ${self}
+              touch "$out"
+            '';
+
+        script-regressions = pkgs.runCommand "script-regressions" { nativeBuildInputs = testTools; } ''
+          export PYTHONDONTWRITEBYTECODE=1
+          unset SING_BOX SUB2SINGBOX
+          python3 -m unittest discover -s ${self}/tests -v
+          touch "$out"
+        '';
+      };
 
       devshells.tests = {
         devshell.name = "tests";

@@ -73,9 +73,7 @@ class Probe:
             data = json.loads(text)
             if key is not None:
                 data = data.get(key) if isinstance(data, dict) else None
-            if not isinstance(data, list) or not all(
-                isinstance(row, dict) for row in data
-            ):
+            if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
                 raise ValueError
         except ValueError:
             self.unavailable(command, "unsupported JSON response")
@@ -87,8 +85,7 @@ def select(row, keys):
     return {
         key: row[key]
         for key in keys
-        if key in row
-        and (row[key] is None or isinstance(row[key], (str, int, float, bool)))
+        if key in row and (row[key] is None or isinstance(row[key], (str, int, float, bool)))
     }
 
 
@@ -109,7 +106,7 @@ def route_summary(rows):
             row.get("type", "unicast"),
         )
         if key not in groups:
-            groups[key] = dict(zip(("table", "device", "protocol", "type"), key))
+            groups[key] = dict(zip(("table", "device", "protocol", "type"), key, strict=True))
             groups[key].update(routes=0, default_routes=0)
         groups[key]["routes"] += 1
         groups[key]["default_routes"] += row.get("dst") in (
@@ -125,12 +122,9 @@ def rule_summary(rows):
         return None
     return [
         {
-            **select(
-                row, ("priority", "table", "fwmark", "fwmask", "iif", "oif", "action")
-            ),
+            **select(row, ("priority", "table", "fwmark", "fwmask", "iif", "oif", "action")),
             "source_scoped": row.get("src", "all") not in ("all", "0.0.0.0/0", "::/0"),
-            "destination_scoped": row.get("dst", "all")
-            not in ("all", "0.0.0.0/0", "::/0"),
+            "destination_scoped": row.get("dst", "all") not in ("all", "0.0.0.0/0", "::/0"),
         }
         for row in rows
     ]
@@ -141,10 +135,7 @@ def resolved_summary(rows):
         return None
     result = []
     for row in rows:
-        if any(
-            not isinstance(row.get(key, []), list)
-            for key in ("servers", "searchDomains")
-        ):
+        if any(not isinstance(row.get(key, []), list) for key in ("servers", "searchDomains")):
             return None
         item = select(
             row,
@@ -205,9 +196,7 @@ def collect(probe=None):
         "kernel": os.uname().release,
         "running_system": link_target("/run/current-system"),
         "booted_system": link_target("/run/booted-system"),
-        "services": {
-            name: service_status(probe, f"{name}.service") for name in SERVICES
-        },
+        "services": {name: service_status(probe, f"{name}.service") for name in SERVICES},
         "user_rex": service_status(probe, "rex.service", user=True),
     }
     root = Path(__file__).resolve().parents[1]
@@ -232,7 +221,7 @@ def collect(probe=None):
         None
         if devices is None
         else [
-            dict(zip(("device", "type", "state"), line.split(":", 2)))
+            dict(zip(("device", "type", "state"), line.split(":", 2), strict=True))
             for line in devices.splitlines()
             if len(line.split(":", 2)) == 3
         ]
@@ -260,9 +249,7 @@ def collect(probe=None):
         key, separator, value = line.partition("=")
         if separator and key.strip() in SYSCTLS:
             report["sysctls"][key.strip()] = value.strip()
-    report["unavailable_sysctls"] = [
-        key for key in SYSCTLS if key not in report["sysctls"]
-    ]
+    report["unavailable_sysctls"] = [key for key in SYSCTLS if key not in report["sysctls"]]
     report["errors"] = probe.errors
     return report
 

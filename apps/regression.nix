@@ -8,7 +8,7 @@
         runtimeInputs = [ pkgs.nix ];
         text = ''
           if [[ ''${1:-} == --help || ''${1:-} == -h ]]; then
-            echo 'Usage: regression [unit|integration]'
+            echo 'Usage: regression [unit|config|integration]'
             exit 0
           fi
           cd -- "''${FLAKE:-.}"

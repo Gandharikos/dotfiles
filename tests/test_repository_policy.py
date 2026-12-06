@@ -86,21 +86,19 @@ class RepositoryPolicyTests(unittest.TestCase):
             str(path)
             for path in self.files
             if path != ROOT_CONTEXT
-            and path.name.lower() in {"agents.md", "claude.md", "gemini.md", "skill.md", ".cursorrules"}
+            and path.name.lower()
+            in {"agents.md", "claude.md", "gemini.md", "skill.md", ".cursorrules"}
         ]
         self.assertEqual(extra, [], "review new automatically loaded context before adding it")
 
     def test_sops_payloads_are_encrypted(self):
         for path in self.files:
-            if path.parts[0] != "secrets" or path.suffix.lower() not in {
-                ".yaml", ".yml", ".json"
-            }:
+            if path.parts[0] != "secrets" or path.suffix.lower() not in {".yaml", ".yml", ".json"}:
                 continue
             with self.subTest(path=str(path)):
                 full_path = ROOT / path
                 self.assertTrue(
-                    not full_path.is_symlink()
-                    and encrypted_sops_document(full_path.read_text()),
+                    not full_path.is_symlink() and encrypted_sops_document(full_path.read_text()),
                     "expected a SOPS envelope and encrypted payload values",
                 )
 

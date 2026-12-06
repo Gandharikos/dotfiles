@@ -7,26 +7,11 @@
   perSystem =
     { pkgs, ... }:
     let
-      packageFunctions = lib.filesystem.packagesFromDirectoryRecursive {
+      builtPackages = lib.dot.callPackagesFromDir {
         directory = ../packages;
-        callPackage = file: _args: import file;
+        inherit (pkgs) callPackage;
+        extraArgs = { inherit inputs; };
       };
-
-      builtPackages = lib.fix (
-        self:
-        lib.mapAttrs (
-          _name: packageData:
-          let
-            packageFn = packageData.default or packageData;
-          in
-          pkgs.callPackage packageFn (
-            self
-            // {
-              inherit inputs;
-            }
-          )
-        ) packageFunctions
-      );
 
       supportedPackages = lib.filterAttrs (
         _name: package:

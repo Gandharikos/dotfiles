@@ -10,7 +10,11 @@
       apps.check = mkApp {
         name = "check";
         description = "Check the dotfiles flake and run unit regressions";
-        runtimeInputs = [ pkgs.nix ];
+        runtimeInputs = [
+          pkgs.deadnix
+          pkgs.nix
+          pkgs.statix
+        ];
         text = ''
           if [[ ''${1:-} == --help || ''${1:-} == -h ]]; then
             echo 'Usage: check [NIX-FLAKE-CHECK-ARG...]'
@@ -18,9 +22,8 @@
           fi
           cd -- "''${FLAKE:-.}"
           nix flake check --option allow-import-from-derivation false "$@" .
-          if command -v statix >/dev/null 2>&1; then
-            statix check .
-          fi
+          statix check .
+          deadnix --fail .
           FLAKE=. exec ${config.apps.regression.program} unit
         '';
       };

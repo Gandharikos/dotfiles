@@ -38,19 +38,14 @@ class DiagnosticsTests(unittest.TestCase):
             )
             text = f"LoadState=loaded\nActiveState=active\nSubState=running\nMainPID=42\nNRestarts=0\nEnvironment={PRIVATE}"
         elif tool == "git":
-            self.assertEqual(
-                command[1:], ["-C", str(PATH.parents[1]), "rev-parse", "HEAD"]
-            )
+            self.assertEqual(command[1:], ["-C", str(PATH.parents[1]), "rev-parse", "HEAD"])
             text = "a" * 40
         elif tool == "ip":
             allowed = [
                 ["-j", "link", "show"],
                 ["-j", "nexthop", "show"],
                 *[["-j", family, "rule", "show"] for family in ("-4", "-6")],
-                *[
-                    ["-j", family, "route", "show", "table", "all"]
-                    for family in ("-4", "-6")
-                ],
+                *[["-j", family, "route", "show", "table", "all"] for family in ("-4", "-6")],
             ]
             self.assertIn(command[1:], allowed)
             if "link" in command:
@@ -104,10 +99,10 @@ class DiagnosticsTests(unittest.TestCase):
                 }
             )
         elif tool == "nmcli":
-            self.assertEqual(
-                command[1:], ["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"]
+            self.assertEqual(command[1:], ["-t", "-f", "DEVICE,TYPE,STATE", "device", "status"])
+            text = (
+                "wlan0:wifi:connected\nvirbr0:bridge:connected (externally)\nsb-tun:tun:unmanaged"
             )
-            text = "wlan0:wifi:connected\nvirbr0:bridge:connected (externally)\nsb-tun:tun:unmanaged"
         elif tool == "resolvectl":
             self.assertEqual(command[1:], ["--json=short", "status"])
             text = json.dumps(
@@ -134,12 +129,8 @@ class DiagnosticsTests(unittest.TestCase):
 
     def collect(self, execute=None):
         with (
-            patch.object(
-                diagnostics.subprocess, "run", side_effect=execute or self.execute
-            ),
-            patch.object(
-                diagnostics.os, "readlink", return_value="/nix/store/test-system"
-            ),
+            patch.object(diagnostics.subprocess, "run", side_effect=execute or self.execute),
+            patch.object(diagnostics.os, "readlink", return_value="/nix/store/test-system"),
         ):
             return diagnostics.collect()
 
@@ -149,9 +140,7 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertEqual(report["errors"], [])
         self.assertEqual(report["services"]["sing-box"]["MainPID"], "42")
         self.assertEqual(report["networkd"][0]["AdministrativeState"], "unmanaged")
-        self.assertEqual(
-            report["network_manager"][1]["state"], "connected (externally)"
-        )
+        self.assertEqual(report["network_manager"][1]["state"], "connected (externally)")
         self.assertEqual(
             report["resolved"][0]["servers"],
             [{"addressString": "127.0.0.1", "port": 1053}],
@@ -162,9 +151,7 @@ class DiagnosticsTests(unittest.TestCase):
         self.assertFalse(report["routing"]["ipv4"]["rules"][0]["destination_scoped"])
         self.assertEqual(report["sysctls"], {"net.core.default_qdisc": "fq"})
         self.assertIn("net.ipv4.tcp_mtu_probing", report["unavailable_sysctls"])
-        self.assertEqual(
-            report["qdiscs"], [{"dev": "wlan0", "kind": "fq", "root": True}]
-        )
+        self.assertEqual(report["qdiscs"], [{"dev": "wlan0", "kind": "fq", "root": True}])
         self.assertNotIn("dae", report["services"])
         self.assertEqual(len(self.commands), 20)
 
@@ -210,9 +197,7 @@ class DiagnosticsTests(unittest.TestCase):
                 self.assertNotIn(PRIVATE, json.dumps(probe.errors))
 
     def test_unknown_nested_values_are_not_exposed(self):
-        self.assertEqual(
-            diagnostics.select({"Name": {"secret": PRIVATE}}, ["Name"]), {}
-        )
+        self.assertEqual(diagnostics.select({"Name": {"secret": PRIVATE}}, ["Name"]), {})
         self.assertIsNone(diagnostics.resolved_summary([{"servers": None}]))
         self.assertIsNone(diagnostics.resolved_summary([{"searchDomains": "wrong"}]))
         self.assertEqual(diagnostics.resolved_summary([]), [])
@@ -232,9 +217,7 @@ class DiagnosticsTests(unittest.TestCase):
             self.assertTrue(report["errors"])
 
     def test_missing_generation_links_are_optional(self):
-        with patch.object(
-            diagnostics.os, "readlink", side_effect=FileNotFoundError(PRIVATE)
-        ):
+        with patch.object(diagnostics.os, "readlink", side_effect=FileNotFoundError(PRIVATE)):
             self.assertIsNone(diagnostics.link_target("/run/current-system"))
 
 

@@ -7,6 +7,11 @@ on:
       - main
     paths:
       - ".cursorrules"
+      - ".editorconfig"
+      - ".prettierrc.yaml"
+      - ".yamlfmt.yaml"
+      - "ruff.toml"
+      - "statix.toml"
       - "**.md"
       - "**.mdx"
       - "**.mdc"
@@ -26,6 +31,11 @@ on:
   pull_request:
     paths:
       - ".cursorrules"
+      - ".editorconfig"
+      - ".prettierrc.yaml"
+      - ".yamlfmt.yaml"
+      - "ruff.toml"
+      - "statix.toml"
       - "**.md"
       - "**.mdx"
       - "**.mdc"

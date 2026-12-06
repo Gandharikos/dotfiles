@@ -77,9 +77,7 @@ class UpdateTests(unittest.TestCase):
         with (
             patch.object(updater.CONFIG.__class__, "read_text", return_value=source),
             patch.object(updater.CONFIG.__class__, "write_text") as write,
-            patch.object(
-                updater.urllib.request, "urlopen", side_effect=ValueError("unavailable")
-            ),
+            patch.object(updater.urllib.request, "urlopen", side_effect=ValueError("unavailable")),
             patch("sys.argv", [str(SCRIPT), "--chromium-version", "150.0.1.0"]),
         ):
             with self.assertRaisesRegex(RuntimeError, "Failed to update"):
