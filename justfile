@@ -190,6 +190,13 @@ bootstrap-remote host ip:
 recover-fido2-ssh:
     bash "{{ justfile_directory() }}/scripts/recover-fido2-ssh.sh" "{{ justfile_directory() }}/secrets/{{ user }}/core/keys"
 
+# Update subscription_url and validated subscription_nodes in secrets/services/proxy.yaml.
+[group('secret')]
+[no-exit-message]
+[positional-arguments]
+set-subscription-url *args:
+    nix run .#set-subscription-url -- "$@"
+
 # ------------------------------------------------------------------------------
 # utils
 # ------------------------------------------------------------------------------
