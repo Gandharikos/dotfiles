@@ -184,6 +184,8 @@ in
 
     tmux.enable = !isMinimal;
 
+    tokei.enable = !isMinimal;
+
     topgrade.enable = !isMinimal;
 
     tuios.enable = !isMinimal;
