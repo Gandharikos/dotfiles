@@ -100,8 +100,9 @@ in
             HostName = mkDefault "eir.local";
           };
 
+          # Heimdall does not advertise mDNS; use its static LAN IP for management.
           "heimdall" = {
-            HostName = mkDefault "heimdall.local";
+            HostName = mkDefault "192.168.8.2";
           };
 
           "tyr" = {
