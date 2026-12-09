@@ -1,10 +1,10 @@
 ---
 title: Mailserver
-description: Direct SMTP delivery, SMTP2GO fallback, DKIM and TLS checks on Athena.
+description: Direct SMTP delivery, SMTP2GO fallback, DKIM and TLS checks on Freyr.
 ---
 
-Athena hosts mail for `huwenqiang.dev` at `mx.huwenqiang.dev`. Postfix handles SMTP, Dovecot stores
-mail and serves IMAP, and Rspamd signs outbound mail with DKIM.
+Freyr hosts mail for `huwenqiang.dev` at `mx.huwenqiang.dev` (migrated from Athena on 2026-12-10).
+Postfix handles SMTP, Dovecot stores mail and serves IMAP, and Rspamd signs outbound mail with DKIM.
 
 ## Account secrets
 
@@ -16,7 +16,7 @@ arguments, documentation, or commits.
 
 ## Delivery mode
 
-Set `dot.selfhosted.services.mailserver.delivery.mode` to `"direct"` or `"relay"`. Athena selects
+Set `dot.selfhosted.services.mailserver.delivery.mode` to `"direct"` or `"relay"`. Freyr selects
 `direct`. This delivers to recipient MX servers over TCP 25. `relay` uses the existing
 `delivery.relay` settings and SOPS password on port 587. The encrypted credential and fallback
 settings remain available in the repository; direct mode does not install the relay secret or
@@ -29,7 +29,7 @@ encrypted relay credential until the fallback is no longer needed.
 ## DNS and transport security
 
 - MX: `huwenqiang.dev` → `mx.huwenqiang.dev`.
-- A: `159.69.182.58`; AAAA: `2a01:4f8:c015:cfa3::1`.
+- A: `204.11.1.242`; AAAA: `2a13:7e80:0:8ff::`.
 - Both addresses must have PTR `mx.huwenqiang.dev`.
 - SPF: `v=spf1 mx -all` authorizes direct sending from the MX addresses.
 - DKIM selector: `mail`; public record: `mail._domainkey.huwenqiang.dev`.
@@ -41,7 +41,7 @@ TLS; this is not a promise of encryption to every destination. Relay mode explic
 (`encrypt`). Both modes retain the upstream TLS 1.2 minimum. Client submission uses implicit TLS on
 port 465; inbound server-to-server SMTP offers STARTTLS on port 25. Authentication requires TLS.
 
-Athena enables strict DNSSEC validation in systemd-resolved with
+Freyr enables strict DNSSEC validation in systemd-resolved with
 `services.resolved.settings.Resolve.DNSSEC = true`. Its existing upstream resolvers remain in use;
 Postfix and the TLS policy service query the local stub. Invalid signatures must fail resolution,
 while unsigned domains remain usable. This validates outbound lookups; domain signing and inbound
@@ -53,7 +53,7 @@ of a delivery-mode change.
 
 ## Inbound MTA-STS pilot (testing only)
 
-Athena's Caddy configuration serves a static policy at
+Freyr's Caddy configuration serves a static policy at
 `https://mta-sts.huwenqiang.dev/.well-known/mta-sts.txt`: `mode: testing`, MX `mx.huwenqiang.dev`,
 `max_age: 3600`. This is for **external senders**; it changes neither outbound Postfix policy nor
 inbound DANE. Enabling the vhost does not publish DNS or put the policy into enforcement.
@@ -87,7 +87,7 @@ This pins the SHA-256 digest of the leaf certificate's SubjectPublicKeyInfo for 
 port 25. Both IPv4 and IPv6 must serve a certificate with that public key. It is independent of the
 DKIM signing key and does not cover submission or IMAPS ports.
 
-Athena sets `security.acme.certs."mx.huwenqiang.dev".extraLegoRenewFlags = [ "--reuse-key" ]` so
+Freyr sets `security.acme.certs."mx.huwenqiang.dev".extraLegoRenewFlags = [ "--reuse-key" ]` so
 routine ACME renewal preserves this pin. Initial activation changed ACME's state directory and
 issued a new certificate; the record above was published only after confirming the new public key on
 the live SMTP endpoint. A subsequent renewal check used `--reuse-key`, skipped renewal because the
@@ -161,3 +161,25 @@ and the pinned Athena system build passed.
 
 The pre-existing failed units `podman-seafile-memcached.service` and `seafile-oidc-secret.service`
 were present before and after activation. They are unrelated to mail delivery.
+
+## Verified migration to Freyr — 2026-12-10
+
+The mailserver was migrated from Athena (`159.69.182.58` / `2a01:4f8:c015:cfa3::1`) to Freyr
+(`204.11.1.242` / `2a13:7e80:0:8ff::`) on Freyr's existing pinned dependency lock
+(`26.11.20261121.2786a2a`) to avoid unrelated service upgrades. The previous Freyr generation is
+retained at `/nix/var/nix/gcroots/freyr-before-mail-20261210`; the switched generation is
+`/nix/store/v2scy62539ic03yaxp4nv987y2qvxdd0-nixos-system-freyr-26.11.20261121.2786a2a`.
+
+`/var/lib/mailserver/vmail`, `/var/lib/mailserver/dkim`, `/var/lib/acme/.lego`,
+`/var/lib/acme/mx.huwenqiang.dev`, `/var/lib/roundcube/des_key`, and the `roundcube` PostgreSQL
+database were transferred over Tailscale (SHA-256 verified) and restored on Freyr, preserving the
+existing 4096-bit DKIM signing key and the ACME certificate key pinned by
+`_25._tcp.mx.huwenqiang.dev` TLSA
+(`e6818a861ccb797660ea6293cba8f107fbdcd24490bba86f19e993b37708e10a`).
+
+Both IPv4 and IPv6 PTR records for Freyr resolve to `mx.huwenqiang.dev.`. Cloudflare A and AAAA
+records for `mx.huwenqiang.dev` and `mail.huwenqiang.dev` were cut over to Freyr. External IPv4 and
+IPv6 SMTP STARTTLS probes matched the published TLSA pin, `https://mail.huwenqiang.dev/` returned
+HTTP 200, strict DNSSEC validation passed (`sys4.de` authenticated, `dnssec-failed.org` rejected),
+and end-to-end mail send/receive passed. Athena's mail services were stopped with zero stray mail
+and its repository mailserver config and `mailserver.yaml` SOPS recipient were retired.

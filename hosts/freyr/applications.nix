@@ -14,6 +14,9 @@ let
 in
 {
   networking.domain = "huwenqiang.dev";
+  services.resolved.settings.Resolve.DNSSEC = true;
+  # Preserve the public key pinned by the inbound SMTP TLSA records.
+  security.acme.certs."mx.huwenqiang.dev".extraLegoRenewFlags = [ "--reuse-key" ];
   dot.virtualisation.podman.enable = true;
   # Podman checks for tunables/global here before emitting its AppArmor profile;
   # the parser's store include path alone does not satisfy that check.
@@ -44,6 +47,11 @@ in
       exportDir = "/var/lib/selfhosted-backup/storage/selfhosted";
       postgresqlDumpFile = "/var/lib/selfhosted-backup/storage/postgresql/all.sql.zst";
       restic.repository = "/var/lib/selfhosted-backup/storage/restic/selfhosted";
+      extraPaths = [
+        config.mailserver.storage.path
+        config.mailserver.dkim.keyDirectory
+        "/var/lib/acme"
+      ];
       health.diskPaths = [ "/" ];
       taildrop = {
         enable = true;
@@ -51,7 +59,19 @@ in
       };
     };
     services = {
-      mailserver.enable = false;
+      mailserver = {
+        enable = true;
+        mtaSts.enable = true;
+        delivery = {
+          mode = "direct";
+          relay = {
+            host = "mail.smtp2go.com";
+            port = 587;
+            username = "huwenqiang.dev";
+            passwordSecretKey = "replay_password";
+          };
+        };
+      };
       rsshub = {
         enable = true;
         localHostAlias = false;
