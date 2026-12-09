@@ -6,10 +6,10 @@ on:
       target:
         description: "Deployment target"
         required: true
-        default: "athena"
+        default: "all"
         type: choice
         options:
-          - athena
+          - sigurd
           - all
   push:
     branches:
@@ -67,7 +67,7 @@ jobs:
             if [[ "${{ inputs.target }}" == "all" ]]; then
               hosts="$(nix eval --json --impure --expr "$deployable_hosts_expr")"
             else
-              hosts='["athena"]'
+              hosts='["sigurd"]'
             fi
           else
             message="$(git log -1 --pretty=%B)"
@@ -76,21 +76,8 @@ jobs:
               force_deploy=true
             fi
 
-            if [[ "${{ github.event.before }}" =~ ^0+$ ]]; then
-              git diff-tree --no-commit-id --name-only -r "${{ github.sha }}" > changed-files.txt
-            else
-              git diff --name-only "${{ github.event.before }}" "${{ github.sha }}" > changed-files.txt
-            fi
-
-            selfhosted_changed=false
-            if grep -qE '^modules/nixos/services/selfhosted/' changed-files.txt; then
-              selfhosted_changed=true
-            fi
-
             if [[ "$force_deploy" == "true" ]]; then
               hosts="$(nix eval --json --impure --expr "$deployable_hosts_expr")"
-            elif [[ "$selfhosted_changed" == "true" ]]; then
-              hosts='["athena"]'
             else
               hosts='[]'
             fi
@@ -162,14 +149,6 @@ jobs:
           cat "$pubkey" >> ~/.ssh/known_hosts
 
           cat >> ~/.ssh/config <<'EOF'
-          Host athena
-            HostName 159.69.182.58
-            User johnson
-            HostKeyAlias athena
-            IdentitiesOnly yes
-            IdentityFile ~/.ssh/id_ed25519
-            StrictHostKeyChecking yes
-
           Host sigurd
             User johnson
             HostKeyAlias %h
