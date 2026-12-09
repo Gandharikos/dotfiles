@@ -30,7 +30,7 @@ in
 
     directory = mkOption {
       type = str;
-      default = "${config.home.homeDirectory}/Documents/Backups/athena";
+      default = "${config.home.homeDirectory}/Backups/freyr";
       description = "Directory where Taildrop backup files are stored.";
     };
 

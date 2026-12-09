@@ -131,11 +131,6 @@ in
             HostName = mkDefault "nidhogg.local";
           };
 
-          "athena" = {
-            HostName = mkDefault "159.69.182.58";
-            User = mkDefault "johnson";
-          };
-
           "freyr" = {
             HostName = mkDefault "204.11.1.242";
             User = mkDefault "johnson";
