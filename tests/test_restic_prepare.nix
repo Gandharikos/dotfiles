@@ -1,6 +1,6 @@
 let
   flake = builtins.getFlake (toString ../.);
-  host = flake.nixosConfigurations.athena;
+  host = flake.nixosConfigurations.freyr;
   inherit (host) pkgs;
   lib = flake.inputs.nixpkgs.lib.extend (
     final: _: {

@@ -1,17 +1,23 @@
 let
   flake = builtins.getFlake ("git+file://" + toString ../.);
-  host = flake.nixosConfigurations.athena;
+  host = flake.nixosConfigurations.freyr;
   direct = host.config;
   relay =
     (host.extendModules {
       modules = [
-        ({ lib, ... }: {
-          dot.selfhosted.services.mailserver.delivery.mode = lib.mkForce "relay";
-        })
+        (
+          { lib, ... }:
+          {
+            dot.selfhosted.services.mailserver.delivery.mode = lib.mkForce "relay";
+          }
+        )
       ];
     }).config;
 in
 {
+  athenaRemoved =
+    assert !(flake.nixosConfigurations ? athena);
+    true;
   consolidatedAccountSecrets =
     assert builtins.all
       (

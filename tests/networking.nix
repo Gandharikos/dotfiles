@@ -89,10 +89,6 @@ let
       nftables = c.networking.nftables.enable;
     };
   ownership = {
-    athena = {
-      nm = true;
-      networkd = true;
-    };
     installer = {
       nm = true;
       networkd = false;
@@ -198,7 +194,6 @@ in
           ]
         )
         [
-          "athena"
           "freyr"
         ];
       true;

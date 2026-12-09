@@ -1,10 +1,10 @@
 let
   flake = builtins.getFlake (toString ../.);
-  host = flake.nixosConfigurations.athena;
+  host = flake.nixosConfigurations.freyr;
   inherit (host) pkgs;
   inherit (flake.inputs.nixpkgs) lib;
   cfg = host.config;
-  apps = flake.nixosConfigurations.freyr.config;
+  apps = cfg;
   withoutAuditd = host.extendModules {
     modules = [ { security.auditd.enable = lib.mkForce false; } ];
   };
@@ -30,13 +30,7 @@ assert lib.hasInfix "--signal rotate" cfg.systemd.services.clean-audit-log.scrip
 assert !(lib.hasInfix "rm " cfg.systemd.services.clean-audit-log.script);
 assert !(withoutAuditd.config.systemd.timers ? clean-audit-log);
 assert !(withoutRotation.config.systemd.timers ? clean-audit-log);
-assert !(cfg.systemd.services ? calibre-web);
-assert
-  lib.attrNames (lib.filterAttrs (_: s: s.enable) cfg.dot.selfhosted.services) == [
-    "caddy"
-    "mailserver"
-    "postgresql"
-  ];
+assert cfg.dot.selfhosted.services.mailserver.enable;
 assert apps.systemd.services.calibre-web.environment.TMPDIR == "/var/lib/calibre-web-upload";
 assert apps.systemd.services.calibre-web.serviceConfig.StateDirectoryMode == "0700";
 assert apps.systemd.services.calibre-web.serviceConfig.PrivateTmp;
@@ -49,12 +43,7 @@ assert
 assert
   cfg.systemd.services.restic-backups-selfhosted.environment.TMPDIR
   == "/var/lib/selfhosted-backup/tmp";
-assert
-  cfg.dot.selfhosted.backups.health.diskPaths == [
-    "/"
-    "/nix"
-    "/var/lib"
-  ];
+assert cfg.dot.selfhosted.backups.health.diskPaths == [ "/" ];
 assert
   apps.services.gatus.settings.alerting.custom.url == apps.dot.selfhosted.backups.alert.ntfyUrl;
 pkgs.runCommand "test-storage-configuration" { } ''
