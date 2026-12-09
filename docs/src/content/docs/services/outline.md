@@ -3,13 +3,13 @@ title: Outline Wiki
 description: Internal knowledge base at wiki.huwenqiang.dev.
 ---
 
-Outline is the internal knowledge base at `https://wiki.huwenqiang.dev`. Athena runs the Outline
+Outline is the internal knowledge base at `https://wiki.huwenqiang.dev`. Freyr runs the Outline
 1.9.2 package pinned by this flake's nixpkgs revision. Updates happen through the normal flake lock,
 build, and deployment workflow; no mutable installation or container is involved.
 
 ## Architecture
 
-Caddy terminates public HTTPS and proxies Outline to port 3002 on Athena. Port 3002 is not opened by
+Caddy terminates public HTTPS and proxies Outline to port 3002 on Freyr. Port 3002 is not opened by
 the firewall. Caddy's native reverse proxy preserves the forwarded scheme, host, and client address
 and supports Outline's WebSocket-based realtime collaboration without additional header rules.
 
@@ -63,19 +63,19 @@ duplicate any relay credential; SMTP2GO credentials remain SOPS-managed by the m
 
 ## Deployment and DNS
 
-Build and deploy Athena with:
+Build and deploy Freyr with:
 
 ```bash
-nix build --no-link .#nixosConfigurations.athena.config.system.build.toplevel
-just deploy athena
+nix build --no-link .#nixosConfigurations.freyr.config.system.build.toplevel
+just deploy freyr
 ```
 
 DNS is not declaratively managed by this repository. Create an A and/or AAAA record for
-`wiki.huwenqiang.dev` pointing to Athena before expecting Caddy to obtain a certificate.
+`wiki.huwenqiang.dev` pointing to Freyr before expecting Caddy to obtain a certificate.
 
 ## Verification
 
-On Athena:
+On Freyr:
 
 ```bash
 systemctl status outline redis-outline postgresql caddy

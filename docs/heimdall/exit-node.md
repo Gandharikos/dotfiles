@@ -4,8 +4,8 @@
 
 Native `heimdall` neither offers nor selects an exit. It remains reachable for Tailnet management.
 The IPv4 [LAN gateway](lan-gateway.md), LAN-to-Tailnet table 2023, AdGuard and the separate sing-box
-identity are unchanged. Tyr advertises `192.168.8.0/24`; Freyr and Athena advertise Internet exits,
-not the home subnet. Route approval and client selection are separate steps.
+identity are unchanged. Tyr advertises `192.168.8.0/24`; Freyr advertises an Internet exit, not the
+home subnet. Route approval and client selection are separate steps.
 
 The live withdrawal on Heimdall changed only Tailscale preferences. The Nix cleanup also removes
 server forwarding for Tailscale, the `tailscale0` → uplink firewall exception and the ExitDNS-only

@@ -121,13 +121,12 @@ interpret this bounded trial as approval to activate the shared change everywher
 ## Declared ownership inventory
 
 The original baseline was evaluated at `ac8360b`. The table below also reflects the later removal of
-the loki laptop and the rename of the mimir MicroVM to loki. It records declarations, not live
-ownership or reachability on every machine. The installer uses its own configuration rather than the
-shared `dot.networking` modules.
+the loki laptop, the rename of the mimir MicroVM to loki, and the retirement of athena. It records
+declarations, not live ownership or reachability on every machine. The installer uses its own
+configuration rather than the shared `dot.networking` modules.
 
 | Host          | NetworkManager | networkd | Declared networkd interfaces         |
 | ------------- | -------------- | -------- | ------------------------------------ |
-| athena        | on             | on       | `eth0`, unmanaged `tailscale0`       |
 | installer     | on             | off      | none                                 |
 | loki          | off            | on       | Ethernet match in `10-microvm`       |
 | nidhogg (WSL) | off            | off      | none; preserve Windows/WSL ownership |
@@ -177,8 +176,6 @@ This is the declared division, not proof of the currently running configuration.
 
 ### Open ownership questions, not changes in this phase
 
-- athena declares networkd DHCP on `eth0`, while NM is enabled without an explicit `eth0` exclusion.
-  Inspect live ownership before changing either manager.
 - Review libvirt/container interfaces individually. NM's `connected (externally)` is not proof it
   acquired the address. Do not blindly exclude all bridges: some may intentionally belong to NM.
 - `ManageForeignRoutingPolicyRules`, `ManageForeignRoutes`, and `ManageForeignNextHops` remain
