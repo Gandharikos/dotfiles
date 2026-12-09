@@ -117,3 +117,88 @@ vim.api.nvim_create_autocmd({ "ColorScheme", "VimEnter" }, {
     vim.api.nvim_set_hl(0, "MatchParen", { link = "CursorLineNr" })
   end,
 })
+
+-- Report per-pane Neovim sessions to Rex via Program Resume Protocol (OSC 7577).
+local osc7577_token = vim.env.OSC7577_TOKEN
+vim.env.OSC7577_TOKEN = nil
+
+if osc7577_token and osc7577_token ~= "" then
+  local session_dir = vim.fn.stdpath("state") .. "/sessions"
+  local rex_block = vim.env.REX_BLOCK
+  local rex_session_file
+  if rex_block and rex_block ~= "" then
+    rex_session_file = session_dir .. "/rex-" .. rex_block:gsub("[^%w%-_]", "_") .. ".vim"
+  end
+
+  local function report_osc7577(session_file)
+    if not session_file or session_file == "" then
+      return
+    end
+    local argv = { "nvim", "-S", session_file }
+    for i, arg in ipairs(argv) do
+      argv[i] = vim.base64.encode(arg)
+    end
+    -- Neovim runs as a server child of its TUI parent; Rex tracks the TUI PID.
+    local body = ("pid=%d:time=%d:argv=%s"):format(vim.uv.os_getppid(), os.time(), table.concat(argv, ","))
+    local mac = vim.fn.sha256(body .. ":" .. osc7577_token)
+    local seq = ("\27]7577;%s:mac=%s\27\\"):format(body, mac)
+    if vim.api.nvim_ui_send then
+      vim.api.nvim_ui_send(seq)
+    else
+      io.stderr:write(seq)
+      io.stderr:flush()
+    end
+  end
+
+  local function has_real_buffer()
+    for _, buf in ipairs(vim.api.nvim_list_bufs()) do
+      if vim.bo[buf].buflisted and vim.bo[buf].buftype == "" and vim.api.nvim_buf_get_name(buf) ~= "" then
+        return true
+      end
+    end
+    return false
+  end
+
+  local function save_rex_session()
+    if not has_real_buffer() then
+      return
+    end
+    if rex_session_file then
+      vim.fn.mkdir(session_dir, "p")
+      pcall(vim.cmd, "silent! mksession! " .. vim.fn.fnameescape(rex_session_file))
+      return
+    end
+    local ok, persistence = pcall(require, "persistence")
+    if ok and persistence.save then
+      pcall(persistence.save)
+    end
+  end
+
+  local rex_resume_group = augroup("rex_osc7577_resume")
+
+  vim.api.nvim_create_autocmd({ "SessionWritePost", "SessionLoadPost" }, {
+    group = rex_resume_group,
+    desc = "Report current session to Rex via OSC 7577",
+    callback = function()
+      report_osc7577(vim.v.this_session)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd({ "BufReadPost", "BufWritePost", "FocusLost" }, {
+    group = rex_resume_group,
+    desc = "Save per-pane session so Rex has an up-to-date OSC 7577 record",
+    callback = function()
+      vim.schedule(save_rex_session)
+    end,
+  })
+
+  vim.api.nvim_create_autocmd("VimLeavePre", {
+    group = rex_resume_group,
+    desc = "Save per-pane session before Neovim exits",
+    callback = save_rex_session,
+  })
+
+  if vim.v.this_session and vim.v.this_session ~= "" then
+    report_osc7577(vim.v.this_session)
+  end
+end
