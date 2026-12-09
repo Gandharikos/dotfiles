@@ -43,8 +43,8 @@ in
     assert !(direct.systemd.services ? postfix-relay-setup);
     true;
   directTls =
-    assert direct.services.resolved.enable;
-    assert direct.services.resolved.settings.Resolve.DNSSEC == true;
+    assert !direct.services.resolved.enable;
+    assert direct.services.unbound.enable && direct.services.unbound.resolveLocalQueries;
     assert direct.services.postfix.settings.main.smtp_tls_security_level == "dane";
     assert direct.services.postfix.settings.main.smtp_dns_support_level == "dnssec";
     assert direct.services.postfix.settings.main.smtp_tls_protocols == ">=TLSv1.2";

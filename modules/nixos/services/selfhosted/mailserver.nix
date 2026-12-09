@@ -270,6 +270,14 @@ in
       };
 
       services = {
+        # simple-nixos-mailserver requires a local recursive DNSSEC-validating resolver
+        # rather than the systemd-resolved stub (for DANE and Rspamd DNSBL queries).
+        resolved.enable = mkForce false;
+        unbound = {
+          enable = true;
+          resolveLocalQueries = true;
+        };
+
         roundcube = {
           enable = true;
           inherit (cfg) hostName;

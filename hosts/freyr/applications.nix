@@ -14,7 +14,6 @@ let
 in
 {
   networking.domain = "huwenqiang.dev";
-  services.resolved.settings.Resolve.DNSSEC = true;
   # Preserve the public key pinned by the inbound SMTP TLSA records.
   security.acme.certs."mx.huwenqiang.dev".extraLegoRenewFlags = [ "--reuse-key" ];
   dot.virtualisation.podman.enable = true;
