@@ -43,7 +43,9 @@ in
         # Prefer restart under the new configuration over stop-old/start-new.
         # This does not prevent restarts during activation.
         systemd-networkd.stopIfChanged = false;
-        systemd-resolved.stopIfChanged = false;
+        systemd-resolved = lib.mkIf config.services.resolved.enable {
+          stopIfChanged = false;
+        };
       };
     };
   };
