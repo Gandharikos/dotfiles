@@ -39,6 +39,7 @@ in
         # set isNormalUser to true to create a home directory
         isNormalUser = true;
         extraGroups = ifTheyExist users.${name}.groups;
+        linger = mkIf (config.home-manager.users.${name}.services.rex.enable or false) (lib.mkDefault true);
       })
       // {
         root = { inherit (cfgUser) initialHashedPassword; };

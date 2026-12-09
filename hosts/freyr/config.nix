@@ -10,10 +10,14 @@ in
 
   dot = {
     primaryUser = "johnson";
-    # Do not install personal credentials on a public application server.
     users.johnson.home.my = {
+      # Do not install personal credentials on a public application server.
       atuin.enable = lib.mkForce false;
       git.enable = lib.mkForce false;
+      rex = {
+        enable = lib.mkForce true;
+        service.tailscale.enable = true;
+      };
     };
     profiles = {
       minimal.enable = true;
