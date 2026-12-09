@@ -26,16 +26,19 @@ class ServiceRecipients(unittest.TestCase):
     def expected_hosts(self, name):
         if name in {"adguardhome.yaml", "proxy.yaml"}:
             return {"heimdall"}
-        if name in {"calibre.yaml", "kanidm.yaml", "linkwarden.yaml", "rsshub.yaml"}:
+        if name in {
+            "calibre.yaml",
+            "kanidm.yaml",
+            "linkwarden.yaml",
+            "mailserver.yaml",
+            "restic.yaml",
+            "rsshub.yaml",
+        }:
             return {"freyr"}
-        if name == "mailserver.yaml":
-            return {"athena"}
-        if name == "restic.yaml":
-            return {"athena", "freyr"}
         if name == "mullvad.yaml":
             return {"nidhogg", "sigurd"}
         if name == "tailscale.yaml":
-            return {"eir", "tyr", "ymir", "sigurd", "nidhogg", "athena", "heimdall"}
+            return {"eir", "tyr", "ymir", "sigurd", "nidhogg", "heimdall"}
         return set()
 
     def test_creation_rules_and_ciphertext_recipients(self):

@@ -39,15 +39,13 @@ still-valid credentials it could decrypt from Git history.
 Each service file also has the operator's YubiKey OpenPGP recovery recipient. New service files
 start with recovery access only. Add a host to the matching rule when enabling a consumer on it.
 
-| Files under `secrets/services/`                                 | Host recipients                                   |
-| --------------------------------------------------------------- | ------------------------------------------------- |
-| `adguardhome.yaml`, `proxy.yaml`                                | heimdall                                          |
-| `calibre.yaml`, `kanidm.yaml`, `linkwarden.yaml`, `rsshub.yaml` | freyr                                             |
-| `mailserver.yaml`                                               | athena                                            |
-| `restic.yaml`                                                   | athena, freyr                                     |
-| `mullvad.yaml`                                                  | nidhogg, sigurd                                   |
-| `tailscale.yaml` (automatic enrollment)                         | eir, tyr, ymir, sigurd, nidhogg, athena, heimdall |
-| `cloudflare.yaml`, `forgejo.yaml`, `tailscale-admin.yaml`       | recovery only                                     |
+| Files under `secrets/services/`                                                                   | Host recipients                           |
+| ------------------------------------------------------------------------------------------------- | ----------------------------------------- |
+| `adguardhome.yaml`, `proxy.yaml`                                                                  | heimdall                                  |
+| `calibre.yaml`, `kanidm.yaml`, `linkwarden.yaml`, `mailserver.yaml`, `restic.yaml`, `rsshub.yaml` | freyr                                     |
+| `mullvad.yaml`                                                                                    | nidhogg, sigurd                           |
+| `tailscale.yaml` (automatic enrollment)                                                           | eir, tyr, ymir, sigurd, nidhogg, heimdall |
+| `cloudflare.yaml`, `forgejo.yaml`, `tailscale-admin.yaml`                                         | recovery only                             |
 
 Forgejo on Freyr consumes its OAuth credential from `kanidm.yaml`. The Actions runner token in
 `forgejo.yaml` is not installed by any current host module.

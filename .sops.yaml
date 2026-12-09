@@ -6,7 +6,6 @@ keys:
   - &ymir age1f64lg3datsj9l5gq6ca2kuczzg9l2upu0ukavk3ykry5z59c4qnqtsdpgc
   - &sigurd age1m8f0m489vql2p7l4a80ehjh0ae4zgwcnjzv8ngjrsg957yjlcyrq35nvv8
   - &loki age1tgkc0ntq7407avss38tsewdur0rc339r5wesatmgp5wn2ya4e9kq4pslme
-  - &athena age14pews2ralyfymcfa7gw7egvmr5nrqsdzhrrrdhnpaxxm3ujwgpxq8nhn20
   - &heimdall age14wxne5fglt8x7rhxey4jx3uvjvawwrlckjwaal8tmf474gtv4vks7nm0ws
   - &freyr age1p3jcxfldvs2rs3n40zrctasfk6fwvw4tgfdlzyz7uju5pmt2pgysg7yqm0
   # PGP key (requires Yubikey)
@@ -25,17 +24,9 @@ creation_rules:
     key_groups:
       - age: [*heimdall]
         pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/services/(calibre|kanidm|linkwarden|rsshub)\.yaml$
+  - path_regex: ^(\./)?secrets/services/(calibre|kanidm|linkwarden|mailserver|restic|rsshub)\.yaml$
     key_groups:
       - age: [*freyr]
-        pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/services/mailserver\.yaml$
-    key_groups:
-      - age: [*athena]
-        pgp: [*johnson]
-  - path_regex: ^(\./)?secrets/services/restic\.yaml$
-    key_groups:
-      - age: [*athena, *freyr]
         pgp: [*johnson]
   - path_regex: ^(\./)?secrets/services/mullvad\.yaml$
     key_groups:
@@ -43,7 +34,7 @@ creation_rules:
         pgp: [*johnson]
   - path_regex: ^(\./)?secrets/services/tailscale\.yaml$
     key_groups:
-      - age: [*eir, *tyr, *ymir, *sigurd, *nidhogg, *athena, *heimdall]
+      - age: [*eir, *tyr, *ymir, *sigurd, *nidhogg, *heimdall]
         pgp: [*johnson]
   # Other service files, including operator credentials, use the recovery key only.
   - path_regex: ^(\./)?secrets/services/.+$
