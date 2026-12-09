@@ -63,6 +63,10 @@ in
         # enables the nix3 commands, a requirement for flakes
         "nix-command"
 
+        # enables auto-allocate-uids, allows Nix to allocate build UIDs dynamically
+        # remember you must also enable auto-allocate-uids below for this to work
+        "auto-allocate-uids"
+
         # enables cgroups, allows Nix to execute builds inside cgroups
         # remember you must also enable use-cgroups below for this to work
         "cgroups"
@@ -152,6 +156,9 @@ in
       # ~/.nix-profile -> $XDG_DATA_HOME/nix/profile
       # ~/.nix-channels -> $XDG_DATA_HOME/nix/channels
       use-xdg-base-directories = true;
+
+      # Dynamically allocate UIDs for build users instead of using static nixbld* accounts
+      auto-allocate-uids = mkIf isLinux true;
 
       # Enable cgroups for more robust process isolation and resource management during builds
       use-cgroups = mkIf isLinux true;
