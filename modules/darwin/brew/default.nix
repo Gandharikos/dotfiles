@@ -32,20 +32,20 @@ in
       "homebrew/homebrew-core" = pkgs.fetchFromGitHub {
         owner = "homebrew";
         repo = "homebrew-core";
-        rev = "36d20e8f7e06b1418873a24ecbd5a7e6ce3ccec5";
-        hash = "sha256-Y6kUG30M/h02brfU5cz/ZMeCiHFxB1aZD/EIIUJjK10=";
+        rev = "3a5de1da54f68ba26a87a416fded523d57e42e13";
+        hash = "sha256-b/bIx8zGF+BwVrvotX3FqOzwhiJNb3CrmMWUYRazP7U=";
       };
       "homebrew/homebrew-cask" = pkgs.fetchFromGitHub {
         owner = "homebrew";
         repo = "homebrew-cask";
-        rev = "609279b03b71da0c9c956d1bd6caa3d955b2cb3a";
-        hash = "sha256-aQEB25d/A59KfFFg6JcoeeS13RizsonDwVJEuiDePUU=";
+        rev = "ded784d7f9395e0a29cc504f06e99490fd4b0d55";
+        hash = "sha256-PtAWh7w/xak1QT/oDAffbgXFe/Vn9MVBmrUCFG3wOz8=";
       };
       "nikitabobko/homebrew-tap" = pkgs.fetchFromGitHub {
         owner = "nikitabobko";
         repo = "homebrew-tap";
-        rev = "db2dcd4d2fd7087457b3cc0baf597880ac4e35a0";
-        hash = "sha256-FTE1he09SKkm7e4W4wwuhoBSgM3zROlRYcjZiU7Yjsg=";
+        rev = "086fa55e376037f28bd959a274f588c65296c1f1";
+        hash = "sha256-Zsi4MqzCSUlx7Nfx7hkqafC4iyPAHZRDzL0xobOBNo8=";
       };
     };
   };
