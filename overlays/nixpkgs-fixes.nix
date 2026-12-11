@@ -11,36 +11,6 @@
       })
     ];
 
-    # TODO: Recheck both Cabal bounds after the next nixpkgs update. Drop each
-    # override once the unpatched package builds with the pinned GHC, then verify:
-    # nix --extra-experimental-features pipe-operators build --no-link .#darwinConfigurations.eir.pkgs.hadolint
-    haskellPackages = prev.haskellPackages.extend (
-      _hsFinal: hsPrev: {
-        language-docker = hsPrev.language-docker.overrideAttrs (
-          old:
-          prev.lib.optionalAttrs (old.version == "16.0.0") {
-            # GHC in the pinned nixpkgs ships time-1.14; allow that series
-            # without jailbreaking the rest of hadolint's parser dependencies.
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace language-docker.cabal \
-                --replace-fail '>=1.12.2 && <1.14' '>=1.12.2 && <1.15'
-            '';
-          }
-        );
-
-        spdx = hsPrev.spdx.overrideAttrs (
-          old:
-          prev.lib.optionalAttrs (old.version == "1.1.0.1") {
-            # The release lists Cabal-syntax 3.12 and 3.16 but skips GHC's 3.14.
-            postPatch = (old.postPatch or "") + ''
-              substituteInPlace spdx.cabal \
-                --replace-fail '^>=3.12.1.0 || ^>=3.16.1.0' '^>=3.12.1.0 || ^>=3.14.2.0 || ^>=3.16.1.0'
-            '';
-          }
-        );
-      }
-    );
-
     # Broot 1.61.0 declares its own --help in the generated Nu launcher. Nu 0.117
     # reserves that flag, so sourcing the launcher fails during shell startup.
     # Backport Canop/broot#1230's fix here to keep Home Manager's `br` integration unchanged.
