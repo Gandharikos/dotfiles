@@ -118,6 +118,7 @@ in
       "eudic" # dictionary
       "ghostty" # terminal
       "google-chrome"
+      "google-gemini"
       "herdr-app"
       "keycastr" # show keystrokes on screen
       # "stats" # beautiful system monitor

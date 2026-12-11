@@ -15,6 +15,7 @@
         hermes-hud
         copilot-cli
         chatgpt
+        orca
         ;
     };
 }
