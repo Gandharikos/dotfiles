@@ -11,14 +11,10 @@ let
             home-manager.users.johnson.my = {
               agy.enable = lib.mkForce enabled;
               claude-code.enable = lib.mkForce enabled;
-              codex = {
-                enable = lib.mkForce enabled;
-                useHeadroom = lib.mkForce integrations;
-              };
+              codex.enable = lib.mkForce enabled;
               opencode.enable = lib.mkForce enabled;
               pi.enable = lib.mkForce enabled;
               mcp.enable = lib.mkForce integrations;
-              headroom.enable = lib.mkForce integrations;
               zlib.enable = lib.mkForce integrations;
             };
           }
@@ -80,23 +76,10 @@ let
     assert antigravity-cli.context == { } && antigravity-cli.commands == { };
     assert claude-code.context == "" && claude-code.agents == { } && claude-code.commands == { };
     assert codex.context == "" && codex.profiles == { } && codex.rules == { };
-    assert
-      claude-code.settings == (
-        if enabled && integrations then { env.ANTHROPIC_BASE_URL = home.my.headroom.baseUrl; } else { }
-      );
-    assert
-      builtins.attrNames codex.settings == (
-        if enabled && integrations then
-          [
-            "model_provider"
-            "model_providers"
-          ]
-        else
-          [ ]
-      );
-    assert enabled && integrations -> codex.settings.model_provider == "headroom";
+    assert claude-code.settings == { };
+    assert codex.settings == { };
     assert enabled && integrations -> home.home.activation ? codexMutableSettings;
-    assert enabled && integrations -> home.home.activation ? claudeCodeSettings;
+    assert !(home.home.activation ? claudeCodeSettings);
     assert enabled && integrations -> home.home.activation ? antigravitySettings;
     assert !(home.home.activation ? piCodingAgentMutableSettings);
     assert opencode.settings == { } && opencode.tui == { } && opencode.cli == { };

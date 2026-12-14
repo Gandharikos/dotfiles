@@ -46,10 +46,7 @@ in
 
     claude-code.enable = !isMinimal;
 
-    codex = {
-      enable = !isMinimal;
-      useHeadroom = false;
-    };
+    codex.enable = !isMinimal;
 
     direnv = {
       enable = true;
@@ -83,8 +80,6 @@ in
     gui.apps.slack.enable = !isMinimal;
 
     gui.apps.telegram.enable = !isMinimal;
-
-    headroom.enable = !isMinimal;
 
     herdr.enable = !isMinimal;
 

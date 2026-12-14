@@ -81,8 +81,8 @@ AI tools before migration or activation to avoid concurrent writes.
      any `dotfiles-expert` default-agent reference. If using the Nix MCP layer, remove stale
      duplicate MCP entries from the native config after review. `opencode.jsonc` takes precedence
      over `opencode.json`; check both if present.
-   - Disabling Headroom or removing an MCP/plugin declaration does not necessarily clear an existing
-     mutable registration. Clean up the corresponding native entries explicitly.
+   - Removing an MCP/plugin declaration does not necessarily clear an existing mutable registration.
+     Clean up the corresponding native entries explicitly.
 4. Shared context, agents and commands, Codex profiles/rules, and Claude's WakaTime plugin are no
    longer installed by this configuration. Back up or detach individual generated files you want to
    maintain locally before activation. Otherwise let Home Manager retire its links. Existing
