@@ -48,7 +48,7 @@ function M.setup()
     center = true,
   })
   hl.window_rule({ match = { class = ".*jetbrains.*", title = "^splash$" }, size = { 640, 400 } })
-  hl.window_rule({ match = { class = "^(kitty|Alacritty|wezterm)$" }, opacity = "0.85 0.85" })
+  hl.window_rule({ match = { class = "^(kitty|Alacritty)$" }, opacity = "0.85 0.85" })
   hl.window_rule({ match = { class = "^Spotify$" }, opacity = "0.70 0.70" })
 end
 

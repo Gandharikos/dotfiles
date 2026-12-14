@@ -42,10 +42,8 @@ in
       type = nullOr (
         enum (
           [
-            "wezterm"
             "ghostty"
             "kitty"
-            "warp"
           ]
           ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [ "rex" ]
         )

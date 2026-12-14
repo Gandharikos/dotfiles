@@ -45,7 +45,6 @@ function M.setup(ctx)
       mouse_move_enables_dpms = true,
       key_press_enables_dpms = true,
       enable_swallow = false,
-      swallow_regex = "^(org.wezfurlong.wezterm)$",
       vrr = 2,
       background_color = theme.background,
     },

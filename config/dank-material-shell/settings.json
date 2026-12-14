@@ -302,11 +302,11 @@
   "matugenTemplateFoot": true,
   "matugenTemplateAlacritty": true,
   "matugenTemplateNeovim": true,
-  "matugenTemplateWezterm": true,
+  "matugenTemplateWezterm": false,
   "matugenTemplateDgop": true,
   "matugenTemplateKcolorscheme": true,
   "matugenTemplateVscode": true,
-  "matugenTemplateEmacs": true,
+  "matugenTemplateEmacs": false,
   "matugenTemplateZed": true,
   "matugenTemplateNeovimSettings": {
     "dark": {

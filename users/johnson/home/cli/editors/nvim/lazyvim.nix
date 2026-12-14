@@ -126,10 +126,6 @@ in
           name = "backend-kitty";
           path = smart-splits-backend-kitty;
         }
-        {
-          name = "backend-wezterm";
-          path = smart-splits-backend-wezterm;
-        }
         smart-splits-backend-herdr
         smart-splits-backend-rex
         R-nvim

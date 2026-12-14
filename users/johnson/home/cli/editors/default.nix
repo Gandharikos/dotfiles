@@ -17,7 +17,6 @@ in
       "nvim"
       "helix"
       "vscode"
-      "emacs"
       "zed"
     ];
     default = "nvim";

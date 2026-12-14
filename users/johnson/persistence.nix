@@ -60,10 +60,6 @@ in
         ".local/share/Steam"
         ".steam"
       ])
-      (mkIf my.gui.apps.wezterm.enable [
-        ".cache/wezterm"
-        ".local/share/wezterm"
-      ])
       (mkIf (my.gui.desktop.shell.default == "dank-material-shell") [
         ".cache/DankMaterialShell"
         ".config/DankMaterialShell"

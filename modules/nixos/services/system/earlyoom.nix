@@ -33,7 +33,6 @@ in
         "sshd"
         "systemd"
         "systemd-.*"
-        "wezterm"
         "kitty"
         "ghostty"
         "bash"
