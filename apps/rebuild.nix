@@ -42,7 +42,12 @@
         + (
           if darwin then
             ''
-              exec sudo --preserve-env=NIX_CONFIG ${pkgs.lib.getExe' inputs'.darwin.packages.darwin-rebuild "darwin-rebuild"} "''${args[@]}" "$@"
+              if [[ -x /run/current-system/sw/bin/darwin-rebuild ]]; then
+                darwin_rebuild=/run/current-system/sw/bin/darwin-rebuild
+              else
+                darwin_rebuild=${pkgs.lib.getExe' inputs'.darwin.packages.darwin-rebuild "darwin-rebuild"}
+              fi
+              exec sudo --preserve-env=NIX_CONFIG "$darwin_rebuild" "''${args[@]}" "$@"
             ''
           else
             ''
