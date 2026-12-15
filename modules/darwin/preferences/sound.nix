@@ -4,6 +4,6 @@
     "com.apple.sound.beep.feedback" = 0;
 
     # disable beep sound
-    "com.apple.sound.beep.volume" = null;
+    "com.apple.sound.beep.volume" = 0.0;
   };
 }

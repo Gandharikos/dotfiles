@@ -30,11 +30,6 @@ in
     '';
   };
 
-  # Auto upgrade nix package and the daemon service.
-  # services.nix-daemon.enable = true;
-  # Use this instead of services.nix-daemon.enable if you
-  # don't wan't the daemon service to be managed for you.
-  # nix.useDaemon = true;
   config.nix = {
     registry = (lib.mapAttrs (_: flake: { inherit flake; }) flakeInputs) // {
       # https://github.com/NixOS/nixpkgs/pull/388090
@@ -46,10 +41,10 @@ in
       else
         mkForce (lib.mapAttrs (_: flake: flake.outPath) flakeInputs);
 
-    # automatically optimise /nix/store/  by removing hard links
-    optimise.automatic = true;
+    # Scheduled GC and store optimisation are handled by fast-nix-gc on both platforms.
+    optimise.automatic = false;
     gc = {
-      automatic = true;
+      automatic = false;
       options = "--delete-older-than 7d";
     };
     # remove nix-channel related tools & configs, we use flakes instead.

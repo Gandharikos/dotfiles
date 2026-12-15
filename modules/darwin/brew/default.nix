@@ -102,7 +102,6 @@ in
       "openssh"
       # for development
       "qt@5"
-      "reattach-to-user-namespace" # need by tmux
       "wget"
       # keep-sorted end
     ];
@@ -126,7 +125,6 @@ in
       "macfuse" # required by veracrypt
       "mullvad-vpn" # vpn
       "obs" # stream / recoding software
-      # "obs" # stream / recoding software
       # virtualization
       "orbstack"
       # "iina" # video player

@@ -1,6 +1,5 @@
 {
   inputs,
-  lib,
   pkgs,
   ...
 }:
@@ -13,13 +12,8 @@
     "omniwm"
   ];
 
-  nix = {
-    gc.automatic = lib.mkForce false;
-    optimise.automatic = lib.mkForce false;
-
-    # NixOS schedules optimise jobs with systemd calendar strings.
-    optimise.dates = [ "04:00" ];
-  };
+  # NixOS schedules optimise jobs with systemd calendar strings.
+  nix.optimise.dates = [ "04:00" ];
 
   services = {
     fast-nix-gc = {

@@ -21,10 +21,6 @@ in
       NIXPKGS_CONFIG = mkForce "";
     };
 
-    # etc."nixos/configuration.nix".source = pkgs.writeText "configuration.nix" ''
-    #   assert builtins.trace "This is a dummy config, please deploy via the flake!" false;
-    #   { }
-    # '';
     # something something backwards compatibility something something nix channels
     etc =
       let
