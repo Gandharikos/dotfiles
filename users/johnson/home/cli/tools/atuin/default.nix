@@ -57,6 +57,12 @@ in
 
         ## my atuin secret key
         key_path = config.sops.secrets.atuin_key.path;
+
+        ## capture and sync AI coding agent threads (separate from shell history)
+        threads = {
+          enabled = true;
+          capture_tools = true;
+        };
       };
     };
 
