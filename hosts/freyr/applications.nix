@@ -83,6 +83,7 @@ in
       };
       outline.enable = true;
       actual.enable = true;
+      atuin.enable = true;
       dawarich.enable = true;
       fava.enable = true;
       copyparty.enable = true;
