@@ -180,8 +180,8 @@
         "type": "inline",
         "tag": "ai-claude",
         "rules": [
-          { "domain": ["claude.com", "cdn.usefathom.com"] },
-          { "domain_suffix": ["anthropic.com", "claude.ai"] }
+          { "domain": ["cdn.usefathom.com"] },
+          { "domain_suffix": ["anthropic.com", "claude.ai", "claude.com"] }
         ]
       },
       {
