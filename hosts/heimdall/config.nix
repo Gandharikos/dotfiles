@@ -71,6 +71,10 @@
         neovim.enable = lib.mkForce false;
         direnv.enable = lib.mkForce false;
         atuin.enable = lib.mkForce false;
+        rex = {
+          enable = lib.mkForce true;
+          service.tailscale.enable = true;
+        };
       };
     };
   };
