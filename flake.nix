@@ -53,8 +53,6 @@
 
     flake-hosts.url = "github:GandhariKos/flake-hosts";
 
-    hardware.url = "github:nixos/nixos-hardware";
-
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -79,18 +77,6 @@
       url = "github:numtide/treefmt-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    # TODO: use this on my android phone future, I don't have a android phone yet
-    # droid = {
-    #   url = "github:nix-community/nix-on-droid";
-    #   inputs = {
-    #     home-manager.follows = "home-manager";
-    #     nixpkgs.follows = "nixpkgs";
-    #   };
-    # };
-
-    # TODO: use this on my raspberry pi future
-    # raspberry-pi-nix.url = "github:nix-community/raspberry-pi-nix?ref=v0.4.1";
 
     # nixos wsl
     wsl = {
@@ -130,26 +116,9 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    nvidia-patch = {
-      url = "github:keylase/nvidia-patch";
-      flake = false;
-    };
-
     # ASUS DialPad driver for ProArt/Zenbook laptops
     asus-dialpad-driver = {
       url = "github:asus-linux-drivers/asus-dialpad-driver";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # generate networking topology images
-    nix-topology = {
-      url = "github:oddlama/nix-topology";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # for gaming
-    nix-gaming = {
-      url = "github:fufexan/nix-gaming";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -340,11 +309,6 @@
       inputs = {
         nixpkgs.follows = "nixpkgs";
       };
-    };
-
-    noctalia-qs = {
-      url = "github:noctalia-dev/noctalia-qs";
-      inputs.nixpkgs.follows = "nixpkgs";
     };
 
     noctalia-official-plugins = {
