@@ -11,17 +11,4 @@
       ])
     );
   };
-
-  # Null renders an empty assignment and still warns; omit the unknown field entirely.
-  # Keep every other inherited service setting and do not invent a different OOM policy.
-  options.systemd.services = lib.mkOption {
-    apply =
-      services:
-      services
-      // {
-        nix-daemon = services.nix-daemon // {
-          serviceConfig = builtins.removeAttrs services.nix-daemon.serviceConfig [ "OOMDScoreAdjust" ];
-        };
-      };
-  };
 }

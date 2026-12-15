@@ -6,7 +6,7 @@
 }:
 let
   inherit (lib.options) mkEnableOption mkOption;
-  inherit (lib.modules) mkIf mkForce;
+  inherit (lib.modules) mkIf;
   inherit (lib.types) listOf str;
 
   inherit (builtins) concatStringsSep;
@@ -61,7 +61,6 @@ in
         "nix"
         "npm"
         "node"
-        "pipewire(.*)"
       ];
       description = ''
         A list of processes to prefer killing. This is a regex that will be
@@ -104,7 +103,8 @@ in
           echo "Process $EARLYOOM_NAME ($EARLYOOM_PID) was killed"
         '';
       };
-      systembus-notify.enable = mkForce true;
+      # Resolve mkDefault conflict between upstream earlyoom (true) and smartd (false).
+      systembus-notify.enable = true;
     };
 
     systemd.services.earlyoom.serviceConfig = {

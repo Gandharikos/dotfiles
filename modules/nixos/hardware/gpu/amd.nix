@@ -17,7 +17,7 @@ in
     boot.kernelModules = [ "amdgpu" ];
 
     # enables AMDVLK & OpenCL support
-    hardware.graphics.extraPackages = with pkgs.rockPackages; [
+    hardware.graphics.extraPackages = with pkgs.rocmPackages; [
       clr
       clr.icd
     ];

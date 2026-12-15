@@ -73,10 +73,6 @@ in
         enable=true
         method=ichnaea
       '';
-      # Prevent "Failed to open /etc/geoclue/conf.d/:" errors
-      systemd.tmpfiles.rules = [
-        "d /etc/geoclue/conf.d 0755 root root"
-      ];
     })
   ];
 }

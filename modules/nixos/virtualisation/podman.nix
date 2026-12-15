@@ -20,6 +20,8 @@ in
       podman-desktop
     ];
 
+    hardware.nvidia-container-toolkit.enable = config.dot.device.gpu == "nvidia";
+
     virtualisation = {
       # Registries to search for images on `podman pull`
       containers.registries.settings.unqualified-search-registries = [
@@ -40,10 +42,6 @@ in
         dockerSocket.enable = true;
 
         defaultNetwork.settings.dns_enabled = true;
-
-        # Enable Nvidia support for Podman if the Nvidia drivers are found
-        # in the list of xserver.videoDrivers.
-        enableNvidia = config.dot.device.gpu == "nvidia";
 
         # Prune images and containers periodically
         autoPrune = {

@@ -99,22 +99,5 @@ in
       environmentFile = config.sops.templates.linkwarden-env.path;
       database.createLocally = true;
     };
-
-    systemd.services = {
-      linkwarden = {
-        after = [ "postgresql.service" ];
-        requires = [ "postgresql.service" ];
-      };
-      linkwarden-worker = {
-        after = [
-          "postgresql.service"
-          "linkwarden.service"
-        ];
-        requires = [
-          "postgresql.service"
-          "linkwarden.service"
-        ];
-      };
-    };
   };
 }

@@ -28,7 +28,7 @@ in
   config = mkIf login.greetd.enable {
     services.greetd = {
       enable = true;
-      restart = !autologin;
+      useTextGreeter = true;
 
       settings = {
         default_session = {
@@ -50,19 +50,6 @@ in
           inherit command;
         };
       };
-    };
-
-    # Extend systemd service
-    systemd.services.greetd.serviceConfig = {
-      Type = "idle";
-      StandardInput = "tty";
-      StandardOutput = "tty";
-      # Without this errors will spam on screen
-      StandardError = "journal";
-      # Without this bootlogs will spam on screen
-      TTYReset = true;
-      TTYVHangup = true;
-      TTYVTDisallocate = true;
     };
   };
 }

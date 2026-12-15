@@ -1,7 +1,6 @@
 {
   config,
   lib,
-  pkgs,
   self,
   ...
 }:
@@ -10,7 +9,6 @@ let
   inherit (lib.modules)
     mkIf
     mkDefault
-    mkBefore
     mkForce
     ;
   inherit (lib.lists) optionals;
@@ -46,7 +44,6 @@ in
       };
     };
 
-    environment.systemPackages = [ pkgs.tailscale ];
     networking.firewall = {
       # Always allow all traffic from the Tailscale virtual interface
       trustedInterfaces = [ "${config.services.tailscale.interfaceName}" ];
@@ -54,6 +51,7 @@ in
 
     services.tailscale = {
       enable = true;
+      disableUpstreamLogging = true;
 
       # Setting this to true automatically handles opening the required UDP ports
       openFirewall = true;
@@ -92,7 +90,6 @@ in
     systemd = {
       network.wait-online.ignoredInterfaces = [ "${config.services.tailscale.interfaceName}" ];
       services = {
-        tailscaled.serviceConfig.Environment = mkBefore [ "TS_NO_LOGS_NO_SUPPORT=true" ];
         tailscaled-autoconnect = mkIf cfg.autoConnect {
           after = [ "sops-install-secrets.service" ];
           wants = [ "sops-install-secrets.service" ];

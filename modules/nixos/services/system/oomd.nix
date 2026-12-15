@@ -29,7 +29,7 @@ in
         };
       };
 
-      services.nix-daemon.serviceConfig.OOMDScoreAdjust = mkDefault 350;
+      services.nix-daemon.serviceConfig.OOMScoreAdjust = mkDefault 350;
 
       tmpfiles.settings."10-oomd-root" = {
         # Enables storing of the kernel log (including stack trace) into pstore upon a panic or crash.

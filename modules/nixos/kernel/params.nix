@@ -84,9 +84,6 @@ in
     # allow systemd to set and save the backlight state
     "acpi_backlight=native"
 
-    # prevent the kernel from blanking plymouth out of the fb
-    "fbcon=nodefer"
-
     # disable boot logo
     "logo.nologo"
 

@@ -57,6 +57,8 @@ in
 
     services.actual = {
       enable = true;
+      user = "actual";
+      group = "actual";
       settings = {
         hostname = cfg.host;
         inherit (cfg) port;
@@ -92,7 +94,6 @@ in
             ${lib.getExe' pkgs.coreutils "chmod"} 0600 ${localPasswordMarker}
           fi
         '';
-        serviceConfig.DynamicUser = lib.mkForce false;
       };
     };
   };

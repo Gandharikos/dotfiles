@@ -1,7 +1,6 @@
 {
   lib,
   config,
-  pkgs,
   ...
 }:
 let
@@ -52,17 +51,5 @@ in
     # Persist asusd config (fan profiles, keyboard backlight, etc.) across reboots.
     # Only takes effect when preservation.enable = true.
     preservation.preserveAt."/persist".directories = [ "/etc/asusd" ];
-
-    # Graphics switching for dual-GPU ASUS laptops
-    # Manages NVIDIA/AMD discrete GPU power
-    # DISABLED: Causing kernel panic on boot
-    # services.supergfxd.enable = true;
-
-    # Add asusctl CLI and GUI tools to system packages
-    environment.systemPackages = with pkgs; [
-      asusctl # CLI control tool
-      # ROG Control Center GUI (uncomment if needed)
-      # rog-control-center
-    ];
   };
 }

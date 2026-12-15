@@ -12,7 +12,7 @@ let
 in
 {
   options.dot.gui.session.cosmic = {
-    enable = mkEnableOption "Enable Hyprland" // {
+    enable = mkEnableOption "Enable COSMIC" // {
       default = session.wayland.enable && session.manager == "cosmic";
       internal = true;
       readOnly = true;
