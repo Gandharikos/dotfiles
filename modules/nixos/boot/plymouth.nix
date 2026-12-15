@@ -21,7 +21,9 @@ in
 
     playFullAnimation = mkEnableOption "Wait for the boot animation to finish playing before opening login shell.";
     themesPackage = mkOption {
-      default = pkgs.dot.plymouth-themes.override { inherit (cfg) themeName; };
+      default = pkgs.adi1090x-plymouth-themes.override {
+        selected_themes = [ cfg.themeName ];
+      };
       type = package;
     };
     themeName = mkOption {

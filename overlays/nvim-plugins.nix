@@ -1,16 +1,6 @@
 _: _final: prev: {
   vimPlugins = prev.vimPlugins.extend (
-    _f: p: {
-      smart-splits-nvim = p.smart-splits-nvim.overrideAttrs (_old: {
-        version = "3.0.0";
-        src = prev.fetchFromGitHub {
-          owner = "smart-splits-nvim";
-          repo = "smart-splits.nvim";
-          rev = "v3.0.0";
-          hash = "sha256-IWkFxNGmxwHx9KFg9z9EnWhy3yp+kNMXKDmB0Qhxuic=";
-        };
-      });
-
+    _f: _p: {
       smart-splits-backend-tmux = prev.vimUtils.buildVimPlugin {
         pname = "smart-splits-backend-tmux";
         version = "unstable-2026-11-02";

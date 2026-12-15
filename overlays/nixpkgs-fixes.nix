@@ -1,16 +1,5 @@
-{ inputs, ... }:
-{
-  nixpkgs-fixes = final: prev: {
-    pythonPackagesExtensions = (prev.pythonPackagesExtensions or [ ]) ++ [
-      (_pythonFinal: pythonPrev: {
-        mpv = pythonPrev.mpv.overridePythonAttrs (_old: {
-          # python-mpv 1.0.8 has an environment-sensitive concurrency test that
-          # fails under Python 3.14 in the Nix build sandbox.
-          doCheck = false;
-        });
-      })
-    ];
-
+_: {
+  nixpkgs-fixes = _final: prev: {
     # Broot 1.61.0 declares its own --help in the generated Nu launcher. Nu 0.117
     # reserves that flag, so sourcing the launcher fails during shell startup.
     # Backport Canop/broot#1230's fix here to keep Home Manager's `br` integration unchanged.
@@ -33,31 +22,5 @@
       # Tests segfault in the Nix build sandbox with rustc 1.99.0 / llvm 22.
       doCheck = false;
     });
-
-    opencode = prev.opencode.overrideAttrs (
-      old:
-      prev.lib.optionalAttrs (old.version == "2.2.5") {
-        # Backport nixpkgs c399e1b7fb90789e3e032784ef8ad98ba9907169:
-        # Bun's dependency output needs separate Linux and Darwin hashes.
-        node_modules = old.node_modules.overrideAttrs (_old: {
-          outputHash =
-            if prev.stdenv.hostPlatform.isLinux then
-              "sha256-prx9dX7kUvs/E3zopkaPk5LXh3xJAy5sZeum/W8L7cA="
-            else if prev.stdenv.hostPlatform.isDarwin then
-              "sha256-dIveiaiPFGSItwLyeMuPDxTE9gpvvnlTCB/+nG24qCc="
-            else
-              throw "Unsupported OpenCode platform";
-        });
-      }
-    );
-
-    vulkan-validation-layers =
-      (final.callPackage (inputs.nixpkgs + "/pkgs/by-name/vu/vulkan-validation-layers/package.nix") { })
-      .overrideAttrs
-        (old: {
-          # 1.4.350.0 defaults UPDATE_DEPS=ON and tries to run git clone during
-          # configure, even though nixpkgs already provides the required deps.
-          cmakeFlags = (old.cmakeFlags or [ ]) ++ [ "-DUPDATE_DEPS=OFF" ];
-        });
   };
 }
