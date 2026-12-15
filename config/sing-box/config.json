@@ -41,6 +41,10 @@
     "rules": [
       { "domain_suffix": ["__TAILNET_DOMAIN__"], "server": "tailnet-dns" },
       { "domain_suffix": ["tailscale.com", "tailscale.io", "lan", "local"], "server": "localdns" },
+      {
+        "domain_suffix": ["ollama.ai", "ollama.com", "r2.cloudflarestorage.com"],
+        "server": "proxydns"
+      },
       { "clash_mode": "Direct", "server": "localdns" },
       {
         "rule_set": ["ai-chatgpt", "ai-claude", "ai-gemini", "ai-copilot", "ai-gemini-platform"],
