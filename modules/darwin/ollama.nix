@@ -25,5 +25,13 @@ in
         StandardErrorPath = "/tmp/ollama.err.log";
       };
     };
+
+    system.activationScripts.postActivation.text = lib.mkIf cfg.openFirewall (
+      lib.mkAfter ''
+        /usr/libexec/ApplicationFirewall/socketfilterfw \
+          --add "${lib.getExe cfg.package}" \
+          --unblockapp "${lib.getExe cfg.package}" >/dev/null 2>&1 || true
+      ''
+    );
   };
 }

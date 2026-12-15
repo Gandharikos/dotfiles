@@ -40,7 +40,7 @@ in
     openFirewall = mkOption {
       type = bool;
       default = false;
-      description = "Whether to open the Ollama TCP port in the NixOS firewall.";
+      description = "Whether to allow incoming connections to Ollama in the system firewall (NixOS firewall / macOS Application Firewall).";
     };
   };
 }
