@@ -14,12 +14,18 @@
       layout = "qwerty";
       backend = "karabiner";
     };
-    services.karabiner.devices = [
-      {
-        vendorId = 1278;
-        productId = 33;
-      }
-    ];
+    services = {
+      karabiner.devices = [
+        {
+          vendorId = 1278;
+          productId = 33;
+        }
+      ];
+      ollama = {
+        enable = true;
+        host = "0.0.0.0";
+      };
+    };
   };
 
   nixporn.colorscheme = "tokyonight";

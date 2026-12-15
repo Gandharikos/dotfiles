@@ -8,12 +8,15 @@
       layout = "qwerty";
       backend = "karabiner";
     };
-    services.karabiner.devices = [
-      {
-        vendorId = 1278;
-        productId = 33;
-      }
-    ];
+    services = {
+      karabiner.devices = [
+        {
+          vendorId = 1278;
+          productId = 33;
+        }
+      ];
+      ollama.enable = true;
+    };
     users.johnson.home.my.gui = {
       terminal = {
         default = "rex";
