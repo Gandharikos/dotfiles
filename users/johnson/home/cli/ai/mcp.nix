@@ -51,6 +51,8 @@ in
           command = getExe (
             mcpPkgs.mcp-server-git.overridePythonAttrs (old: {
               pythonRelaxDeps = (old.pythonRelaxDeps or [ ]) ++ [ "mcp" ];
+              # Skip ~20m pytest suite whose streamable-HTTP tests time out in the Nix sandbox.
+              doCheck = false;
             })
           );
         };
