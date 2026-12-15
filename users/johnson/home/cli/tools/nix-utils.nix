@@ -40,7 +40,6 @@ in
       nvd # Nix differ
       nix-diff # Another differ
       rom # Better nix build output
-      nh # Nix helper
       omnix # Interactive Nix flake template initialization
       nurl # Generate nix fetcher calls
       nix-prefetch-github # Fetch GitHub repo hash
@@ -54,7 +53,12 @@ in
         clean = {
           enable = true;
           dates = "monthly";
-          extraArgs = "--keep 5 --keep-since 1m";
+          extraArgs = [
+            "--keep"
+            "5"
+            "--keep-since"
+            "1m"
+          ];
         };
       };
 

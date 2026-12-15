@@ -111,12 +111,6 @@ in
             enabled = true;
           };
           status.submoduleSummary = true;
-          "filter \"lfs\"" = {
-            process = "git-lfs filter-process";
-            required = true;
-            clean = "git-lfs clean -- %f";
-            smudge = "git-lfs smudge -- %f";
-          };
           diff = {
             algorithm = "histogram";
             tool = "nvimdiff";

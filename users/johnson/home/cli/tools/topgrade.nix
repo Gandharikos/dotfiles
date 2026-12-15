@@ -27,8 +27,8 @@ in
         git = {
           repos = [
             "~/Repos/*"
-            "~Projects/*"
-            "~/dotfiles/"
+            "~/Projects/*"
+            "~/.dotfiles/"
           ];
         };
       };

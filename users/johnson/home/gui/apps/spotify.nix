@@ -33,7 +33,7 @@ in
   };
 
   config = mkMerge [
-    (mkIf enable {
+    (mkIf (enable && cfg.spicetify.enable) {
       programs.spicetify =
         let
           spicePkgs = inputs'.spicetify-nix.legacyPackages;
@@ -64,7 +64,7 @@ in
           ];
         };
     })
-    (mkIf enable {
+    (mkIf (enable && cfg.spotify-player.enable) {
       programs.spotify-player = {
         enable = true;
         settings = {

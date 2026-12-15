@@ -63,10 +63,6 @@ in
           ProgramArguments = [ "${atuinAutoLoginScript}" ];
           RunAtLoad = true;
           KeepAlive = false;
-          Requires = [
-            "org.nix-community.home.sops-nix"
-            "org.nix-community.home.atuin-daemon"
-          ];
           ProcessType = "Background";
         };
       };

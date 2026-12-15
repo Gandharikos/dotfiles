@@ -10,7 +10,6 @@ let
   inherit (lib.modules) mkIf;
   inherit (lib.strings) optionalString;
   inherit (lib.lists) optionals;
-  inherit (lib.meta) getExe;
   inherit (pkgs.stdenv.hostPlatform) isDarwin;
   cfg = config.my.fish;
   isColemak = osConfig.dot.keyboard.layout == "colemak";
@@ -54,8 +53,6 @@ in
         set -gx fish_cursor_replace_one underscore
         set -g fish_emoji_width 2
         set -g sponge_purge_only_on_exit true
-        # Use fish for `nix develop`
-        ${getExe pkgs.nix-your-shell} fish | source
       '';
       shellAbbrs = config.my.shellAbbrs;
       functions = {
