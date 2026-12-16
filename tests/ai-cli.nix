@@ -82,14 +82,24 @@ let
     assert !(home.home.activation ? claudeCodeSettings);
     assert enabled && integrations -> home.home.activation ? antigravitySettings;
     assert !(home.home.activation ? piCodingAgentMutableSettings);
-    assert opencode.settings == { } && opencode.tui == { } && opencode.cli == { };
-    assert opencode.context == "" && opencode.agents == { } && opencode.commands == { };
-    assert (home.home.sessionVariables ? OPENCODE_CONFIG) == (enabled && integrations);
+    # Only provider API keys are declared, as {file:...} references to sops secrets.
     assert
-      enabled && integrations
+      enabled
+      ->
+        builtins.attrNames opencode.settings == [ "provider" ]
+        && builtins.all (
+          provider:
+          lib.hasPrefix "{file:" provider.options.apiKey && builtins.attrNames provider == [ "options" ]
+        ) (builtins.attrValues opencode.settings.provider);
+    assert !enabled -> opencode.settings == { };
+    assert opencode.tui == { } && opencode.cli == { };
+    assert opencode.context == "" && opencode.agents == { } && opencode.commands == { };
+    assert (home.home.sessionVariables ? OPENCODE_CONFIG) == enabled;
+    assert
+      enabled
       ->
         home.home.sessionVariables.OPENCODE_CONFIG == "${home.xdg.configHome}/opencode/home-manager.json";
-    assert hasTarget "${home.xdg.configHome}/opencode/home-manager.json" == (enabled && integrations);
+    assert hasTarget "${home.xdg.configHome}/opencode/home-manager.json" == enabled;
     assert !(home.home.sessionVariables ? OPENCODE_TUI_CONFIG);
     assert !(home.home.sessionVariables ? OPENCODE_CLI_CONFIG_CONTENT);
     assert enabled -> lib.getVersion opencode.package == lib.getVersion host.pkgs.opencode;

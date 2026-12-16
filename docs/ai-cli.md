@@ -26,11 +26,25 @@ local settings survive. A future Nix declaration of a model or preference would 
 managed again. Managed plugins and generated MCP resources may still be read-only; install other
 plugins/resources through each tool's native workflow.
 
-OpenCode instead loads a separate read-only `~/.config/opencode/home-manager.json` MCP layer through
-`OPENCODE_CONFIG`. It does not merge Nix values into the writable user files. The layer overrides
-global user settings for the same keys; project settings can override it. After activation, start a
-new login session so `OPENCODE_CONFIG` reaches OpenCode. Launches outside that environment must also
-receive the variable to use the managed MCP servers. With MCP disabled, no Nix layer is generated.
+OpenCode instead loads a separate read-only `~/.config/opencode/home-manager.json` layer through
+`OPENCODE_CONFIG`. It does not merge Nix values into the writable user files. The layer holds the
+managed MCP servers and the Google and OpenRouter `apiKey` options as `{file:...}` references to
+sops secrets, so keys never enter the Nix store. The layer overrides global user settings for the
+same keys; project settings can override it. After activation, start a new login session so
+`OPENCODE_CONFIG` reaches OpenCode. Launches outside that environment must also receive the variable
+to use the managed layer.
+
+## API keys
+
+Keys live in `secrets/johnson/credentials/` and are decrypted by sops-nix at activation. They are
+read at runtime, never interpolated into the Nix store:
+
+- OpenCode: `{file:...}` provider options in `home-manager.json`, as above.
+- agy: a launcher exports `GEMINI_API_KEY` from the secret file. agy uses it only when
+  `settings.json` sets `"modelProvider": "gemini"`.
+- Pi: run `/login`, choose Google and enter `!cat ~/.config/sops-nix/secrets/gemini_api_key`
+  (`/home/johnson/...` on Linux). Pi runs the command when the key is first needed and keeps the
+  result in memory only.
 
 ## Shared skills
 

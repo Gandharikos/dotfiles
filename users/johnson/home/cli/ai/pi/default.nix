@@ -2,6 +2,7 @@
   ai,
   config,
   lib,
+  self,
   ...
 }:
 let
@@ -12,6 +13,9 @@ in
   options.my.pi.enable = lib.mkEnableOption "Pi coding agent";
 
   config = lib.mkIf cfg.enable {
+    # Pi reads it through auth.json: {"google": {"type": "api_key", "key": "!cat <path>"}}.
+    sops.secrets.gemini_api_key.sopsFile = "${self}/secrets/${config.my.name}/credentials/google-ai.yaml";
+
     programs.pi-coding-agent = {
       enable = true;
       mutableSettings = true;
