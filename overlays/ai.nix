@@ -9,7 +9,6 @@
     {
       inherit (llmAgentPackages)
         claude-desktop
-        cursor-agent
         qwen-code
         copilot-cli
         chatgpt
