@@ -94,9 +94,6 @@ let
     assert !(home.home.sessionVariables ? OPENCODE_CLI_CONFIG_CONTENT);
     assert enabled -> lib.getVersion opencode.package == lib.getVersion host.pkgs.opencode;
     assert home.programs.github-copilot-cli.agents == { };
-    assert
-      (host.config.dot.services.hermes-agent.enable or false)
-      -> host.config.services.hermes-agent.documents == { };
     true;
 in
 {

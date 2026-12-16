@@ -94,9 +94,7 @@ OpenCode no longer declares models, default agents, commands, plugins, permissio
 provider catalogs or UI preferences. Automatic nixporn theming is disabled for OpenCode so local
 theme changes stay effective. The Oh My OpenAgent configuration module is removed too; install and
 configure it locally if desired. OpenCode uses its own defaults unless native settings override
-them. Copilot and Hermes no longer receive shared context/agents/documents; their remaining
-configuration is unchanged. On Hermes hosts, back up any generated documents you want to retain
-before deployment.
+them. Copilot no longer receives shared context or agents; its remaining configuration is unchanged.
 
 ## Validation
 

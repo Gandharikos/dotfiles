@@ -129,7 +129,7 @@
   nixporn.colorscheme = "solarized-osaka";
 
   services.onedrive.enable = true;
-  # System-wide user units also run for lingering service accounts such as hermes.
+  # System-wide user units also run for lingering service accounts.
   systemd.user.services = {
     onedrive-launcher.unitConfig.ConditionUser = config.dot.primaryUser;
     "onedrive@".unitConfig = {

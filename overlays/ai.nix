@@ -11,8 +11,6 @@
         claude-desktop
         cursor-agent
         qwen-code
-        hermes-desktop
-        hermes-hud
         copilot-cli
         chatgpt
         orca
