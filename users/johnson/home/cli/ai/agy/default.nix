@@ -22,6 +22,15 @@ let
       exec ${lib.getExe pkgs.antigravity-cli} "$@"
     '';
   };
+  # Session-only override back to the Google sign-in backend, e.g. to resume
+  # conversations started before modelProvider = "gemini" (thought signatures
+  # from one backend are rejected by the other).
+  agyLogin = pkgs.writeShellApplication {
+    name = "agy-login";
+    text = ''
+      exec ${lib.getExe pkgs.antigravity-cli} --settings '{"modelProvider":""}' "$@"
+    '';
+  };
 in
 {
   options.my.agy.enable = lib.mkEnableOption "agy";
@@ -37,5 +46,7 @@ in
       # The key is used only when settings.json sets modelProvider = "gemini".
       inherit package;
     };
+
+    home.packages = [ agyLogin ];
   };
 }
