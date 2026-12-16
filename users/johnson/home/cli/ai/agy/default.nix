@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  ai,
+  config,
+  lib,
+  ...
+}:
 let
   cfg = config.my.agy;
 in
@@ -10,6 +15,7 @@ in
       enable = true;
       mutableSettings = true;
       enableMcpIntegration = config.my.mcp.enable or false;
+      inherit (ai) skills;
     };
   };
 }

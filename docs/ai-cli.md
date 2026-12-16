@@ -32,6 +32,14 @@ global user settings for the same keys; project settings can override it. After 
 new login session so `OPENCODE_CONFIG` reaches OpenCode. Launches outside that environment must also
 receive the variable to use the managed MCP servers. With MCP disabled, no Nix layer is generated.
 
+## Shared skills
+
+`users/johnson/home/cli/ai/skills.nix` exposes the enabled skills as the `ai.skills` module
+argument. Claude Code, Codex, OpenCode, Copilot and agy receive it through their `skills` options;
+Pi links each skill under `~/.pi/agent/skills/`. Skills come from pinned packages in `packages/`.
+Each package lists all of its upstream skill names and fails to build when the list drifts;
+`skills.nix` picks which of those names to install.
+
 ## Before the first switch
 
 This change does not activate a generation or change existing files in your home directory. Stop the

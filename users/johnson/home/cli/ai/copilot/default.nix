@@ -1,4 +1,5 @@
 {
+  ai,
   config,
   lib,
   pkgs,
@@ -18,6 +19,7 @@ in
     programs.github-copilot-cli = {
       enable = true;
       enableMcpIntegration = mcpModuleEnabled;
+      inherit (ai) skills;
 
       settings = {
         model = "gpt-5.5";

@@ -1,4 +1,5 @@
 {
+  ai,
   config,
   lib,
   pkgs,
@@ -18,6 +19,7 @@ in
       enable = true;
       mutableSettings = true;
       enableMcpIntegration = config.my.mcp.enable or false;
+      inherit (ai) skills;
       package = pkgs.writeShellApplication {
         name = "opencode";
         meta = pkgs.opencode.meta;
