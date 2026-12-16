@@ -156,19 +156,6 @@ in
         rex.set("resume.trust.nvim", {
           command = { "nvim", "-S", rex.match.under("~/.local/state/nvim/sessions") },
         })
-
-        -- agy reports its exact conversationId via OSC 7577 (see users/johnson/home/cli/ai/agy/default.nix).
-        rex.set("resume.trust.agy", {
-          command = { "agy", "--conversation", rex.match.uuid },
-          flags = {
-            ["--model"] = { "keep", values = 1 },
-            ["--effort"] = { "keep", values = 1 },
-            ["--mode"] = { "keep", values = 1 },
-            ["--agent"] = { "keep", values = 1 },
-            ["--dangerously-skip-permissions"] = "keep",
-            ["--sandbox"] = "keep",
-          },
-        })
       '';
     };
 
