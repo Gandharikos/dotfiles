@@ -115,11 +115,13 @@ activation.
 
 ### Reddit and X DNS exceptions
 
-Heimdall declares `reddit.com`, `redd.it`, `redditstatic.com`, `redditmedia.com` and `x.com` DNS
-exceptions (including subdomains) in `hosts/heimdall/adguardhome.nix`. The launch helper adopts
-matching rules previously installed through the API, replaces its marked block on startup, and
-preserves unrelated custom rules. Edit the Nix declaration, not the marked block in the UI. Removing
-an exception from the declaration removes its rule at the next startup. All four filter
+Heimdall declares `reddit.com`, `redd.it`, `redditstatic.com`, `redditmedia.com`, `x.com`,
+`twitter.com`, `twimg.com`, `t.co` and `twttr.com` DNS exceptions (including subdomains, covering
+both web and iOS/mobile X clients such as `api.twitter.com`, `api-stream.twitter.com`,
+`abs.twimg.com`, `pbs.twimg.com` and `t.co` links) in `hosts/heimdall/adguardhome.nix`. The launch
+helper adopts matching rules previously installed through the API, replaces its marked block on
+startup, and preserves unrelated custom rules. Edit the Nix declaration, not the marked block in the
+UI. Removing an exception from the declaration removes its rule at the next startup. All four filter
 subscriptions remain enabled.
 
 ## Chinese filter deployment — generation 26

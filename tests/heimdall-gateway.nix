@@ -98,6 +98,10 @@ in
         "@@||redditstatic.com^"
         "@@||redditmedia.com^"
         "@@||x.com^"
+        "@@||twitter.com^"
+        "@@||twimg.com^"
+        "@@||t.co^"
+        "@@||twttr.com^"
       ];
     assert !(c.services.adguardhome.settings ? user_rules);
     assert c.services.adguardhome.settings.filtering.protection_enabled;

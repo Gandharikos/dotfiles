@@ -23,6 +23,10 @@ in
         "@@||redditstatic.com^"
         "@@||redditmedia.com^"
         "@@||x.com^"
+        "@@||twitter.com^"
+        "@@||twimg.com^"
+        "@@||t.co^"
+        "@@||twttr.com^"
       ];
       seedFiles = {
         "1" = pkgs.fetchurl {
