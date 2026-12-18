@@ -38,8 +38,8 @@
   {
     "name": "Vicinae Integration",
     "id": "kcmipingpfbohfjckomimmahknoddnke",
-    "version": "1.2.0",
-    "hash": "sha256-l72iwdFpbAOFkN/fLc5eyLClJwzO8mlBeULvZ++YOgc="
+    "version": "1.3.0",
+    "hash": "sha256-nX3ie3uWl5KFTA7tfRm8fQaCXRrI4w22XTzAMcZZ6gM="
   },
   {
     "name": "Unhook",
@@ -56,8 +56,8 @@
   {
     "name": "Video Speed Controller",
     "id": "nffaoalbilbmmfgbnbgppjihopabppdk",
-    "version": "0.11.2",
-    "hash": "sha256-0APkGm69DsnHXrwnuBDspQO5+7JPCWpnu/QfBpGOZW0="
+    "version": "0.12.0",
+    "hash": "sha256-6XZLAupigBI8Duq54Ce4MPUFlV7oPdeIb6BqyTkfDng="
   },
   {
     "name": "ChatGPT Equation Renderer",
@@ -86,8 +86,8 @@
   {
     "name": "Bitwarden",
     "id": "nngceckbapebfimnlniiiahkandclblb",
-    "version": "2026.11.1",
-    "hash": "sha256-4jEqe2j1kV4TiN6NbpUsddLp/HahUcuWWJ9YTDMjJPI="
+    "version": "2026.11.2",
+    "hash": "sha256-1qRWIrv8dIMds5dUNfT/51vdvz7dDHlFOwGGhmgZvOc="
   },
   {
     "name": "at://wormhole",
@@ -122,13 +122,13 @@
   {
     "name": "Control Panel for Twitter",
     "id": "kpmjjdhbcfebfjgdnpjagcndoelnidfj",
-    "version": "4.99.8",
-    "hash": "sha256-ynRMtaYDLj6+xs3W24dPHy3wSI3ZQJwKpzNsT/S7TOU="
+    "version": "4.99.9",
+    "hash": "sha256-KmOcpb/g6r6qvM3qeLeHdgR/CTERr+soa62sqkfTJaU="
   },
   {
     "name": "refined github",
     "id": "hlepfoohegkhhmjieoechaddaejaokhf",
-    "version": "26.11.6",
-    "hash": "sha256-02S39HJ5fSmV7DihXwv1U7WxtFTtcerxI15Req/wCpo="
+    "version": "26.12.12",
+    "hash": "sha256-WsTFROcA8KwKbKvizdVRg/vUMe5cOAprfpdVX/ls4LQ="
   }
 ]
