@@ -1763,10 +1763,10 @@
         ]
       },
       "locked": {
-        "lastModified": 1796878920,
-        "narHash": "sha256-Wny5ZOjN7vxZ7WN9esP6kwKgQ1Q8/6NVwAueVVrlixE=",
+        "lastModified": 1797632996,
+        "narHash": "sha256-SMdQzzUdTzfDqIBzEzLIjv4Ov2EffjWd/eG7rGk1rOc=",
         "type": "tarball",
-        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.0.2-snapshot.3117.tar.gz"
+        "url": "https://pkgs.superlogical.com/rex/nix/snapshot/1.1.0-snapshot.3518.tar.gz"
       },
       "original": {
         "type": "tarball",
