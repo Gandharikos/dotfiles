@@ -77,7 +77,6 @@
               };
               statix.enable = true;
               trim-trailing-whitespace.enable = true;
-              typos.enable = true;
             };
           };
         in
