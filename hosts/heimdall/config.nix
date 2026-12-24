@@ -37,6 +37,7 @@
   };
 
   boot.loader.efi.canTouchEfiVariables = true;
+  services.vnstat.enable = true;
   dot = {
     primaryUser = "johnson";
     stateVersion = "26.11";

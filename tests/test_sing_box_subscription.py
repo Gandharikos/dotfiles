@@ -830,6 +830,60 @@ class SubscriptionTests(unittest.TestCase):
             run("generate")
             self.assertIn("rotated-node", output.read_text())
 
+    def test_direct_bypass_rules_sniff_and_log_level(self):
+        config = subscription.apply_service_policy(self.base, self.policy)
+        self.assertEqual(config["log"]["level"], "warn")
+        endpoint = next(e for e in config["endpoints"] if e["tag"] == "Tailnet")
+        self.assertEqual(endpoint["detour"], "direct")
+
+        dns_rules = config["dns"]["rules"]
+        direct_dns = next(
+            r
+            for r in dns_rules
+            if r.get("server") == "localdns" and "tailscale.com" in r.get("domain_suffix", [])
+        )
+        for domain in (
+            "tailscale.com",
+            "tailscale.io",
+            "cache.nixos.org",
+            "cache.numtide.com",
+            "cachix.org",
+            "huwenqiang.dev",
+            "ollama.com",
+            "r2.cloudflarestorage.com",
+        ):
+            self.assertIn(domain, direct_dns["domain_suffix"])
+        fcm_dns = next(
+            r
+            for r in dns_rules
+            if r.get("server") == "localdns" and "mtalk.google.com" in r.get("domain", [])
+        )
+        service_dns_idx = next(
+            i for i, r in enumerate(dns_rules) if "service-google-fcm" in r.get("rule_set", [])
+        )
+        self.assertLess(dns_rules.index(fcm_dns), service_dns_idx)
+
+        rules = config["route"]["rules"]
+        self.assertIn({"inbound": ["tun-in"], "action": "sniff"}, rules)
+        global_idx = rules.index({"clash_mode": "Global", "outbound": "Proxy"})
+        ai_idx = rules.index({"rule_set": ["ai-chatgpt"], "outbound": "🤖 ChatGPT"})
+        direct_domains_idx = next(
+            i
+            for i, r in enumerate(rules)
+            if r.get("outbound") == "direct" and "cache.nixos.org" in r.get("domain_suffix", [])
+        )
+        vps_ip_idx = rules.index(
+            {
+                "ip_cidr": ["204.11.1.242/32", "2a13:7e80:0:8ff::/64", "198.44.33.226/32"],
+                "outbound": "direct",
+            }
+        )
+        stun_idx = rules.index({"network": "udp", "port": [3478], "outbound": "direct"})
+        self.assertLess(global_idx, direct_domains_idx)
+        self.assertLess(direct_domains_idx, ai_idx)
+        self.assertLess(vps_ip_idx, ai_idx)
+        self.assertLess(stun_idx, ai_idx)
+
 
 if __name__ == "__main__":
     unittest.main()

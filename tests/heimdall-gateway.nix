@@ -205,5 +205,12 @@ in
     assert flake.darwinConfigurations.tyr.config.networking.knownNetworkServices == [ ];
     assert !flake.darwinConfigurations.eir.config.dot.networking.tailscale.acceptDns;
     assert flake.darwinConfigurations.eir.config.networking.knownNetworkServices == [ ];
+    assert c.services.vnstat.enable;
+    assert builtins.elem "https://mirrors.ustc.edu.cn/nix-channels/store?priority=1"
+      c.nix.settings.substituters;
+    assert builtins.elem "https://mirrors.tuna.tsinghua.edu.cn/nix-channels/store?priority=2"
+      flake.darwinConfigurations.eir.config.nix.settings.substituters;
+    assert
+      !(builtins.elem "https://mirrors.ustc.edu.cn/nix-channels/store?priority=1" flake.nixosConfigurations.freyr.config.nix.settings.substituters);
     true;
 }

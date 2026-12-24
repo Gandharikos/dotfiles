@@ -1,5 +1,5 @@
 {
-  "log": { "level": "info", "timestamp": true },
+  "log": { "level": "warn", "timestamp": true },
   "experimental": {
     "clash_api": {
       "external_controller": "127.0.0.1:9090",
@@ -40,10 +40,42 @@
     ],
     "rules": [
       { "domain_suffix": ["__TAILNET_DOMAIN__"], "server": "tailnet-dns" },
-      { "domain_suffix": ["tailscale.com", "tailscale.io", "lan", "local"], "server": "localdns" },
       {
-        "domain_suffix": ["ollama.ai", "ollama.com", "r2.cloudflarestorage.com"],
-        "server": "proxydns"
+        "domain_suffix": [
+          "tailscale.com",
+          "tailscale.io",
+          "lan",
+          "local",
+          "stun.cloudflare.com",
+          "stun.l.google.com",
+          "stun1.l.google.com",
+          "cache.nixos.org",
+          "cache.dos.cit.tum.de",
+          "cache.numtide.com",
+          "cachix.org",
+          "huwenqiang.dev",
+          "ollama.ai",
+          "ollama.com",
+          "r2.cloudflarestorage.com",
+          "ctrl.racknerd.com",
+          "prepaid-host.com",
+          "herdr.dev"
+        ],
+        "server": "localdns"
+      },
+      {
+        "domain": [
+          "mtalk.google.com",
+          "alt1-mtalk.google.com",
+          "alt2-mtalk.google.com",
+          "alt3-mtalk.google.com",
+          "alt4-mtalk.google.com",
+          "alt5-mtalk.google.com",
+          "alt6-mtalk.google.com",
+          "alt7-mtalk.google.com",
+          "alt8-mtalk.google.com"
+        ],
+        "server": "localdns"
       },
       { "clash_mode": "Direct", "server": "localdns" },
       {
@@ -96,7 +128,7 @@
       "advertise_exit_node": false,
       "system_interface": false,
       "ssh_server": false,
-      "detour": "Proxy"
+      "detour": "direct"
     }
   ],
   "outbounds": [
@@ -287,6 +319,7 @@
       { "inbound": ["dns-in"], "action": "hijack-dns" },
       { "port": 53, "action": "hijack-dns" },
       { "inbound": ["Tailnet"], "action": "reject" },
+      { "inbound": ["tun-in"], "action": "sniff" },
       { "process_name": ["rex"], "outbound": "direct" },
       { "domain_suffix": ["__TAILNET_DOMAIN__"], "outbound": "Tailnet" },
       { "ip_cidr": ["100.64.0.0/10", "fd7a:115c:a1e0::/48"], "outbound": "Tailnet" },
@@ -294,6 +327,36 @@
       { "domain_suffix": ["lan", "local"], "outbound": "direct" },
       { "clash_mode": "Direct", "outbound": "direct" },
       { "clash_mode": "Global", "outbound": "Proxy" },
+      {
+        "domain_suffix": [
+          "tailscale.com",
+          "tailscale.io",
+          "stun.cloudflare.com",
+          "stun.l.google.com",
+          "stun1.l.google.com",
+          "cache.nixos.org",
+          "cache.dos.cit.tum.de",
+          "cache.numtide.com",
+          "cachix.org",
+          "huwenqiang.dev",
+          "ollama.ai",
+          "ollama.com",
+          "r2.cloudflarestorage.com",
+          "ctrl.racknerd.com",
+          "prepaid-host.com",
+          "herdr.dev"
+        ],
+        "outbound": "direct"
+      },
+      {
+        "ip_cidr": ["204.11.1.242/32", "2a13:7e80:0:8ff::/64", "198.44.33.226/32"],
+        "outbound": "direct"
+      },
+      {
+        "network": "udp",
+        "port": [3478],
+        "outbound": "direct"
+      },
       { "rule_set": ["ai-chatgpt"], "outbound": "🤖 ChatGPT" },
       { "ip_cidr": ["24.199.123.28/32", "64.23.132.171/32"], "outbound": "🤖 ChatGPT" },
       { "rule_set": ["ai-claude"], "outbound": "🤖 Claude" },
