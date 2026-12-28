@@ -884,6 +884,176 @@ class SubscriptionTests(unittest.TestCase):
         self.assertLess(vps_ip_idx, ai_idx)
         self.assertLess(stun_idx, ai_idx)
 
+    def test_extra_outbounds_loader_accepts_yaml_json_and_rejects_invalid(self):
+        sample = [
+            {
+                "type": "vless",
+                "tag": "🇺🇸 US-LA Reality",
+                "server": "198.44.33.226",
+                "server_port": 443,
+                "uuid": "00000000-0000-0000-0000-000000000000",
+            }
+        ]
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "extra-outbounds.yaml"
+            for text, expected in (
+                (yaml.safe_dump(sample, allow_unicode=True), sample),
+                (json.dumps(sample), sample),
+                ("[]", []),
+            ):
+                path.write_text(text)
+                self.assertEqual(subscription.load_extra_outbounds(path), expected)
+
+            for bad in (
+                "",
+                "{}",
+                "[123]",
+                "- [private-outbound-secret",
+                "!!python/object/apply:os.system [private-outbound-secret]",
+            ):
+                path.write_text(bad)
+                with self.assertRaises(subscription.ConfigError) as error:
+                    subscription.load_extra_outbounds(path)
+                self.assertNotIn("private-outbound-secret", str(error.exception))
+
+    def test_extra_outbounds_join_manual_selectors_but_not_auto(self):
+        extras = [
+            {
+                "type": "vless",
+                "tag": "🇺🇸 US-LA Reality",
+                "server": "198.44.33.226",
+                "server_port": 443,
+                "uuid": "00000000-0000-0000-0000-000000000000",
+                "flow": "xtls-rprx-vision",
+            },
+            {
+                "type": "hysteria2",
+                "tag": "🇺🇸 US-LA Hy2",
+                "server": "198.44.33.226",
+                "server_port": 443,
+                "password": "fixture-password",
+                "domain_resolver": "localdns",
+            },
+        ]
+        original_extras = copy.deepcopy(extras)
+        config = subscription.make_config(
+            self.base,
+            self.payload(),
+            "secret",
+            self.policy,
+            extra_outbounds=extras,
+        )
+        self.assertEqual(extras, original_extras)
+        groups = {item["tag"]: item for item in config["outbounds"]}
+        self.assertEqual(groups["Auto"]["outbounds"], ["test-node"])
+        self.assertEqual(
+            groups["Proxy"]["outbounds"],
+            ["Auto", "test-node", "🇺🇸 US-LA Reality", "🇺🇸 US-LA Hy2"],
+        )
+        for tag in (*subscription.AI_GROUPS, "📹 油管视频", "☁️ CloudFlare"):
+            self.assertIn("🇺🇸 US-LA Reality", groups[tag]["outbounds"])
+            self.assertIn("🇺🇸 US-LA Hy2", groups[tag]["outbounds"])
+        self.assertEqual(groups["🇺🇸 US-LA Reality"]["domain_resolver"], "bootstrap")
+        self.assertEqual(groups["🇺🇸 US-LA Hy2"]["domain_resolver"], "localdns")
+
+    def test_extra_outbounds_fail_closed_on_invalid_or_colliding_entries(self):
+        valid = {"type": "vless", "tag": "backup-1", "server": "198.44.33.226", "server_port": 443}
+        bad_cases = [
+            [{"type": "vless", "server": "198.44.33.226"}],
+            [{"tag": "", "type": "vless"}],
+            [{"tag": "backup-1", "type": ""}],
+            [{"tag": "backup-1", "type": "selector", "outbounds": ["direct"]}],
+            [{"tag": "backup-1", "type": "urltest", "outbounds": ["test-node"]}],
+            [{"tag": "backup-1", "type": "direct"}],
+            [{"tag": "backup-1", "type": "block"}],
+            [{"tag": "backup-1", "type": "dns"}],
+            [{"tag": "Proxy", "type": "vless"}],
+            [{"tag": "Tailnet", "type": "vless"}],
+            [{"tag": "test-node", "type": "vless"}],
+            [valid, copy.deepcopy(valid)],
+        ]
+        for extras in bad_cases:
+            with self.subTest(extras=extras), self.assertRaises(subscription.ConfigError):
+                subscription.make_config(
+                    self.base,
+                    self.payload(),
+                    "secret",
+                    self.policy,
+                    extra_outbounds=extras,
+                )
+
+    def test_cli_with_extra_outbounds_and_failure_preservation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            credentials = root / "credentials"
+            credentials.mkdir()
+            (credentials / "nodes.yaml").write_text(self.payload())
+            (credentials / "controller-secret").write_text("test-secret")
+            (credentials / "subscription-url").write_text("https://example.invalid/subscription")
+            private_path = credentials / "private-policy.yaml"
+            private_path.write_text(
+                json.dumps({section: [] for section in subscription.POLICY_SECTIONS})
+            )
+            extra_path = credentials / "extra-outbounds.yaml"
+            extra_path.write_text(
+                yaml.safe_dump(
+                    [
+                        {
+                            "type": "vless",
+                            "tag": "backup-us-la",
+                            "server": "198.44.33.226",
+                            "server_port": 443,
+                        }
+                    ]
+                )
+            )
+            base = root / "base.json"
+            base.write_text(json.dumps(self.base))
+            state = root / "state"
+            output = root / "runtime.json"
+
+            def run(action):
+                argv = [
+                    "script",
+                    action,
+                    "--base",
+                    str(base),
+                    "--policy",
+                    str(self.policy_path),
+                    "--private-policy",
+                    str(private_path),
+                    "--extra-outbounds",
+                    str(extra_path),
+                    "--state",
+                    str(state),
+                    "--credentials",
+                    str(credentials),
+                    "--output",
+                    str(output),
+                    "--core",
+                    "/unused",
+                    "--converter",
+                    "/unused-converter",
+                ]
+                with (
+                    patch("sys.argv", argv),
+                    patch.object(subscription, "check_config"),
+                ):
+                    subscription.main()
+
+            run("generate")
+            generated = json.loads(output.read_text())
+            groups = {item["tag"]: item for item in generated["outbounds"]}
+            self.assertIn("backup-us-la", groups["Proxy"]["outbounds"])
+            self.assertNotIn("backup-us-la", groups["Auto"]["outbounds"])
+
+            before = output.read_text()
+            extra_path.write_text("- [private-backup-secret")
+            with self.assertRaises(subscription.ConfigError) as error:
+                run("generate")
+            self.assertNotIn("private-backup-secret", str(error.exception))
+            self.assertEqual(output.read_text(), before)
+
 
 if __name__ == "__main__":
     unittest.main()

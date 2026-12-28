@@ -145,6 +145,44 @@ def is_hong_kong(name):
 
 
 POLICY_SECTIONS = ("groups", "rule_sets", "process_rules", "domain_rules", "ip_rules")
+EXTRA_OUTBOUND_DISALLOWED_TYPES = frozenset({"selector", "urltest", "direct", "block", "dns"})
+
+
+def load_extra_outbounds(path):
+    text = path.read_text()
+    try:
+        outbounds = json.loads(text)
+    except json.JSONDecodeError:
+        try:
+            outbounds = yaml.safe_load(text)
+        except yaml.YAMLError:
+            raise ConfigError("Invalid extra outbounds YAML") from None
+    if not isinstance(outbounds, list) or any(not isinstance(item, dict) for item in outbounds):
+        raise ConfigError("Extra outbounds must be a list of outbound objects")
+    return outbounds
+
+
+def prepare_extra_outbounds(extra_outbounds, reserved):
+    prepared = []
+    used = set(reserved)
+    for item in extra_outbounds:
+        if not isinstance(item, dict):
+            raise ConfigError("Extra outbounds must be outbound objects")
+        tag = item.get("tag")
+        kind = item.get("type")
+        if not isinstance(tag, str) or not tag:
+            raise ConfigError("Extra outbound is missing a valid tag")
+        if not isinstance(kind, str) or not kind:
+            raise ConfigError("Extra outbound is missing a valid type")
+        if kind in EXTRA_OUTBOUND_DISALLOWED_TYPES:
+            raise ConfigError("Extra outbounds may not define group or internal outbound types")
+        if tag in used:
+            raise ConfigError("Duplicate or reserved extra outbound tag")
+        used.add(tag)
+        outbound = copy.deepcopy(item)
+        outbound.setdefault("domain_resolver", "bootstrap")
+        prepared.append(outbound)
+    return prepared
 
 
 def load_policy(path):
@@ -228,24 +266,39 @@ def apply_ipv4_only_uplink(config):
     return config
 
 
-def make_config(base, text, secret, policy=None, converter=None, ipv4_only_uplink=False):
+def make_config(
+    base,
+    text,
+    secret,
+    policy=None,
+    converter=None,
+    ipv4_only_uplink=False,
+    extra_outbounds=None,
+):
     config = apply_service_policy(base, policy) if policy is not None else copy.deepcopy(base)
     if ipv4_only_uplink:
         config = apply_ipv4_only_uplink(config)
     reserved = {item["tag"] for item in config["outbounds"] + config.get("endpoints", [])}
     nodes = convert_nodes(text, reserved, converter)
     tags = [node["tag"] for node in nodes]
+    extra_nodes = (
+        prepare_extra_outbounds(extra_outbounds, reserved | set(tags))
+        if extra_outbounds is not None
+        else []
+    )
+    extra_tags = [node["tag"] for node in extra_nodes]
+    manual_tags = [*tags, *extra_tags]
     auto_tags = [tag for tag in tags if not is_hong_kong(tag)]
     if not auto_tags:
         raise ConfigError("No non-Hong-Kong nodes available for Auto")
     for outbound in config["outbounds"]:
         if outbound["tag"] == "Proxy":
-            outbound["outbounds"] = ["Auto", *tags]
+            outbound["outbounds"] = ["Auto", *manual_tags]
         elif outbound["tag"] == "Auto":
             outbound["outbounds"] = auto_tags
         elif outbound["type"] == "selector":
-            outbound["outbounds"] = [*outbound["outbounds"], *tags]
-    config["outbounds"].extend(nodes)
+            outbound["outbounds"] = [*outbound["outbounds"], *manual_tags]
+    config["outbounds"].extend([*nodes, *extra_nodes])
     if not secret.strip():
         raise ConfigError("Missing controller secret")
     config["experimental"]["clash_api"]["secret"] = secret.strip()
@@ -341,6 +394,7 @@ def main():
     parser.add_argument("--base", type=Path, required=True)
     parser.add_argument("--policy", type=Path, required=True)
     parser.add_argument("--private-policy", type=Path)
+    parser.add_argument("--extra-outbounds", type=Path)
     parser.add_argument("--ipv4-only-uplink", action="store_true")
     parser.add_argument("--state", type=Path, required=True)
     parser.add_argument("--credentials", type=Path, required=True)
@@ -356,6 +410,9 @@ def main():
         policy = load_policy(args.policy)
         if args.private_policy is not None:
             policy = merge_service_policy(policy, load_policy(args.private_policy))
+        extra_outbounds = (
+            load_extra_outbounds(args.extra_outbounds) if args.extra_outbounds is not None else None
+        )
         secret = (args.credentials / "controller-secret").read_text()
         seed = (args.credentials / "nodes.yaml").read_text()
         digest = hashlib.sha256(seed.encode()).hexdigest()
@@ -374,6 +431,7 @@ def main():
             policy,
             args.converter,
             ipv4_only_uplink=args.ipv4_only_uplink,
+            extra_outbounds=extra_outbounds,
         )
         check_config(args.core, args.state, config)
         if args.action == "generate":

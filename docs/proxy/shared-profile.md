@@ -145,6 +145,14 @@ listeners or routing rules. The sing-box policy loader accepts YAML and legacy J
 all five policy section lists; empty or malformed policy files fail without replacing the last valid
 runtime configuration.
 
+`profile.singBox.extraOutbounds.enable` is an opt-in switch (default `false`) that loads static
+native sing-box outbound definitions from the `extra_outbounds` key in `profile.secretsFile`
+(delivered via systemd `LoadCredential` as `extra-outbounds.yaml`). Static outbounds must be a
+YAML/JSON list of non-group outbound objects with unique tags, default their `domain_resolver` to
+`bootstrap`, and are appended to `Proxy` and manual selectors while remaining excluded from `Auto`
+urltest selection. Invalid or colliding entries fail closed without replacing the last valid
+configuration.
+
 `profile.singBox.ipv4OnlyUplink` is an opt-in compatibility preset (default `false`). It makes the
 `direct` outbound's domain resolver use `ipv4_only`, without changing client DNS answers or TUN
 address families. After all existing private/public service rules, immediately before the domestic

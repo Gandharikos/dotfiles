@@ -33,11 +33,14 @@ in
         };
         # Do not block DNS/proxy startup on downloading public rule sets.
         # Refresh these pinned snapshots deliberately alongside host updates.
-        singBox.ruleSetFiles = {
-          cn-domain =
-            ruleFile "cn-domain.srs" "geosite"
-              "sha256-Doo79iJm/t2LTdfBG7C/sWrjToZyi3RxeUEeDfvc8cs=";
-          cn-ip = ruleFile "cn-ip.srs" "geoip" "sha256-rVClSDF/Q3A1c16pqhF/9cVPURJNlWWhRinHwKNNuRg=";
+        singBox = {
+          extraOutbounds.enable = true;
+          ruleSetFiles = {
+            cn-domain =
+              ruleFile "cn-domain.srs" "geosite"
+                "sha256-Doo79iJm/t2LTdfBG7C/sWrjToZyi3RxeUEeDfvc8cs=";
+            cn-ip = ruleFile "cn-ip.srs" "geoip" "sha256-rVClSDF/Q3A1c16pqhF/9cVPURJNlWWhRinHwKNNuRg=";
+          };
         };
       };
     };

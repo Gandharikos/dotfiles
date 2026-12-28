@@ -54,6 +54,7 @@ in
       default = "${self}/config/sing-box/policy.yml";
       description = "Public service selectors and inline routing rules in YAML (JSON is also accepted).";
     };
+    singBox.extraOutbounds.enable = lib.mkEnableOption "static SOPS-managed extra sing-box outbounds loaded from extra_outbounds in secretsFile";
     mihomo.template = mkOption {
       type = types.path;
       default = "${self}/config/mihomo/config.yaml";

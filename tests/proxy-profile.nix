@@ -56,6 +56,11 @@ let
       { dot.networking.proxy.profile.singBox.ruleSetFiles.unknown-tag = ../config/sing-box/config.json; }
     ];
   };
+  withExtraOutbounds = fixture.extendModules {
+    modules = [
+      { dot.networking.proxy.profile.singBox.extraOutbounds.enable = true; }
+    ];
+  };
   cfg = fixture.config;
   native = backend == "sing-box";
   webUIService = "${backend}-tailnet-webui";
@@ -67,6 +72,25 @@ in
   mihomoTemplate = if native then null else cfg.sops.templates."proxy-mihomo.yaml".content;
   checks =
     assert !cfg.dot.networking.proxy.profile.singBox.ipv4OnlyUplink;
+    assert !cfg.dot.networking.proxy.profile.singBox.extraOutbounds.enable;
+    assert !native || !(cfg.sops.secrets ? singbox_extra_outbounds);
+    assert
+      !native || withExtraOutbounds.config.sops.secrets.singbox_extra_outbounds.key == "extra_outbounds";
+    assert !native || withExtraOutbounds.config.sops.secrets.singbox_extra_outbounds.mode == "0400";
+    assert
+      !native
+      ||
+        lib.all
+          (
+            service:
+            builtins.elem
+              "extra-outbounds.yaml:${withExtraOutbounds.config.sops.secrets.singbox_extra_outbounds.path}"
+              withExtraOutbounds.config.systemd.services.${service}.serviceConfig.LoadCredential
+          )
+          [
+            "sing-box"
+            "sing-box-subscription"
+          ];
     assert !native || cfg.sops.secrets.singbox_service_policy.key == "singbox_policy";
     assert !native || cfg.sops.secrets.singbox_service_policy.mode == "0400";
     assert
