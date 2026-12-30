@@ -1,3 +1,5 @@
+//! Command-line entrypoint for `sample-rust`.
+
 use sample_rust::greeting;
 
 fn main() {

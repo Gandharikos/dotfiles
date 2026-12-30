@@ -1,5 +1,6 @@
 /.direnv/
 !/.envrc
 /.pre-commit-config.yaml
+/lcov.info
 /result
 /target/

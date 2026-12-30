@@ -1,3 +1,4 @@
+# Pin an exact version (e.g. "1.88.0") if non-Nix rustup users need strict version parity.
 [toolchain]
 channel = "stable"
 profile = "minimal"

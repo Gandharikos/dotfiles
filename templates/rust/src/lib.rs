@@ -1,4 +1,12 @@
+//! Core library for `sample-rust`.
+
 /// Builds the greeting shown by the example binary.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(sample_rust::greeting("Rust"), "Hello, Rust!");
+/// ```
 #[must_use]
 pub fn greeting(name: &str) -> String {
     format!("Hello, {name}!")
