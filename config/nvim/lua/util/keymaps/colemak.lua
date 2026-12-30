@@ -27,9 +27,9 @@ map({ "n", "x" }, "i", "v:count == 0 ? 'gk' : 'k'", { desc = "Up", expr = true, 
 map({ "n", "x" }, "n", "h", { desc = "Left", silent = true })
 map({ "n", "x" }, "o", "l", { desc = "Left", silent = true })
 
--- colemak-dh jump to start/end of the line
-map({ "n", "x", "o" }, "N", "^")
-map({ "n", "x", "o" }, "O", "$")
+-- colemak-dh prev/next buffer
+map("n", "<S-n>", "<cmd>bprevious<cr>", { desc = "Prev Buffer" })
+map("n", "<S-o>", "<cmd>bnext<cr>", { desc = "Next Buffer" })
 map({ "n", "x", "o" }, "gn", "gh")
 map({ "n", "x", "o" }, "gN", "gH")
 

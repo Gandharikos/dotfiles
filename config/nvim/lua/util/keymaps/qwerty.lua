@@ -2,9 +2,6 @@ local map = LazyVim.safe_keymap_set
 -- local map = vim.keymap.set
 -- local LazyVim = require("lazyvim.util")
 
-vim.keymap.set({ "n", "x", "o" }, "<S-h>", "^", { desc = "Go to first non-blank character of the line" })
-vim.keymap.set({ "n", "x", "o" }, "<S-l>", "$", { desc = "Go to last non-blank character of the line" })
-
 -- Resize window using <ctrl> arrow keys
 map("n", "<A-h>", "<cmd>vertical resize -2<cr>", { desc = "Decrease Window Width" })
 map("n", "<A-j>", "<cmd>resize -2<cr>", { desc = "Decrease Window Height" })
