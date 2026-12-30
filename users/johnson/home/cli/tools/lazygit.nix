@@ -12,6 +12,42 @@ let
   cfg = config.my.lazygit;
   inherit (lib.options) mkEnableOption;
   inherit (lib.modules) mkIf;
+  nvimRemoteEdit = pkgs.writeShellScript "lazygit-nvim-remote" ''
+    set -eu
+
+    mode="$1"
+    shift
+
+    case "$mode" in
+      edit)
+        target="$1"
+        if [ -z "''${NVIM:-}" ]; then
+          exec nvim -- "$target"
+        fi
+        nvim --server "$NVIM" --remote-send "q"
+        exec nvim --server "$NVIM" --remote-tab "$target"
+        ;;
+      edit-at-line)
+        line="$1"
+        target="$2"
+        if [ -z "''${NVIM:-}" ]; then
+          exec nvim +"$line" -- "$target"
+        fi
+        nvim --server "$NVIM" --remote-send "q"
+        nvim --server "$NVIM" --remote-tab "$target"
+        exec nvim --server "$NVIM" --remote-send ":$line<CR>"
+        ;;
+      edit-at-line-and-wait)
+        line="$1"
+        target="$2"
+        exec nvim +"$line" -- "$target"
+        ;;
+      *)
+        echo "unknown mode: $mode" >&2
+        exit 1
+        ;;
+    esac
+  '';
 in
 with osConfig.dot.keyboard.keys;
 {
@@ -244,9 +280,14 @@ with osConfig.dot.keyboard.keys;
           };
         };
         os = {
-          # Without $NVIM, edit the selected file locally. Inside Snacks, quit
-          # the LazyGit float and open the file in the parent Neovim instead.
+          # Keep the nvim-remote preset for its $NVIM-aware suspend behavior, but
+          # override the commands with a shell-agnostic wrapper because LazyGit's
+          # built-in Nushell template still uses the removed `get -i` flag.
           editPreset = "nvim-remote";
+          edit = "${nvimRemoteEdit} edit {{filename}}";
+          editAtLine = "${nvimRemoteEdit} edit-at-line {{line}} {{filename}}";
+          editAtLineAndWait = "${nvimRemoteEdit} edit-at-line-and-wait {{line}} {{filename}}";
+          openDirInEditor = "${nvimRemoteEdit} edit {{dir}}";
           open = "open {{filename}}";
           openLink = "open {{link}}";
         };
